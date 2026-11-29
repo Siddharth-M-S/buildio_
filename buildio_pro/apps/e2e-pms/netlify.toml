@@ -1,0 +1,8 @@
+[build]
+base = "buildio_pro"
+command = "pnpm build:e2e-pms"
+publish = "apps/e2e-pms/.next"
+
+[build.environment]
+NODE_VERSION = "24"
+E2E_PMS_DATABASE_PATH = ":memory:"

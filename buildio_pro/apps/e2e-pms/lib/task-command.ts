@@ -9,28 +9,39 @@ export function parseTaskCommand(command: string): ParseResult {
     .trim()
     .replace(/\s+/g, " ");
   const match =
-    /^(?:show\s+tasks(?:\s+for\s+(.+))?|show\s+(.+?)\s+tasks(?:\s+for\s+(.+))?)$/i.exec(
+    /^(?:show(?: me)?|i (?:would like|want) to see) (?:the )?(?:(.+?) )??tasks(?: that are (.+?))?(?: (?:for|in) (.+))?$/i.exec(
       normalized,
     );
   if (!match)
-    return { error: "Try ‘Show tasks’ with an optional status and project." };
+    return {
+      error:
+        "I couldn’t match this command. Try the example or edit your request.",
+    };
 
-  const requestedProject = match[1] ?? match[3];
-  const requestedStatus = match[2]?.trim().toLowerCase();
+  const [, statusBeforeTasks, statusAfterTasks, requestedProject] = match;
+  if (statusBeforeTasks && statusAfterTasks)
+    return { error: "Use one task status per command." };
+
+  const statusText = statusBeforeTasks ?? statusAfterTasks;
+  const requestedStatus = statusText?.toLowerCase();
   const project =
     requestedProject &&
     projects.find(
       (value) => value.toLowerCase() === requestedProject.trim().toLowerCase(),
     );
   const status =
-    requestedStatus === "completed"
+    requestedStatus === "completed" || requestedStatus === "finished"
       ? "Done"
       : statuses.find((value) => value.toLowerCase() === requestedStatus);
 
   if (requestedProject && !project)
-    return { error: `Unknown project: ${requestedProject.trim()}.` };
+    return {
+      error: `Unknown project: ${requestedProject.trim()}. Check the project name or try the example.`,
+    };
   if (requestedStatus && !status)
-    return { error: `Unknown status: ${match[2]?.trim()}.` };
+    return {
+      error: `Unknown status: ${statusText}. Choose ${statuses.join(", ")}.`,
+    };
 
   const params = [
     ...(project ? [`project=${encodeURIComponent(project)}`] : []),

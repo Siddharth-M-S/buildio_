@@ -1,27 +1,28 @@
 ---
 model: gpt-6.2-sol
-last-updated: 28-11-2026
+last-updated: 29-11-2026
 user: varunteja
 ---
 
 # E2E PMS voice command navigation
 
-A demo user can say **“Show completed tasks for Product launch”** from the dashboard and land on `/tasks?project=Product%20launch&status=Done`. The Tasks page shows **Product launch** and **Done** selected, with **Write launch checklist** as the only result. Typing the same command produces the same result. Both filters can still be changed manually, and the resulting URL can be shared or reloaded.
+A demo user can select **Start recording**, say **“Show completed tasks for Product launch”**, and review the live transcript. **Stop & Send** finalizes the transcript and opens `/tasks?project=Product%20launch&status=Done`. The Tasks page shows **Product launch** and **Done** selected, with **Write launch checklist** as the only result. Typing the same command produces the same result. Both filters can still be changed manually, and the resulting URL can be shared or reloaded.
 
 The original discussion established the voice-to-UI goal and prioritized the SQLite scaffold first. The milestones below propose how to build on it. [Voice Commands for Filtered Navigation](t3-thread://v2/def6981b-f33a-47ae-bde0-af4dddcc9668/9d711cd6-0d21-4893-8ead-eb600317bf12)
 
 ## Current scaffold
 
-- The dashboard shows project completion counts and links to tasks for each project. [Dashboard source](../../app/page.tsx)
-- The Tasks page reads `project` and `status` from the URL, renders the corresponding controls, and queries SQLite. It already handles an empty result. [Tasks page source](../../app/tasks/page.tsx)
+- After demo login, the dashboard shows project completion counts and links to tasks for each project. [Dashboard source](../../app/(workspace)/dashboard/page.tsx)
+- The Tasks page reads `project` and `status` from the URL, renders the corresponding controls, and queries SQLite. It already handles an empty result. [Tasks page source](../../app/(workspace)/tasks/page.tsx)
 - SQLite seeds six read-only tasks across Website refresh, Product launch, and Internal tools. The statuses are Todo, In progress, In review, and Done. [Task store source](../../lib/tasks.ts)
 
 ## Milestone 1 — Filtered navigation by voice or text
 
-- [x] Add one command control on the dashboard with a labeled text input, submit button, example command, and **Speak command** button. Text entry works with a keyboard and stays available during microphone errors.
-- [x] Add a small rule-based parser for the `showTasks` action. Support `Show tasks`, `Show tasks for <project>`, `Show <status> tasks`, and `Show <status> tasks for <project>`. Match case-insensitively, tolerate extra whitespace and sentence-ending punctuation, and treat `completed` as `Done`. Share the existing project and status values through a module that the browser can import independently of SQLite.
-- [x] Validate the action and filter values before navigating. Build the `/tasks` query string from the validated values and omit filters the command leaves unspecified. An unknown project, unknown status, or unsupported request gives the user a short hint and keeps them on the current page.
-- [x] Use browser speech recognition when available. Start listening only when the user activates **Speak command**. Show a listening state and process a final transcript through the same path as a typed command. If recognition is unavailable, permission is denied, or speech produces no usable transcript, show a short message and keep text entry usable. [SpeechRecognition browser reference](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition)
+- [x] Add one command control on the dashboard with a labeled text input, submit button, example command, and **Start recording** button. Text entry works with a keyboard and stays available during microphone errors.
+- [x] Parse `Show tasks` with an optional status and project. Accept conversational wording such as “I would like to see the tasks that are done for Product launch.” Match case-insensitively, tolerate extra whitespace and sentence-ending punctuation, and treat `completed` and `finished` as `Done`. Share the project and status values with the browser.
+- [x] Validate the action and filter values before navigating. For unclear commands, retain the original text, show a visible error, and let the user run a valid example with one click.
+- [x] Show live transcription using browser speech recognition. Keep the transcript as a draft across pauses and let **Stop & Send** submit it through the typed command path after recognition finishes. **Cancel recording** leaves the draft available for editing. If recognition is unavailable, permission is denied, or speech produces no usable transcript, show a short message and keep text entry usable. [SpeechRecognition browser reference](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition)
+- [x] Show a live microphone level while a voice command is active so the user can see when the app is picking up their voice.
 
 | Command                                   | Expected result                                            |
 | ----------------------------------------- | ---------------------------------------------------------- |
@@ -36,9 +37,10 @@ The original discussion established the voice-to-UI goal and prioritized the SQL
 
 - [x] Check the parser against the examples above, mixed case, extra whitespace, sentence-ending punctuation, and an unsupported action such as `Delete tasks`.
 - [x] Submit the example command by typing and with a mocked speech transcript. Confirm the destination URL, selected filters, and exact SQLite result. Reload the filtered URL and change a filter manually.
+- [x] Simulate recognition results across a pause. Verify **Stop & Send** waits for the last transcript update and submits once. Verify cancelling during finalization prevents submission.
 - [x] Check keyboard submission and simulate microphone permission denial, unavailable speech recognition, and no speech result. Confirm that typed commands remain usable in each case.
 - [x] Run the E2E PMS lint, typecheck, and production build. Exercise the flow with Node.js 22.13+ on port `3026`.
-- [ ] Speak the example command into a real microphone in a browser that supports speech recognition.
+- [ ] Speak the example command into a real microphone in a browser that supports speech recognition. Pause mid-command, check the meter and live transcript, then confirm navigation happens after **Stop & Send**.
 
 ## Milestone 2 — AI tool calling
 
@@ -48,8 +50,8 @@ The scope of this demo is read-only navigation on seeded data.
 
 ## What I need from you
 
-Test with your microphone on the dashboard at `http://localhost:3026/`. The AI milestone needs a provider choice and credentials configured in the implementation environment.
+Open `http://localhost:3026/`, log in with the credentials shown, and test with your microphone on the dashboard. The AI milestone needs a provider choice and credentials configured in the implementation environment.
 
 ## What’s next
 
-Verify that **Speak command** opens the filtered Tasks page after you say “Show completed tasks for Product launch.”
+Verify that **Stop & Send** opens the filtered Tasks page after you say “Show completed tasks for Product launch.”

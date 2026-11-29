@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/session";
 import { projects, statuses } from "@/lib/task-filters";
 import { getTasks } from "@/lib/tasks";
 
@@ -16,6 +17,7 @@ export default async function TasksPage({
 }: {
   searchParams: SearchParams;
 }) {
+  await requireSession();
   const params = await searchParams;
   const project = selectedValue(params.project, projects);
   const status = selectedValue(params.status, statuses);
