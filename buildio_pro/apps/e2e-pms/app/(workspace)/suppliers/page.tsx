@@ -8,13 +8,17 @@ import {
 } from "@workspace/ui/components/table";
 import Link from "next/link";
 
+import { WorkspaceFilterFields } from "@/components/molecules/workspace-filter-fields";
 import { requireSession } from "@/lib/session";
 import { formatSourcingDate, todayUtc } from "@/lib/sourcing-format";
 import { getSupplierRiskCounts, getSuppliers } from "@/lib/sourcing-registers";
+import {
+  getSupplierFilters,
+  firstValue,
+  readFilters,
+  type SearchParams,
+} from "@/lib/workspace-filters";
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-const first = (value: string | string[] | undefined) =>
-  Array.isArray(value) ? value[0] : value;
 const tone = (value: string) =>
   value === "Approved" || value === "Low"
     ? "good"
@@ -31,23 +35,19 @@ export default async function SuppliersPage({
 }) {
   await requireSession();
   const params = await searchParams;
-  const q = (first(params.q) ?? "").trim();
   const riskCounts = getSupplierRiskCounts();
-  const risks = riskCounts.map(({ risk }) => risk);
   const highRisk = riskCounts.find(({ risk }) => risk === "High")?.count ?? 0;
   const asOf = todayUtc();
   const cutoff = new Date(`${asOf}T00:00:00Z`);
   cutoff.setUTCDate(cutoff.getUTCDate() + 30);
   const upcoming = cutoff.toISOString().slice(0, 10);
-  const requestedRisk = first(params.risk) ?? "";
-  const risk = risks.includes(requestedRisk) ? requestedRisk : "";
+  const filters = getSupplierFilters(riskCounts);
+  const query = readFilters(filters, params);
   const result = getSuppliers({
-    q,
-    risk,
-    page: Number(first(params.page)),
+    ...query,
+    page: Number(firstValue(params.page)),
     asOf,
   });
-  const query = { ...(q ? { q } : {}), ...(risk ? { risk } : {}) };
   const range =
     result.total > result.pageSize
       ? `${(result.page - 1) * result.pageSize + 1}–${(result.page - 1) * result.pageSize + result.records.length} of ${result.total}`
@@ -73,28 +73,11 @@ export default async function SuppliersPage({
           action="/suppliers"
           method="get"
         >
-          <label>
-            Search
-            <input
-              name="q"
-              type="search"
-              defaultValue={q}
-              placeholder="Name or supplier code"
-            />
-          </label>
-          <label>
-            Risk
-            <select name="risk" defaultValue={risk}>
-              <option value="">All risk levels</option>
-              {risks.map((item) => (
-                <option key={item}>{item}</option>
-              ))}
-            </select>
-          </label>
+          <WorkspaceFilterFields filters={filters} values={query} />
           <button className="workspace-button" type="submit">
             Apply
           </button>
-          {(q || risk) && (
+          {(query.q || query.risk) && (
             <Link
               className="workspace-button"
               data-variant="outline"

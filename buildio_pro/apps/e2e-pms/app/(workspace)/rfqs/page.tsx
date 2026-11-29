@@ -2,21 +2,16 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { RfqTable } from "@/components/molecules/rfq-table";
-import {
-  attentionOptions,
-  getRfqCategories,
-  getRfqPlants,
-  getRfqs,
-  getRfqStatusCounts,
-} from "@/lib/rfqs";
+import { WorkspaceFilterFields } from "@/components/molecules/workspace-filter-fields";
+import { getRfqs, getRfqStatusCounts } from "@/lib/rfqs";
 import { requireSession } from "@/lib/session";
 import { todayUtc } from "@/lib/sourcing-format";
-
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-function firstValue(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
+import {
+  firstValue,
+  getRfqFilters,
+  readFilters,
+  type SearchParams,
+} from "@/lib/workspace-filters";
 
 export default async function RfqsPage({
   searchParams,
@@ -26,43 +21,11 @@ export default async function RfqsPage({
   await requireSession();
   const params = await searchParams;
   const asOf = todayUtc();
-  const q = (firstValue(params.q) ?? "").trim();
-  const attention = attentionOptions.find(
-    ({ value }) => value === firstValue(params.attention),
-  )?.value;
   const statuses = getRfqStatusCounts();
-  const filters = [
-    {
-      name: "plant",
-      label: "Plant",
-      all: "All plants",
-      options: getRfqPlants(),
-    },
-    {
-      name: "status",
-      label: "Status",
-      all: "All statuses",
-      options: statuses.map(({ status }) => status),
-    },
-    {
-      name: "category",
-      label: "Part category",
-      all: "All categories",
-      options: getRfqCategories(),
-    },
-  ].map((filter) => {
-    const value = firstValue(params[filter.name]) ?? "";
-    return { ...filter, selected: filter.options.includes(value) ? value : "" };
-  });
-  const query = Object.fromEntries(
-    filters
-      .filter(({ selected }) => selected)
-      .map(({ name, selected }) => [name, selected]),
-  );
+  const filters = getRfqFilters(statuses);
+  const query = readFilters(filters, params);
   const { records, total, page, pageSize, pageCount } = getRfqs({
     ...query,
-    q,
-    attention,
     page: Number(firstValue(params.page)),
     asOf,
   });
@@ -82,44 +45,12 @@ export default async function RfqsPage({
       </header>
       <section className="data-panel">
         <form
-          key={JSON.stringify([q, query, attention])}
+          key={JSON.stringify(query)}
           className="filters"
           action="/rfqs"
           method="get"
         >
-          <label>
-            Search
-            <input
-              name="q"
-              type="search"
-              defaultValue={q}
-              placeholder="RFQ number or title"
-            />
-          </label>
-          {filters.map(({ name, label, all, options, selected }) => (
-            <label key={name}>
-              {label}
-              <select name={name} defaultValue={selected}>
-                <option value="">{all}</option>
-                {options.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-          <label>
-            Follow-up
-            <select name="attention" defaultValue={attention ?? ""}>
-              <option value="">All RFQs</option>
-              {attentionOptions.map(({ value, label }) => (
-                <option value={value} key={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <WorkspaceFilterFields filters={filters} values={query} />
           <button type="submit">Apply filters</button>
           <Link
             className="workspace-button"
@@ -149,8 +80,6 @@ export default async function RfqsPage({
                     pathname: "/rfqs",
                     query: {
                       ...query,
-                      ...(q && { q }),
-                      attention,
                       page: page - 1,
                     },
                   }}
@@ -169,8 +98,6 @@ export default async function RfqsPage({
                     pathname: "/rfqs",
                     query: {
                       ...query,
-                      ...(q && { q }),
-                      attention,
                       page: page + 1,
                     },
                   }}

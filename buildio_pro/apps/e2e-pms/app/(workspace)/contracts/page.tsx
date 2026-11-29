@@ -8,6 +8,7 @@ import {
 } from "@workspace/ui/components/table";
 import Link from "next/link";
 
+import { WorkspaceFilterFields } from "@/components/molecules/workspace-filter-fields";
 import { requireSession } from "@/lib/session";
 import {
   formatPrice,
@@ -18,10 +19,12 @@ import {
   getContractRenewalCount,
   getContracts,
 } from "@/lib/sourcing-registers";
-
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-const first = (value: string | string[] | undefined) =>
-  Array.isArray(value) ? value[0] : value;
+import {
+  contractFilters,
+  firstValue,
+  readFilters,
+  type SearchParams,
+} from "@/lib/workspace-filters";
 
 export default async function ContractsPage({
   searchParams,
@@ -30,16 +33,14 @@ export default async function ContractsPage({
 }) {
   await requireSession();
   const params = await searchParams;
-  const q = (first(params.q) ?? "").trim();
-  const expiry = first(params.expiry) === "soon" ? "soon" : "";
+  const filters = contractFilters;
+  const query = readFilters(filters, params);
   const asOf = todayUtc();
   const result = getContracts({
-    q,
-    expiry,
-    page: Number(first(params.page)),
+    ...query,
+    page: Number(firstValue(params.page)),
     asOf,
   });
-  const query = { ...(q ? { q } : {}), ...(expiry ? { expiry } : {}) };
   const range =
     result.total > result.pageSize
       ? `${(result.page - 1) * result.pageSize + 1}–${(result.page - 1) * result.pageSize + result.records.length} of ${result.total}`
@@ -65,26 +66,11 @@ export default async function ContractsPage({
           action="/contracts"
           method="get"
         >
-          <label>
-            Search
-            <input
-              name="q"
-              type="search"
-              defaultValue={q}
-              placeholder="Number or supplier"
-            />
-          </label>
-          <label>
-            Expiry
-            <select name="expiry" defaultValue={expiry}>
-              <option value="">All contracts</option>
-              <option value="soon">Signed · due in 30 days</option>
-            </select>
-          </label>
+          <WorkspaceFilterFields filters={filters} values={query} />
           <button className="workspace-button" type="submit">
             Apply
           </button>
-          {(q || expiry) && (
+          {(query.q || query.expiry) && (
             <Link
               className="workspace-button"
               data-variant="outline"
