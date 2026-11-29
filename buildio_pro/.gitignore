@@ -16,6 +16,9 @@ node_modules
 # Testing
 coverage
 
+# Workspace-local data and QA artifacts
+/.data/
+
 # Turbo
 .turbo
 
