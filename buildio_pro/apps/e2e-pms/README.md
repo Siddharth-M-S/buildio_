@@ -38,7 +38,8 @@ Set `AI_GATEWAY_API_KEY` in `apps/e2e-pms/.env.local` to enable **AI** and
 is selected by default when Gateway is configured and shows the MAI transcript
 after you stop. **Browser** shows live browser recognition. In desktop Chrome, use
 **Compare** to see both transcripts for the same utterance. Try “Show open RFQs
-for Pune.” Model modes send one clip on **Stop** or after 5 seconds. See the
+for Pune.” Model modes check the clip on **Stop** or after 5 seconds and skip
+uploading clearly silent recordings. See the
 [model transcription plan](docs/plans/model-transcription-29-11-2026.md).
 
 After transcription, the command runs after five seconds without edits.

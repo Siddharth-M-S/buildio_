@@ -93,6 +93,7 @@ export function AiAuditConfig({
 
   return (
     <Dialog
+      animated
       open={open}
       onOpenChange={(nextOpen) => {
         if (pending) return;

@@ -80,6 +80,7 @@ export function useVoiceRecording(onTranscriptionSettled: () => void) {
     function releaseMic() {
       window.clearTimeout(timer);
       stream?.getTracks().forEach((track) => track.stop());
+      stream = undefined;
     }
 
     function cancel() {
@@ -111,7 +112,7 @@ export function useVoiceRecording(onTranscriptionSettled: () => void) {
     }
 
     async function upload(audio: Blob) {
-      let wav: Blob;
+      let wav: Blob | null;
       try {
         wav = await toVoiceWav(audio);
       } catch {
@@ -119,6 +120,10 @@ export function useVoiceRecording(onTranscriptionSettled: () => void) {
         return;
       }
       if (active.current !== capture) return;
+      if (!wav) {
+        fail("No speech was detected. Try recording again.");
+        return;
+      }
       try {
         const { text, modelLabel } = await transcribeVoice(
           wav,

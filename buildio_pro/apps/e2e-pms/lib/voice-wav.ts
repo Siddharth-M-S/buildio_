@@ -1,6 +1,8 @@
 export const voiceClipSeconds = 5;
 export const voiceSampleRate = 16_000;
 const wavHeaderBytes = 44;
+const silenceFrameSamples = voiceSampleRate / 50;
+const silenceRmsThreshold = 0.002;
 
 export async function toVoiceWav(recording: Blob) {
   const decoder = new OfflineAudioContext(1, 1, voiceSampleRate);
@@ -28,10 +30,21 @@ export async function toVoiceWav(recording: Blob) {
   header.set(encoder.encode("data"), 36);
   wav.setUint32(40, pcmBytes, true);
 
+  let frameEnergy = 0;
+  let frameSamples = 0;
+  let hasAudibleFrame = false;
   for (let index = 0; index < samples; index++) {
     let total = 0;
     for (const channel of channels) total += channel[index] ?? 0;
     const sample = Math.max(-1, Math.min(1, total / channels.length));
+    frameEnergy += sample * sample;
+    frameSamples++;
+    if (frameSamples === silenceFrameSamples || index === samples - 1) {
+      hasAudibleFrame ||=
+        Math.sqrt(frameEnergy / frameSamples) >= silenceRmsThreshold;
+      frameEnergy = 0;
+      frameSamples = 0;
+    }
     wav.setInt16(
       wavHeaderBytes + index * 2,
       sample * (sample < 0 ? 32768 : 32767),
@@ -39,6 +52,7 @@ export async function toVoiceWav(recording: Blob) {
     );
   }
 
+  if (!hasAudibleFrame) return null;
   return new Blob([wav.buffer], { type: "audio/wav" });
 }
 

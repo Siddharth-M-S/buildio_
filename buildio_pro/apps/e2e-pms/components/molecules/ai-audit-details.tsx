@@ -19,7 +19,7 @@ export function AiAuditDetails({
   details: string;
 }) {
   return (
-    <Dialog>
+    <Dialog animated>
       <DialogTrigger
         render={
           <Button

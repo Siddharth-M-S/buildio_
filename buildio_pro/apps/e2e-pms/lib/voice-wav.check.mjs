@@ -47,3 +47,24 @@ test("encodes browser audio as capped 16 kHz mono PCM WAV", async () => {
   bytes.writeUInt32LE(8_000, 24);
   assert.equal(isVoiceWav(bytes), false);
 });
+
+test("rejects silence and near-silent background but keeps quiet brief audio", async () => {
+  const sampleRate = 16_000;
+  let channel = new Float32Array(sampleRate);
+  globalThis.OfflineAudioContext = class {
+    async decodeAudioData() {
+      return {
+        numberOfChannels: 1,
+        length: channel.length,
+        getChannelData: () => channel,
+      };
+    }
+  };
+
+  assert.equal(await toVoiceWav(new Blob()), null);
+  channel.fill(0.001);
+  assert.equal(await toVoiceWav(new Blob()), null);
+  channel.fill(0);
+  channel.fill(0.01, 0, sampleRate / 10);
+  assert.ok(await toVoiceWav(new Blob()));
+});

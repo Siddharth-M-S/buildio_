@@ -1,5 +1,6 @@
 "use client";
 
+import { Dialog as AnimatedPrimitive } from "@animate-ui/react/primitives/base-ui/dialog";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "lucide-react";
 import * as React from "react";
@@ -7,10 +8,18 @@ import * as React from "react";
 import { Button } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
 
+const AnimatedDialogContext = React.createContext(false);
+
 function Dialog({
+  animated = false,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+}: React.ComponentProps<typeof DialogPrimitive.Root> & { animated?: boolean }) {
+  const Root = animated ? AnimatedPrimitive.Root : DialogPrimitive.Root;
+  return (
+    <AnimatedDialogContext value={animated}>
+      <Root data-slot="dialog" {...props} />
+    </AnimatedDialogContext>
+  );
 }
 
 function DialogTrigger({
@@ -34,7 +43,10 @@ function DialogTrigger({
 function DialogPortal({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
+  const Portal = React.use(AnimatedDialogContext)
+    ? AnimatedPrimitive.Portal
+    : DialogPrimitive.Portal;
+  return <Portal data-slot="dialog-portal" {...props} />;
 }
 
 function DialogClose({
@@ -59,11 +71,17 @@ function DialogOverlay({
   className,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Backdrop>) {
+  const animated = React.use(AnimatedDialogContext);
+  const Backdrop = animated
+    ? AnimatedPrimitive.Backdrop
+    : DialogPrimitive.Backdrop;
   return (
-    <DialogPrimitive.Backdrop
+    <Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-y-0 left-0 w-screen z-50 bg-black/50 backdrop-blur-sm data-closed:animate-out data-closed:fill-mode-forwards data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0",
+        "fixed inset-y-0 left-0 w-screen z-50 bg-black/50 backdrop-blur-sm",
+        !animated &&
+          "data-closed:animate-out data-closed:fill-mode-forwards data-closed:fade-out-0 data-open:animate-in data-open:fade-in-0",
         className,
       )}
       {...props}
@@ -81,14 +99,18 @@ function DialogContent({
   showCloseButton?: boolean;
   ref?: React.Ref<HTMLDivElement>;
 }) {
+  const animated = React.use(AnimatedDialogContext);
+  const Popup = animated ? AnimatedPrimitive.Popup : DialogPrimitive.Popup;
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
-      <DialogPrimitive.Popup
+      <Popup
         ref={ref}
         data-slot="dialog-content"
         className={cn(
-          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 outline-none data-closed:animate-out data-closed:fill-mode-forwards data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 sm:max-w-lg",
+          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg outline-none sm:max-w-lg",
+          !animated &&
+            "duration-200 data-closed:animate-out data-closed:fill-mode-forwards data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
           className,
         )}
         {...props}
@@ -103,7 +125,7 @@ function DialogContent({
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
-      </DialogPrimitive.Popup>
+      </Popup>
     </DialogPortal>
   );
 }
