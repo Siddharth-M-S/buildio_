@@ -6,7 +6,7 @@ user: varunteja
 
 # E2E PMS voice command navigation
 
-The workspace has a floating voice control with a scrolling live transcript. **Okay** finalizes the text for review. **Cancel** discards it. The RFQ list supports plant, status, and category filters through its own controls.
+The floating voice control supports Browser, AI, and Compare. Review and edit the transcript, then select **Run command** to navigate or apply filters.
 
 The original discussion established the voice-to-UI goal and prioritized the SQLite scaffold first. The milestones below propose how to build on it. [Voice Commands for Filtered Navigation](t3-thread://v2/def6981b-f33a-47ae-bde0-af4dddcc9668/9d711cd6-0d21-4893-8ead-eb600317bf12)
 
@@ -19,8 +19,10 @@ The original discussion established the voice-to-UI goal and prioritized the SQL
 ## Milestone 1 — Voice capture and filtered navigation
 
 - [x] Add a floating microphone control with a live transcript, Cancel, Okay, and shortcuts for starting, cancelling, and confirming.
-- [x] Parse `Show RFQs` with an optional status and plant. Match case-insensitively and validate filter values against the seeded dataset.
-- [ ] Connect confirmed transcripts to the RFQ parser and filtered list. Show a visible error for unsupported commands.
+- [x] Keep the original RFQ parser as a baseline for transcription comparisons.
+- [x] Pass the reviewed transcript to a text model for Dashboard, RFQ, Supplier, and Contract commands. Return a clarification for ambiguous or unsupported requests.
+- [x] Reuse the list pages' filter definitions for the form, model context, and output validation.
+- [x] Add an account-scoped AI audit page for transcription and command calls. Capture latency, usage, context size, cost, provider, and safe diagnostic metadata.
 
 | Command                      | Expected result                                                        |
 | ---------------------------- | ---------------------------------------------------------------------- |
@@ -36,13 +38,10 @@ The original discussion established the voice-to-UI goal and prioritized the SQL
 - [x] Verify that simulated recognition results across pauses reach the confirmation callback once. Verify that cancelling during finalization discards the transcript.
 - [x] Verify three-line transcript scrolling and keyboard controls in Chromium with mocked speech.
 - [ ] Check transcription with a live microphone.
-- [ ] Verify navigation from a confirmed command after integrating the parser.
-
-## Milestone 2 — AI tool calling
-
-Once the first milestone works, evaluate whether a model improves requests outside the supported phrases, such as “Which RFQs have already been awarded in Pune?” The first model integration would expose only `showRfqs({ plant?, status? })`. Validate its structured result against the same allowed values and use the same navigation path. Choose a model provider at that point and keep credentials server-side.
-
-The scope of this demo is read-only navigation on seeded data.
+- [x] Check the authenticated production endpoint with a live Gateway call that filters RFQs to Chennai and Open.
+- [x] Check the clarification path with a plant outside the catalog.
+- [x] Check that a synthetic audio clip creates a transcription audit row and that the audit page requires sign-in.
+- [ ] Exercise Browser, AI, and Compare end to end with a live microphone.
 
 ## What I need from you
 
@@ -50,4 +49,4 @@ Open `http://localhost:3026/`, sign in with the credentials shown, and grant mic
 
 ## What’s next
 
-Test the floating control with live speech before connecting it to RFQ navigation.
+Test the floating control with live speech. Use a durable database for shared audit history if deploying on Netlify.

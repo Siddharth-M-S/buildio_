@@ -1,0 +1,101 @@
+import { Button } from "@workspace/ui/components/button";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@workspace/ui/components/hover-card";
+import { Kbd } from "@workspace/ui/components/kbd";
+import { Mic, X } from "lucide-react";
+import { type Ref, useState } from "react";
+
+import type { TranscriptMode } from "@/components/molecules/voice-transcript-mode";
+
+const descriptions = {
+  browser: "Speak to see a live transcript.",
+  ai: "Speak once. AI transcribes after Stop or 15 seconds.",
+  compare:
+    "Browser and AI transcripts appear side by side. Recording sends after Stop or 15 seconds.",
+};
+
+export function VoiceTranscriptTrigger({
+  ref,
+  open,
+  label,
+  mode,
+  onClick,
+}: {
+  ref: Ref<HTMLButtonElement>;
+  open: boolean;
+  label: string;
+  mode: TranscriptMode;
+  onClick: () => void;
+}) {
+  const [helpOpen, setHelpOpen] = useState(false);
+  const Icon = open ? X : Mic;
+
+  return (
+    <HoverCard
+      openDelay={200}
+      open={helpOpen && !open}
+      onOpenChange={(nextOpen) => setHelpOpen(nextOpen && !open)}
+    >
+      <HoverCardTrigger asChild>
+        <Button
+          ref={ref}
+          type="button"
+          aria-label={label}
+          aria-controls={open ? "workspace-voice-panel" : undefined}
+          aria-expanded={open}
+          aria-keyshortcuts={open ? "Escape" : "Alt+Shift+V"}
+          title={open ? `${label} (Esc)` : undefined}
+          onClick={() => {
+            setHelpOpen(false);
+            onClick();
+          }}
+          // Radix prevents the touchstart default, which would swallow the tap.
+          onTouchStartCapture={(event) => event.stopPropagation()}
+          size={open ? "icon" : "default"}
+          variant={open ? "ghost" : "default"}
+        >
+          <Icon aria-hidden="true" />
+          {!open && (
+            <>
+              <span className="sm:hidden">Start</span>
+              <span className="hidden sm:inline">{label}</span>
+            </>
+          )}
+        </Button>
+      </HoverCardTrigger>
+      {!open && <VoiceTranscriptHelp mode={mode} />}
+    </HoverCard>
+  );
+}
+
+function VoiceTranscriptHelp({ mode }: { mode: TranscriptMode }) {
+  return (
+    <HoverCardContent
+      side="bottom"
+      align="end"
+      sideOffset={12}
+      className="w-72 max-w-[calc(100vw-2rem)] rounded-lg p-3 text-left text-sm"
+    >
+      <p className="mb-3">{descriptions[mode]}</p>
+      <dl className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">
+        <dt>Start</dt>
+        <dd>
+          <Kbd>Alt + Shift + V</Kbd>
+        </dd>
+        <dt>Cancel</dt>
+        <dd>
+          <Kbd>Esc</Kbd>
+        </dd>
+        <dt>Stop</dt>
+        <dd className="flex flex-wrap items-center gap-1">
+          <Kbd>Ctrl + Enter</Kbd>
+          <span>or</span>
+          <Kbd>⌘ + Enter</Kbd>
+        </dd>
+      </dl>
+    </HoverCardContent>
+  );
+}

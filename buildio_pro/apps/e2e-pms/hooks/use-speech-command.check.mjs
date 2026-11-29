@@ -17,19 +17,27 @@ const loader = `data:text/javascript,${encodeURIComponent(`
 register(loader, import.meta.url);
 const { useSpeechCommand: createVoiceControls } =
   await import("./use-speech-command.ts");
+const { installOnDeviceSpeech } = await import("../lib/browser-speech.ts");
 
 let restart;
 class SpeechRecognition {
   static current;
   starts = 0;
   stops = 0;
+  processLocally = false;
+
+  static async install(options) {
+    assert.deepEqual(options, { langs: ["en-US"] });
+    return true;
+  }
 
   constructor() {
     SpeechRecognition.current = this;
   }
 
-  start() {
+  start(track) {
     this.starts++;
+    this.track = track;
     this.onstart();
   }
 
@@ -68,6 +76,7 @@ voice.listen((text) => {
 const recognition = SpeechRecognition.current;
 assert.equal(recognition.continuous, true);
 assert.equal(recognition.interimResults, true);
+assert.equal(recognition.processLocally, false);
 hear("Show open");
 hear("Show open RFQs");
 assert.equal(draft, "Show open RFQs");
@@ -94,3 +103,19 @@ hear("Show RFQs");
 voice.stopAndSend(() => assert.fail("Cancelled recording was sent"));
 voice.cancel();
 SpeechRecognition.current.onend();
+
+const sharedTrack = {};
+voice.listen(() => {}, { getAudioTracks: () => [sharedTrack] });
+assert.equal(SpeechRecognition.current.track, sharedTrack);
+hear("Show RFQs for Pune");
+voice.stopAndSend(send);
+SpeechRecognition.current.onend();
+assert.deepEqual(sent, ["Show open RFQs for Chennai", "Show RFQs for Pune"]);
+
+const onDeviceVoice = createVoiceControls("on-device");
+onDeviceVoice.listen(() => {}, { getAudioTracks: () => [sharedTrack] });
+assert.equal(SpeechRecognition.current.processLocally, true);
+assert.equal(SpeechRecognition.current.lang, "en-US");
+assert.equal(SpeechRecognition.current.track, sharedTrack);
+onDeviceVoice.cancel();
+assert.equal(await installOnDeviceSpeech(), true);

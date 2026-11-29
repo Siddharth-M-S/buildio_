@@ -1,28 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 
-type Recognition = {
-  start(track?: MediaStreamTrack): void;
-  stop(): void;
-  abort(): void;
-  continuous: boolean;
-  interimResults: boolean;
-  onstart: (() => void) | null;
-  onresult: ((event: { results: SpeechRecognitionResultList }) => void) | null;
-  onerror: ((event: { error: string }) => void) | null;
-  onend: (() => void) | null;
-};
-
-type SpeechWindow = Window & {
-  SpeechRecognition?: new () => Recognition;
-  webkitSpeechRecognition?: new () => Recognition;
-};
+import {
+  getSpeechRecognition,
+  onDeviceSpeechLanguage,
+} from "../lib/browser-speech.ts";
+import type { VoiceSettings } from "../lib/voice-settings.ts";
 
 const noSpeech = "No speech was recognized. Try again or type your command.";
 const speechFailed =
   "Speech recognition failed. Try again or type your command.";
 const micDenied =
   "Microphone access was denied. Allow it in your browser or type your command.";
-const meterUnavailable = "Listening. Live microphone level is unavailable.";
+const speechPackRequired =
+  "Install the English speech pack in AI audit → Config to use on-device recognition.";
 
 type OnTranscript = (transcript: string) => void;
 
@@ -31,12 +21,11 @@ type Recording = {
   send: (onSend: OnTranscript) => void;
 };
 
-export function useSpeechCommand() {
+export function useSpeechCommand(browser: VoiceSettings["browser"] = "default") {
   const active = useRef<Recording | null>(null);
-  const [phase, setPhase] = useState<"idle" | "listening" | "finishing">(
-    "idle",
-  );
-  const [inputLevel, setInputLevel] = useState<number | null>(null);
+  const [phase, setPhase] = useState<
+    "idle" | "starting" | "listening" | "finishing"
+  >("idle");
   const [speechMessage, setSpeechMessage] = useState("");
 
   useEffect(() => () => active.current?.dispose(), []);
@@ -44,16 +33,13 @@ export function useSpeechCommand() {
   function finish(message: string) {
     active.current?.dispose();
     setPhase("idle");
-    setInputLevel(null);
     setSpeechMessage(message);
   }
 
-  function listen(onTranscript: OnTranscript) {
+  function listen(onTranscript: OnTranscript, sharedStream?: MediaStream) {
     if (active.current) return;
 
-    const { SpeechRecognition, webkitSpeechRecognition } =
-      window as SpeechWindow;
-    const Recognition = SpeechRecognition ?? webkitSpeechRecognition;
+    const Recognition = getSpeechRecognition();
     if (!Recognition) {
       setSpeechMessage(
         "Speech recognition is unavailable in this browser. Type your command instead.",
@@ -62,27 +48,37 @@ export function useSpeechCommand() {
     }
 
     const recognition = new Recognition();
+    if (browser === "on-device") {
+      if (!("processLocally" in recognition)) {
+        setSpeechMessage(
+          "On-device recognition is unavailable in this browser. Choose Browser default in AI audit → Config.",
+        );
+        return;
+      }
+      recognition.processLocally = true;
+      recognition.lang = onDeviceSpeechLanguage;
+    }
     recognition.continuous = true;
     recognition.interimResults = true;
 
     let track: MediaStreamTrack | undefined;
     let releaseAudio: (() => void) | undefined;
     let restartTimer: number | undefined;
+    let finalizeTimer: number | undefined;
     let running = false;
-    let started = false;
-    let meterAvailable = false;
     let previousText = "";
     let currentText = "";
     let onSend: OnTranscript | undefined;
 
     const recording: Recording = { dispose, send };
     active.current = recording;
-    setPhase("listening");
+    setPhase("starting");
     setSpeechMessage("Requesting microphone access…");
 
     function dispose() {
       active.current = null;
       window.clearTimeout(restartTimer);
+      window.clearTimeout(finalizeTimer);
       if (running) recognition.abort();
       releaseAudio?.();
     }
@@ -106,9 +102,13 @@ export function useSpeechCommand() {
       }
 
       setPhase("finishing");
-      setInputLevel(null);
       setSpeechMessage("Finalizing transcript…");
       try {
+        if (sharedStream) {
+          finalizeTimer = window.setTimeout(() => {
+            finish("Browser transcription did not finish.");
+          }, 2500);
+        }
         recognition.stop();
       } catch {
         finish(speechFailed);
@@ -116,24 +116,15 @@ export function useSpeechCommand() {
     }
 
     function startRecognition() {
-      started = false;
       if (track) recognition.start(track);
       else recognition.start();
       running = true;
     }
 
-    function showListening() {
-      setSpeechMessage(
-        meterAvailable
-          ? "Microphone active. Speak your command."
-          : meterUnavailable,
-      );
-    }
-
     recognition.onstart = () => {
       if (active.current !== recording || onSend) return;
-      started = true;
-      showListening();
+      setPhase("listening");
+      setSpeechMessage("Microphone active. Speak your command.");
     };
     recognition.onresult = ({ results }) => {
       if (active.current !== recording) return;
@@ -151,12 +142,13 @@ export function useSpeechCommand() {
       if (active.current !== recording || error === "no-speech") return;
       running = false;
       if (error === "not-allowed") finish(micDenied);
-      else finish(speechFailed);
+      else if (error === "language-not-supported" && browser === "on-device") {
+        finish(speechPackRequired);
+      } else finish(speechFailed);
     };
     recognition.onend = () => {
       if (active.current !== recording) return;
       running = false;
-      started = false;
       if (onSend) {
         sendTranscript();
         return;
@@ -178,8 +170,15 @@ export function useSpeechCommand() {
       }
     }
 
+    if (sharedStream) {
+      track = sharedStream.getAudioTracks()[0];
+      if (track) tryStartRecognition();
+      else finish(speechFailed);
+      return;
+    }
+
     const mediaDevices = navigator.mediaDevices;
-    if (!mediaDevices?.getUserMedia || !window.AudioContext) {
+    if (!mediaDevices?.getUserMedia) {
       tryStartRecognition();
       return;
     }
@@ -192,51 +191,21 @@ export function useSpeechCommand() {
           return;
         }
 
-        let context: AudioContext | null = null;
-        let frame = 0;
-        releaseAudio = () => {
-          cancelAnimationFrame(frame);
+        releaseAudio = () =>
           stream.getTracks().forEach((track) => track.stop());
-          if (context) void context.close().catch(() => {});
-        };
+        track = stream.getAudioTracks()[0];
+        if (!track) {
+          finish(speechFailed);
+          return;
+        }
 
         try {
-          context = new AudioContext();
-          const analyser = context.createAnalyser();
-          analyser.fftSize = 1024;
-          context.createMediaStreamSource(stream).connect(analyser);
-          const samples = new Float32Array(analyser.fftSize);
-          const sample = () => {
-            if (active.current !== recording || onSend) return;
-            analyser.getFloatTimeDomainData(samples);
-            let energy = 0;
-            for (const amplitude of samples) {
-              energy += amplitude * amplitude;
-            }
-            const level = Math.min(1, Math.sqrt(energy / samples.length) * 5);
-            setInputLevel(Math.round(level * 100) / 100);
-            frame = requestAnimationFrame(sample);
-          };
-          track = stream.getAudioTracks()[0];
-          if (!track) {
-            finish(speechFailed);
-            return;
-          }
-
-          meterAvailable = true;
           startRecognition();
-          void context.resume().then(sample, () => {
-            if (active.current === recording && !onSend) {
-              meterAvailable = false;
-              if (started) showListening();
-            }
-          });
         } catch {
           if (active.current !== recording) return;
-          releaseAudio?.();
+          releaseAudio();
           releaseAudio = undefined;
           track = undefined;
-          meterAvailable = false;
           tryStartRecognition();
         }
       })
@@ -257,9 +226,9 @@ export function useSpeechCommand() {
     listen,
     cancel: () => finish(""),
     stopAndSend: (onSend: OnTranscript) => active.current?.send(onSend),
+    isStarting: phase === "starting",
     isListening: phase === "listening",
     isFinishing: phase === "finishing",
-    inputLevel,
     speechMessage,
   };
 }

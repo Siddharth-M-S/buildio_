@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@workspace/ui": "workspace:*",
+    "ai": "catalog:",
+    "axios": "catalog:",
     "better-auth": "1.7.22",
     "lucide-react": "catalog:",
     "next": "catalog:",

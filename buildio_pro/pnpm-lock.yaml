@@ -500,6 +500,12 @@ importers:
       '@workspace/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      ai:
+        specifier: 'catalog:'
+        version: 7.0.171(zod@4.6.7)
+      axios:
+        specifier: 'catalog:'
+        version: 1.21.1
       better-auth:
         specifier: 1.7.22
         version: 1.7.22(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(mongodb@7.9.0(socks@2.8.10))(next@16.4.6(@babel/core@7.29.13)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.18)
