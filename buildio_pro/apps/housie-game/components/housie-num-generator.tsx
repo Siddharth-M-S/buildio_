@@ -26,6 +26,8 @@ import {
 } from "@workspace/ui/components/select";
 import { useEffect, useRef, useState } from "react";
 
+import { HousieCurrentNumber, HousieNumberBoard } from "./housie-draw-display";
+
 type VoiceOption = SpeechSynthesisVoice;
 type SavedDraw = { numbers: number[] };
 const STORAGE_KEY = "housie-number-generator-draw";
@@ -46,6 +48,7 @@ function isSavedDraw(value: unknown): value is SavedDraw {
 
 export default function HousieNumGenerator() {
   const [numbers, setNumbers] = useState<number[]>([]);
+  const [animateDraw, setAnimateDraw] = useState(false);
   const [voices, setVoices] = useState<VoiceOption[]>([]);
   const [selectedVoice, setSelectedVoice] = useState<VoiceOption | null>(null);
   const [speechAvailable, setSpeechAvailable] = useState(false);
@@ -55,6 +58,7 @@ export default function HousieNumGenerator() {
   const nextButton = useRef<HTMLButtonElement>(null);
   const resetButton = useRef<HTMLButtonElement>(null);
   const cancelReset = useRef<HTMLButtonElement>(null);
+  const currentNumber = numbers.at(-1);
 
   useEffect(() => {
     try {
@@ -113,6 +117,8 @@ export default function HousieNumGenerator() {
 
   const speakNumber = (num: number) => {
     if (!speechAvailable || !voiceEnabled) return;
+    // Keep a fast draw from queuing an announcement for an older number.
+    stopAnnouncements();
     try {
       const utterance = new SpeechSynthesisUtterance(`Number ${num}`);
       utterance.rate = 0.9;
@@ -131,6 +137,7 @@ export default function HousieNumGenerator() {
     } while (numbers.includes(num));
     const nextNumbers = [...numbers, num];
     setNumbers(nextNumbers);
+    setAnimateDraw(true);
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
@@ -144,6 +151,7 @@ export default function HousieNumGenerator() {
 
   const resetGame = () => {
     setNumbers([]);
+    setAnimateDraw(false);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -205,9 +213,7 @@ export default function HousieNumGenerator() {
             silently.
           </p>
         )}
-        <div className="flex h-36 w-36 items-center justify-center rounded-2xl bg-slate-900 font-mono text-7xl text-white">
-          {numbers.at(-1) ?? "--"}
-        </div>
+        <HousieCurrentNumber number={currentNumber} animateDraw={animateDraw} />
         <div className="flex gap-4">
           <Button
             ref={nextButton}
@@ -227,18 +233,7 @@ export default function HousieNumGenerator() {
             Reset
           </Button>
         </div>
-        <div className="mt-6 grid grid-cols-10 gap-2 text-center">
-          {Array.from({ length: 100 }, (_, index) => index + 1).map(
-            (number) => (
-              <span
-                key={number}
-                className={`flex size-8 items-center justify-center rounded-md text-sm ${numbers.includes(number) ? "bg-green-600 text-white" : "bg-slate-200 text-slate-700"}`}
-              >
-                {number}
-              </span>
-            ),
-          )}
-        </div>
+        <HousieNumberBoard numbers={numbers} animateDraw={animateDraw} />
       </CardContent>
       <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
         <AlertDialogContent
