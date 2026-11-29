@@ -46,15 +46,11 @@ export function LoginForm({ defaultValues }: LoginFormProps) {
         />
       </div>
       {error && (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="text-sm text-destructive" role="alert">
           {error}
         </p>
       )}
-      <Button
-        className="w-full bg-[#125d52] hover:bg-[#104e45]"
-        type="submit"
-        disabled={pending}
-      >
+      <Button className="w-full" type="submit" disabled={pending}>
         {pending ? "Logging in…" : "Log in"}
       </Button>
     </form>

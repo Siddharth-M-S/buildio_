@@ -22,11 +22,11 @@ import { getWeeklyRfqActivity } from "@/lib/sourcing-overview";
 import { getContractRenewalCount } from "@/lib/sourcing-registers";
 
 const pipelineColors: Record<string, string> = {
-  Open: "#176553",
-  Awarded: "#77a691",
-  Closed: "#98a8af",
-  Draft: "#b79250",
-  Cancelled: "#b96b63",
+  Open: "var(--primary)",
+  Awarded: "var(--chart-2)",
+  Closed: "var(--muted-foreground)",
+  Draft: "var(--chart-5)",
+  Cancelled: "var(--destructive)",
 };
 
 export default async function DashboardPage() {

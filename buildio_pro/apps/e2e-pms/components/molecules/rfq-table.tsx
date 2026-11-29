@@ -64,7 +64,7 @@ export function RfqTable({
                 >
                   {rfq.title}
                   <ArrowUpRight
-                    className="size-3 shrink-0 text-[#68807a]"
+                    className="size-3 shrink-0 text-muted-foreground"
                     aria-hidden="true"
                   />
                 </Link>
@@ -76,13 +76,15 @@ export function RfqTable({
               </TableCell>
               <TableCell>
                 <time
-                  className={overdue ? "font-medium text-[#9c302d]" : undefined}
+                  className={
+                    overdue ? "font-medium text-destructive" : undefined
+                  }
                   dateTime={rfq.dueOn}
                 >
                   {formatSourcingDate(rfq.dueOn)}
                 </time>
                 {overdue && (
-                  <span className="table-secondary text-[#9c302d]">
+                  <span className="table-secondary text-destructive">
                     Overdue
                   </span>
                 )}
