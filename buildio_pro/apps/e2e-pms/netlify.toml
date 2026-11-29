@@ -6,3 +6,6 @@ publish = "apps/e2e-pms/.next"
 [build.environment]
 NODE_VERSION = "24"
 E2E_PMS_DATABASE_PATH = ":memory:"
+
+[[plugins]]
+package = "@netlify/plugin-nextjs"
