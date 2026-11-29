@@ -3,7 +3,7 @@
 import { Button } from "@workspace/ui/components/button";
 import type { ComboboxOption } from "@workspace/ui/components/combobox";
 import { Label } from "@workspace/ui/components/label";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type SubmitEvent } from "react";
 
 import { useChatPreferences, useUpdateChatPreferences } from "@/api/chat/query";
 import { SearchableSetting } from "@/components/account/searchable-setting";
@@ -135,7 +135,7 @@ export function SpeechSettingsForm() {
     ];
   }, [speech.language, voices]);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     update.mutate({ speech }, { onSuccess: () => setSaved(true) });
   };

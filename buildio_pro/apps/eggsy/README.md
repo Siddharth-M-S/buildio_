@@ -29,19 +29,19 @@ App code lives in `src/app` and uses [file-based routing](https://docs.expo.dev/
 
 ### Build
 
-Run `build-apk.sh` from the project root, choosing an environment:
+From `buildio_pro/`, choose an environment:
 
 ```bash
-./build-apk.sh dev    # uses .env.local  → eggsy.dev.apk
-./build-apk.sh prod   # uses .env.production → eggsy.prod.apk
+./apps/eggsy/build-apk.sh dev    # uses apps/eggsy/.env.local
+./apps/eggsy/build-apk.sh prod   # uses apps/eggsy/.env.production
 ```
 
 Notes:
-- Env files (`.env.local` / `.env.production`) are gitignored — create them from `.env.example` (which documents the keys) before running `build-apk.sh`.
-- `prod` builds **deploy the Convex backend first** (`npx convex deploy` to the production deployment), so the APK ships with the latest functions/schema. Dev builds skip this — they talk to the local dev server.
+- Use [`.env.example`](.env.example) to create the matching env file in `apps/eggsy/`.
+- `prod` builds **deploy the Convex backend first**. Dev builds use the development backend configured in `.env.local`.
 - The env file is baked into the JS bundle (`EXPO_PUBLIC_CONVEX_URL`, ...), so a rebuild is required to switch environments.
 - The `gradlew` daemon is stopped before building so the new env vars aren't frozen out by a stale daemon.
-- Output APK lands in the repo root as `eggsy.<mode>.apk`.
+- Output APK lands at `apps/eggsy/eggsy.<mode>.apk`.
 
 ### Install
 
@@ -49,12 +49,12 @@ Plug in your phone with USB debugging enabled ([enable it in Developer Options](
 
 ```bash
 adb devices          # confirm the phone is listed (not "unauthorized")
-adb install eggsy.prod.apk
+adb install apps/eggsy/eggsy.prod.apk
 ```
 
 Useful flags:
-- `-r` reinstall and keep app data: `adb install -r eggsy.prod.apk`
-- `-d` allow downgrade (pair with `-r`): `adb install -rd eggsy.prod.apk`
+- `-r` reinstalls and keeps app data.
+- `-d` allows a downgrade when paired with `-r`.
 - `-g` grant all runtime permissions at install time
 
 If `adb devices` shows `unauthorized`, accept the RSA debug prompt on your phone.

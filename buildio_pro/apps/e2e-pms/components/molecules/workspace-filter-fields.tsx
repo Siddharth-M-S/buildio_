@@ -37,7 +37,7 @@ export function WorkspaceFilterFields({
     return (
       <label key={id} htmlFor={id}>
         {filter.label}
-        <Select name={filter.name} defaultValue={value} items={items}>
+        <Select animated name={filter.name} defaultValue={value} items={items}>
           <SelectTrigger
             id={id}
             className="max-w-full bg-background text-foreground"

@@ -123,7 +123,8 @@ export function AiAuditConfig({
         <div className="grid min-h-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden sm:grid-cols-[12rem_minmax(0,1fr)] sm:grid-rows-1">
           <nav
             aria-label="Voice settings sections"
-            className="flex gap-1 overflow-x-auto border-b bg-muted/40 p-3 sm:flex-col sm:overflow-x-hidden sm:overflow-y-auto sm:border-r sm:border-b-0"
+            data-section={section}
+            className="pms-config-nav overflow-x-auto border-b bg-muted/40 p-3 sm:overflow-x-hidden sm:overflow-y-auto sm:border-r sm:border-b-0"
           >
             {sections.map(({ key, label }) => (
               <button
@@ -134,7 +135,7 @@ export function AiAuditConfig({
                   setSection(key);
                   setSearch("");
                 }}
-                className="shrink-0 rounded-md px-3 py-2 text-left text-sm whitespace-nowrap hover:bg-muted aria-pressed:bg-muted aria-pressed:font-medium"
+                className="relative z-10 rounded-md px-3 text-left text-sm whitespace-nowrap hover:bg-muted/55 aria-pressed:font-medium"
               >
                 {label}
               </button>
@@ -143,7 +144,7 @@ export function AiAuditConfig({
           <section
             key={section}
             aria-label={sectionLabel}
-            className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden px-5 py-4 sm:px-6"
+            className="pms-fade grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden px-5 py-4 sm:px-6"
           >
             <div className="space-y-3 pb-3">
               <div className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -187,7 +188,7 @@ export function AiAuditConfig({
               onSelect={update}
             />
             {section === "browser" && draft.browser === "on-device" && (
-              <div className="space-y-2 border-t pt-3">
+              <div className="pms-fade space-y-2 border-t pt-3">
                 <Button
                   type="button"
                   variant="outline"
@@ -198,7 +199,11 @@ export function AiAuditConfig({
                   {installing ? "Installing…" : "Install English speech pack"}
                 </Button>
                 {installStatus && (
-                  <p role="status" className="text-sm">
+                  <p
+                    key={installStatus}
+                    role="status"
+                    className="pms-fade text-sm"
+                  >
                     {installStatus}
                   </p>
                 )}
@@ -218,7 +223,9 @@ export function AiAuditConfig({
             Cancel
           </Button>
           <Button className="min-w-20" disabled={pending} onClick={save}>
-            {pending ? "Saving…" : "Save"}
+            <span key={String(pending)} className="pms-fade">
+              {pending ? "Saving…" : "Save"}
+            </span>
           </Button>
         </DialogFooter>
       </DialogContent>

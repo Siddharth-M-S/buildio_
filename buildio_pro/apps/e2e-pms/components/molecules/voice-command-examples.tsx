@@ -29,7 +29,7 @@ export function VoiceCommandExamples() {
             size="sm"
             variant="ghost"
             aria-label="Try saying…"
-            className="max-sm:size-8 max-sm:px-0"
+            className="max-sm:size-11 max-sm:px-0"
           />
         }
       >

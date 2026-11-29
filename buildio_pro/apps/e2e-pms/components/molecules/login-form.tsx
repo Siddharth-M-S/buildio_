@@ -46,12 +46,14 @@ export function LoginForm({ defaultValues }: LoginFormProps) {
         />
       </div>
       {error && (
-        <p className="text-sm text-destructive" role="alert">
+        <p className="pms-fade text-sm text-destructive" role="alert">
           {error}
         </p>
       )}
       <Button className="w-full" type="submit" disabled={pending}>
-        {pending ? "Logging in…" : "Log in"}
+        <span key={String(pending)} className="pms-fade">
+          {pending ? "Logging in…" : "Log in"}
+        </span>
       </Button>
     </form>
   );

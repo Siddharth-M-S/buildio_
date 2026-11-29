@@ -73,7 +73,7 @@ export default function HomePage() {
       </header>
 
       <main className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <section className="flex flex-col items-start justify-center px-6 py-14 sm:px-10 sm:py-20 lg:pl-[max(3.5rem,calc((100vw-93rem)/2))] lg:pr-12">
+        <section className="pms-enter flex flex-col items-start justify-center px-6 py-14 sm:px-10 sm:py-20 lg:pl-[max(3.5rem,calc((100vw-93rem)/2))] lg:pr-12">
           <h1 className="text-[clamp(2.5rem,5vw,5.5rem)] font-semibold leading-[1.04] tracking-[-0.065em]">
             Find suppliers.
             <br />
@@ -84,7 +84,7 @@ export default function HomePage() {
             details you need with a typed or spoken command.
           </p>
           <Link
-            className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            className="pms-cta mt-8 inline-flex min-h-12 items-center gap-3 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             href="/login"
           >
             Log in to the demo{" "}
@@ -94,7 +94,7 @@ export default function HomePage() {
 
         <section
           aria-label="Workspace preview"
-          className="flex items-center justify-center border-t bg-muted bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[18px_18px] px-4 py-12 sm:px-10 sm:py-16 lg:border-t-0 lg:border-l lg:px-12"
+          className="pms-fade flex items-center justify-center border-t bg-muted bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[18px_18px] px-4 py-12 sm:px-10 sm:py-16 lg:border-t-0 lg:border-l lg:px-12"
         >
           <WorkspacePreview />
         </section>

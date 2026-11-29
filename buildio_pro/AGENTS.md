@@ -1,6 +1,6 @@
 # Agent Instructions
 
-This is a pnpm 11.4 + Turborepo monorepo of Next.js 16 apps (plus one Expo app). Run commands from `buildio_pro/` (the parent `Buildio/` directory contains only workspace-level docs and license files). Node.js `>=20` is required.
+This is a pnpm 11.4.0 + Turborepo monorepo of Next.js 16 apps (plus one Expo app). Run commands from `buildio_pro/` (the parent `Buildio/` directory contains only workspace-level docs and license files). The pinned pnpm release requires Node.js 22.13 or newer.
 
 ## Delegation
 
@@ -10,10 +10,10 @@ This is a pnpm 11.4 + Turborepo monorepo of Next.js 16 apps (plus one Expo app).
 ## Commands
 
 - `pnpm install` installs the workspace.
-- `pnpm build` builds all Next apps and packages; `pnpm build:<app>` builds one app. Use the corresponding `start:<app>` script for a production build.
-- `pnpm lint` runs all workspace lint tasks. Each app also has `lint:fix` and `typecheck`; use `pnpm --filter=<app> typecheck` for focused checking.
+- `pnpm build` builds all Next apps. Use `pnpm --filter=<app> build` and `pnpm --filter=<app> start` for one app. Most Next apps also have root `build:<app>` and `start:<app>` aliases.
+- `pnpm lint` runs all workspace lint tasks. Use `pnpm --filter=<app> typecheck` for focused checking and the app's `lint:fix` script where available.
 - `pnpm build` does NOT cover `apps/eggsy` (Expo: no build script). For eggsy changes, run `pnpm --filter=eggsy typecheck` and `pnpm --filter=eggsy lint` instead.
-- Tests: only `apps/billezy` has tests (`pnpm --filter=billezy test`, `node --test tests/*.test.mjs`). `tests/convex.integration.test.mjs` needs a deployed Convex URL set in `BILLEZY_TEST_CONVEX_URL` (also declared in `turbo.json`).
+- Billezy, Scribble, and Secret Santa expose `pnpm --filter=<app> test`. Their Convex integration tests require a development deployment URL in `BILLEZY_TEST_CONVEX_URL`, `SCRIBBLE_TEST_CONVEX_URL`, or `SECRET_SANTA_TEST_CONVEX_URL`, respectively. See the app READMEs for E2E PMS checks and the Meal Card Finder smoke test.
 - `pnpm format` runs Prettier on `ts`, `tsx`, and `md`; it does not sort imports. ESLint's `import/order` rule handles import ordering.
 - Do not use `pnpm check-types`: Turbo defines that task, but no workspace package exposes it; they expose `typecheck` instead.
 - Avoid `pnpm dev` and app dev scripts unless explicitly requested. `pnpm clean` and `pnpm clean:all` use destructive `git clean`; prefer `pnpm clean:workspaces` or a package-specific clean script.
@@ -33,25 +33,27 @@ This is a pnpm 11.4 + Turborepo monorepo of Next.js 16 apps (plus one Expo app).
 - `apps/poker-planner`, `apps/housie-game`, `apps/scribble`, `apps/secret-santa`, and `apps/billezy` are Convex-backed apps sharing `packages/games-convex-backend`.
 - `apps/book` is a Next.js + Mantine + BlockNote app on its own backend, `packages/book-convex-backend` (shared `packages/theme`).
 - `apps/eggsy` is Expo/React Native (SDK 56) + Convex with its own local `apps/eggsy/convex/`. Expo APIs change per release: read the versioned docs at https://docs.expo.dev/versions/v56.0.0/ before writing eggsy code.
+- `apps/e2e-pms` is a sourcing demo backed by Node.js SQLite. `apps/meal-card-finder` proxies an external merchant directory through Next.js route handlers.
 - `packages/ui` is the shared UI registry. Search `packages/ui/src/components/` before creating UI; import it as `@workspace/ui/...`, never by relative path. Add missing shadcn components with `pnpm dlx shadcn@latest add <name> -c apps/web`, which installs into the shared package. Other apps share that package too; do not install components with `-c apps/<other-app>`.
 - Workspace packages are consumed through `@workspace/*` exports.
 - Ignore `buildio_pro/convex/` — a stray committed `_generated/` directory that belongs to no workspace package.
 
 ## Data And Generated Code
 
-- Copy the relevant app `.env.example` to `.env`; required variables are listed in `turbo.json` `globalEnv`. Database scripts require a usable `DATABASE_URL`.
+- Use the app's `.env.example` and setup instructions when configuring local environment variables. `globalEnv` in `turbo.json` lists variables available to Turbo tasks across the workspace. Drizzle scripts require a usable `DATABASE_URL`.
 - For Drizzle schema changes, run the app's `db:generate` and apply the migration with `db:migrate`; a generated but unapplied migration breaks runtime reads. Scope database operations to the authenticated workspace and validate ownership, not just a resource id.
 - In `expense-tracker`, reuse shared schemas from `lib/db/zod-schema/` in both tRPC routers and forms. Protected routers live in `lib/trpc/routers/` and must be merged into the app router.
 - In `cortex-ai`, keep API code feature-oriented under `api/` and register endpoints in `api/endpoints.ts`. Ask whether a new delete should be soft or hard. Soft deletes require `deletedAt`, active-read filters, restore/permanent-delete routes, and a reachable trash UI; immutable audit/version tables are never deleted.
 - The shared Convex backend is `packages/games-convex-backend/convex/` (bills/presence/rails for several apps); `book` and `eggsy` have separate Convex trees. Apps import the generated API from the backend package's `convex/_generated/api`. Generated files are committed. Before changing Convex code, read `packages/games-convex-backend/convex_rules.txt` and the corresponding `_generated/ai/guidelines.md` where present (eggsy and book have one). Use object-form functions (`query({ args, returns, handler })`, and corresponding mutation/action forms), argument validators, and `v.null()` for null returns.
 - Run `pnpm dev` inside `packages/games-convex-backend` only when Convex code generation/watch mode is explicitly needed.
-- If work changes an existing plan, plans live in `apps/<app>/docs/plans/` (currently cortex-ai). Update the plan checklist/status and its `plan.md` index (`filename | short desc | status`); move completed plans to `docs/plans/done/` and mark them `✅`.
+- Keep app plans in `apps/<app>/docs/plans/` and workspace plans in `docs/plans/`. Update the plan checklist, metadata, and `plan.md` index when the plan changes. Move completed plans to the corresponding `done/` folder and update the index link and status to `done`.
 - Before editing, inspect `git status` and preserve unrelated user changes. Do not reset, checkout, amend, commit, or push unless explicitly requested. Before pushing, run `pnpm build`.
 - Keep files below the configured ESLint `max-lines` limit of 250 lines (comments and blank lines excluded); split page, form/dialog, table-column, and reusable-control code when necessary.
 
 ## Deployment
 
-- `billezy` runs on **Netlify**: the site builds from the pushed repo (`netlify.toml` is gitignored/local-only), and `NEXT_PUBLIC_CONVEX_URL` points at the production Convex deployment `next-condor-138.convex.cloud`. A `billezy-railway.toml` also exists (its build step runs `npx convex deploy` from `packages/games-convex-backend`); treat a second hosting path for the same app as suspicious and ask before changing either.
+- All Netlify projects deploy manually. Keep hosted builds stopped to preserve build minutes. See the [Netlify deployment guide](docs/knowledge-base/netlify-manual-deploys-29-11-2026.md) for the CLI workflow and project mapping.
+- `billezy` runs on Netlify and `NEXT_PUBLIC_CONVEX_URL` points at the production Convex deployment `next-condor-138.convex.cloud`. A `billezy-railway.toml` also exists. Ask before changing either hosting path.
 - `poker-planner-railway.toml`, `scribble-railway.toml`, `secret-santa-railway.toml`, and `billezy-railway.toml` deploy Convex during their build (`npx convex deploy` from `packages/games-convex-backend`) then build/start the app; `housie-game-railway.toml` does not deploy Convex.
 
 ### Deploying Convex changes manually

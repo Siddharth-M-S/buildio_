@@ -60,8 +60,7 @@ export function ChatComposer({
     setFiles(next);
   };
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const sendMessage = async () => {
     if ((!input.trim() && files.length === 0) || isStreaming || isUploading)
       return;
     setIsUploading(files.length > 0);
@@ -83,7 +82,13 @@ export function ChatComposer({
 
   return (
     <div className="border-t p-4">
-      <form onSubmit={submit} className="flex items-start gap-2">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void sendMessage();
+        }}
+        className="flex items-start gap-2"
+      >
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <textarea
@@ -98,7 +103,7 @@ export function ChatComposer({
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
-                  submit(e);
+                  void sendMessage();
                 }
               }}
             />

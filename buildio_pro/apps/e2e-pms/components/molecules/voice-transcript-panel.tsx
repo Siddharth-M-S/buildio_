@@ -59,7 +59,10 @@ export function VoiceTranscriptPanel({
             </p>
           )}
           {speechMessage && !recording && !confirmed && (
-            <p className="mt-1.5 text-xs text-destructive" role="alert">
+            <p
+              className="pms-fade mt-1.5 text-xs text-destructive"
+              role="alert"
+            >
               {speechMessage}
             </p>
           )}
@@ -71,7 +74,7 @@ export function VoiceTranscriptPanel({
             {modelLabel ? `AI · ${modelLabel}` : "AI transcript"}
           </p>
           {result.phase === "review" && result.error ? (
-            <p className="text-xs text-destructive" role="alert">
+            <p className="pms-fade text-xs text-destructive" role="alert">
               {result.error}
             </p>
           ) : (

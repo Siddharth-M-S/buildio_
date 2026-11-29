@@ -1,6 +1,5 @@
 import {
   Table,
-  TableBody,
   TableCell,
   TableHead,
   TableHeader,
@@ -9,6 +8,7 @@ import {
 import Link from "next/link";
 
 import { WorkspaceFilterFields } from "@/components/molecules/workspace-filter-fields";
+import { WorkspaceResults } from "@/components/molecules/workspace-results";
 import { requireSession } from "@/lib/session";
 import { formatSourcingDate, todayUtc } from "@/lib/sourcing-format";
 import { getSupplierRiskCounts, getSuppliers } from "@/lib/sourcing-registers";
@@ -62,7 +62,12 @@ export default async function SuppliersPage({
             Review supplier approvals, risk, and certification status.
           </p>
         </div>
-        <Link className="tag" data-tone="danger" href="/suppliers?risk=High">
+        <Link
+          className="tag"
+          data-tone="danger"
+          aria-current={query.risk === "High" ? "true" : undefined}
+          href="/suppliers?risk=High"
+        >
           {highRisk} high-risk suppliers
         </Link>
       </header>
@@ -98,7 +103,7 @@ export default async function SuppliersPage({
               <TableHead scope="col">Nearest certification</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <WorkspaceResults tableBody version={JSON.stringify(params)}>
             {result.records.map((supplier) => {
               const certTone =
                 !supplier.validThrough || supplier.validThrough < asOf
@@ -160,7 +165,7 @@ export default async function SuppliersPage({
                 </TableCell>
               </TableRow>
             )}
-          </TableBody>
+          </WorkspaceResults>
         </Table>
         <footer className="table-footer">
           <span>{range}</span>

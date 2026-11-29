@@ -58,7 +58,7 @@ export function GameSettingsDialog({
     setListOfWords(existingSettings.list_of_words.join(", "));
   }, [existingSettings, open]);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
     const phrases = listOfWords

@@ -2,7 +2,7 @@
 
 ## Pagination structure
 
-All list procedures (`listExpenses`, `listIncomes`, `budgetList`, `listEvents`, `listCategories`, `listSources`) share a common pagination shape defined in `lib/trpc/schemas/pagination.schema.ts`.
+Paginated procedures such as `listExpenses`, `listIncomes`, `listTransactions`, `budgetList`, `listEvents`, `listCategories`, and `listSources` share the input schema in [`pagination.schema.ts`](../schemas/pagination.schema.ts).
 
 ### Input Parameters (from client):
 

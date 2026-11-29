@@ -20,12 +20,14 @@ const descriptions = {
 export function VoiceTranscriptTrigger({
   ref,
   open,
+  recording,
   label,
   mode,
   onClick,
 }: {
   ref: Ref<HTMLButtonElement>;
   open: boolean;
+  recording: boolean;
   label: string;
   mode: TranscriptMode;
   onClick: () => void;
@@ -46,6 +48,7 @@ export function VoiceTranscriptTrigger({
           aria-label={label}
           aria-controls={open ? "workspace-voice-panel" : undefined}
           aria-expanded={open}
+          data-recording={recording}
           aria-keyshortcuts={open ? "Escape" : "Alt+Shift+V"}
           title={open ? `${label} (Esc)` : undefined}
           onClick={() => {
@@ -56,11 +59,12 @@ export function VoiceTranscriptTrigger({
           onTouchStartCapture={(event) => event.stopPropagation()}
           size={open ? "icon" : "default"}
           variant={open ? "ghost" : "default"}
+          className="pms-voice-trigger max-sm:min-h-11 max-sm:min-w-11 max-[380px]:px-0"
         >
           <Icon aria-hidden="true" />
           {!open && (
             <>
-              <span className="sm:hidden">Start</span>
+              <span className="max-[380px]:hidden sm:hidden">Start</span>
               <span className="hidden sm:inline">{label}</span>
             </>
           )}

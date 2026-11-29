@@ -1,3 +1,9 @@
+---
+model: gpt-6.2-sol
+last-updated: 29-11-2026
+user: varunteja
+---
+
 # Document ingestion page (2026-10-11)
 
 Goal: a `/dashboard/documents/ingestion` monitoring/orchestration page over the

@@ -47,7 +47,7 @@ export function GroupHeader({
     }
   };
 
-  const handleRename = async (e: React.FormEvent) => {
+  const handleRename = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmed = newName.trim();
     if (!trimmed) return;

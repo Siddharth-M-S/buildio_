@@ -40,7 +40,7 @@ export function WishlistEditor() {
 
   useLinkPreviews(roomCode as string, userToken, items);
 
-  const handleAdd = async (e: React.FormEvent) => {
+  const handleAdd = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!itemText.trim()) return;
 

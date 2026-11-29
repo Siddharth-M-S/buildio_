@@ -1,5 +1,6 @@
 "use client";
 
+import { FadePresence } from "@workspace/ui/components/animate-ui/primitives/effects/fade-presence";
 import { Button } from "@workspace/ui/components/button";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -189,7 +190,7 @@ export function FloatingVoiceTranscript({
   return (
     <section
       aria-label="Voice transcription"
-      className="relative ml-auto flex shrink-0 items-center gap-2"
+      className="relative ml-auto flex shrink-0 items-center gap-1 sm:gap-2"
     >
       {!open && <VoiceCommandExamples />}
       {gatewayEnabled && !open && (
@@ -198,14 +199,17 @@ export function FloatingVoiceTranscript({
       {open && status && (
         <span
           role="status"
-          className="text-xs font-medium text-muted-foreground"
+          className="text-xs font-medium text-muted-foreground max-sm:sr-only"
         >
-          {status}
+          <span key={status} className="pms-fade">
+            {status}
+          </span>
         </span>
       )}
       <VoiceTranscriptTrigger
         ref={triggerRef}
         open={open}
+        recording={modelMode ? voicePhase === "recording" : isListening}
         label={triggerLabel}
         mode={gatewayEnabled ? mode : "browser"}
         onClick={open ? dismiss : start}
@@ -220,36 +224,35 @@ export function FloatingVoiceTranscript({
           onClick={confirm}
           disabled={confirmDisabled}
           focusableWhenDisabled
-          className="aria-disabled:opacity-50"
+          className="max-sm:min-h-11 aria-disabled:opacity-50"
         >
           {confirmLabel}
         </Button>
       )}
-      {open && (
-        <div
-          id="workspace-voice-panel"
-          className="absolute top-full right-0 mt-2 flex max-h-[calc(100dvh-4.5rem)] w-max max-w-[calc(100vw-2rem)] flex-col items-end gap-2 overflow-y-auto rounded-2xl"
-        >
-          {showPanel && (
-            <VoiceTranscriptPanel
-              transcript={transcript}
-              confirmed={confirmed}
-              browserStatus={browserStatus}
-              recording={recording}
-              speechMessage={speechMessage}
-              mode={modelMode ? (comparing ? "compare" : "ai") : "browser"}
-              modelResult={modelMode ? voice.result : undefined}
-            />
-          )}
-          {firstOption && (
-            <VoiceCommandReview
-              options={[firstOption, ...otherOptions]}
-              onDone={dismiss}
-              runButtonRef={runRef}
-            />
-          )}
-        </div>
-      )}
+      <FadePresence
+        visible={open}
+        id="workspace-voice-panel"
+        className="absolute top-full right-0 mt-2 flex max-h-[calc(100dvh-4.5rem)] w-max max-w-[calc(100vw-2rem)] flex-col items-end gap-2 overflow-y-auto rounded-2xl"
+      >
+        {showPanel && (
+          <VoiceTranscriptPanel
+            transcript={transcript}
+            confirmed={confirmed}
+            browserStatus={browserStatus}
+            recording={recording}
+            speechMessage={speechMessage}
+            mode={modelMode ? (comparing ? "compare" : "ai") : "browser"}
+            modelResult={modelMode ? voice.result : undefined}
+          />
+        )}
+        {firstOption && (
+          <VoiceCommandReview
+            options={[firstOption, ...otherOptions]}
+            onDone={dismiss}
+            runButtonRef={runRef}
+          />
+        )}
+      </FadePresence>
     </section>
   );
 }

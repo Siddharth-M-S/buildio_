@@ -21,7 +21,7 @@ export default async function LoginPage() {
         </Link>
       </header>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
-        <section className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
+        <section className="pms-enter rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
           <h1 className="text-2xl font-semibold tracking-tight">Log in</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Open the E2E PMS demo workspace.

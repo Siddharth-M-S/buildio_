@@ -1,7 +1,13 @@
+---
+model: gpt-6.2-sol
+last-updated: 29-11-2026
+user: varunteja
+---
+
 # Notes inside folders: folder membership for books
 
-**Status:** ✅ Completed — backend + frontend implemented; types regenerated
-locally (not deployed).
+**Status:** Ongoing. Backend and frontend are implemented. Manual verification
+on the development deployment is pending.
 **Goal:** Let books live inside folders. Folders existed for organizing but
 contained nothing; this plan adds optional folder membership on books, a
 per-folder bookshelf page, and sidebar navigation into folders.

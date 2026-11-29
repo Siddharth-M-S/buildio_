@@ -15,6 +15,15 @@ export const config = [
   eslintConfigPrettier,
   ...tseslint.configs.recommended,
   {
+    files: ["**/*.{ts,tsx,mts,cts}"],
+    languageOptions: {
+      parserOptions: { projectService: true },
+    },
+    rules: {
+      "@typescript-eslint/no-deprecated": "warn",
+    },
+  },
+  {
     plugins: {
       turbo: turboPlugin,
     },

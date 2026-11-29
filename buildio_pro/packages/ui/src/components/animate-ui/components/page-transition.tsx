@@ -56,7 +56,9 @@ function PageTransition({
 
   const refreshStyle = () => {
     if (!localRef.current || !styleRef.current) return;
+    // React clears the temporary inline view-transition styles after a snapshot.
     styleRef.current.textContent =
+      `[data-page-transition-id="${className}"]{view-transition-class:page-transition ${className}}` +
       `::view-transition-image-pair(*.${className}){border-radius:${clipRadius(localRef.current)}}` +
       `::view-transition-old(*.${className}),::view-transition-new(*.${className}){background-color:${backgroundOf(localRef.current)}}`;
   };
@@ -101,11 +103,8 @@ function PageTransition({
       <div
         ref={localRef}
         data-slot="page-transition"
+        data-page-transition-id={className}
         {...props}
-        style={{
-          viewTransitionClass: `page-transition ${className}`,
-          ...props.style,
-        }}
       >
         <style href="page-transition" precedence="default">
           {CLIP}

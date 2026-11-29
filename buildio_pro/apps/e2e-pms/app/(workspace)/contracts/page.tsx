@@ -1,6 +1,5 @@
 import {
   Table,
-  TableBody,
   TableCell,
   TableHead,
   TableHeader,
@@ -9,6 +8,7 @@ import {
 import Link from "next/link";
 
 import { WorkspaceFilterFields } from "@/components/molecules/workspace-filter-fields";
+import { WorkspaceResults } from "@/components/molecules/workspace-results";
 import { requireSession } from "@/lib/session";
 import {
   formatPrice,
@@ -55,7 +55,12 @@ export default async function ContractsPage({
             Review annual commitments and upcoming contract renewals.
           </p>
         </div>
-        <Link className="tag" data-tone="warning" href="/contracts?expiry=soon">
+        <Link
+          className="tag"
+          data-tone="warning"
+          aria-current={query.expiry === "soon" ? "true" : undefined}
+          href="/contracts?expiry=soon"
+        >
           {getContractRenewalCount(asOf)} renewals due in 30 days
         </Link>
       </header>
@@ -92,7 +97,7 @@ export default async function ContractsPage({
               <TableHead scope="col">Annual amount</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <WorkspaceResults tableBody version={JSON.stringify(params)}>
             {result.records.map((contract) => (
               <TableRow key={contract.id}>
                 <TableCell>
@@ -158,7 +163,7 @@ export default async function ContractsPage({
                 </TableCell>
               </TableRow>
             )}
-          </TableBody>
+          </WorkspaceResults>
         </Table>
         <footer className="table-footer">
           <span>{range}</span>

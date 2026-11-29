@@ -27,7 +27,7 @@ export function AiAuditModelOptions({
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex cursor-pointer gap-3 rounded-md border p-3 has-[:checked]:border-primary has-[:checked]:bg-muted/50"
+            className="flex cursor-pointer gap-3 rounded-md border p-3 motion-safe:transition-colors has-[:checked]:border-primary has-[:checked]:bg-muted/50"
           >
             <input
               type="radio"
@@ -78,7 +78,7 @@ export function AiAuditModelOptions({
           </label>
         ))}
         {options.length === 0 && (
-          <p className="py-5 text-center text-sm text-muted-foreground">
+          <p className="pms-fade py-5 text-center text-sm text-muted-foreground">
             No models match this search.
           </p>
         )}

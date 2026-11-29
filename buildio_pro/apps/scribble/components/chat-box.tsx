@@ -9,10 +9,11 @@ import { useMutation, useQuery } from "convex/react";
 import { MessageCircle, Send } from "lucide-react";
 import {
   useEffect,
+  useId,
   useRef,
   useState,
-  type FormEvent,
   type ReactNode,
+  type SubmitEvent,
 } from "react";
 
 import { getGameError } from "@/lib/game-error";
@@ -37,6 +38,7 @@ export function ChatBox({
     message: string;
   }>();
   const [pending, setPending] = useState(false);
+  const guessInputId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
 
@@ -45,7 +47,7 @@ export function ChatBox({
     if (follow.current && area) area.scrollTop = area.scrollHeight;
   }, [messages]);
 
-  async function handleSend(event: FormEvent<HTMLFormElement>) {
+  async function handleSend(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const message = inputValue.trim();
     if (!message || pending) return;
@@ -90,7 +92,11 @@ export function ChatBox({
         <div className="lg:hidden">{participants}</div>
       </header>
       <form
-        className="shrink-0 border-b p-2 lg:order-last lg:border-t lg:border-b-0"
+        className={cn(
+          "shrink-0 border-b p-2 lg:order-last lg:border-t lg:border-b-0",
+          canGuess &&
+            "border-teal-200 bg-teal-50/70 dark:border-teal-900 dark:bg-teal-950/40",
+        )}
         onSubmit={handleSend}
       >
         {feedback?.turnKey === turnKey && (
@@ -98,14 +104,27 @@ export function ChatBox({
             {feedback.message}
           </p>
         )}
+        {canGuess && (
+          <label
+            htmlFor={guessInputId}
+            className="mb-1 block px-0.5 text-xs font-semibold text-teal-900 dark:text-teal-100"
+          >
+            Your guess
+          </label>
+        )}
         <div className="flex gap-1.5">
           <Input
-            aria-label={canGuess ? "Guess" : "Message"}
+            id={canGuess ? guessInputId : undefined}
+            aria-label={canGuess ? undefined : "Message"}
             value={inputValue}
             onChange={(event) => setInputValue(event.target.value)}
             placeholder={canGuess ? "Type your guess…" : "Write a message…"}
             maxLength={1000}
-            className="min-w-0 bg-background/50 text-base lg:text-sm"
+            className={cn(
+              "min-w-0 bg-background/50 text-base lg:text-sm",
+              canGuess &&
+                "border-teal-600 focus-visible:border-teal-700 focus-visible:ring-teal-500/40 dark:border-teal-600 dark:focus-visible:border-teal-400 dark:focus-visible:ring-teal-300/40",
+            )}
           />
           <Button
             type="submit"

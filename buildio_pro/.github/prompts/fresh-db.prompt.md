@@ -22,13 +22,18 @@ environment.
 
 This is DESTRUCTIVE and irreversible. Before running anything:
 
-1. Read `DATABASE_URL` from `apps/cortex-ai/.env` and show it to the user.
-2. Ask for explicit confirmation unless the user already said "fresh db" / "reset"
-   in the request that triggered this prompt.
+1. Identify the target using only the hostname, port, and database name from
+   `apps/cortex-ai/.env`. Keep the connection string, username, password, and
+   connection parameters out of chat and logs.
+2. Confirm the target with the user unless the request already explicitly
+   authorizes resetting that database.
 
 ## Steps
 
-1. Drop everything and recreate the empty schema (run via `psql "$DATABASE_URL"`):
+1. From `buildio_pro/`, load `apps/cortex-ai/.env` with
+   `set -a; . ./apps/cortex-ai/.env; set +a`. Use the same confirmed
+   `DATABASE_URL` for every step. Feed the following SQL to
+   `psql -v ON_ERROR_STOP=1 --single-transaction -f - "$DATABASE_URL"`:
 
    ```sql
    DROP SCHEMA public CASCADE;
@@ -39,31 +44,39 @@ This is DESTRUCTIVE and irreversible. Before running anything:
 2. Apply all migrations from scratch:
 
    ```bash
-   cd apps/cortex-ai
-   set -a; . ./.env; set +a
-   pnpm db:migrate
+   pnpm --filter cortex-ai db:migrate
    ```
 
    (`drizzle-kit migrate` does not load `.env` itself, hence the export.)
 
-3. Verify the result with `psql` and report the numbers:
+3. From `buildio_pro/`, derive the expected counts from the current migration
+   journal and its final schema snapshot:
+
+   ```sh
+   node --input-type=commonjs -e '
+     const dir = "./apps/cortex-ai/lib/db/migrations/meta";
+     const { entries } = require(dir + "/_journal.json");
+     const revision = entries.at(-1).tag.split("_")[0];
+     const { tables } = require(dir + "/" + revision + "_snapshot.json");
+     console.log({ tables: Object.keys(tables).length, migrations: entries.length });
+   '
+   ```
+
+   Verify with `psql` and compare the counts:
 
    ```sql
    SELECT extname FROM pg_extension WHERE extname = 'vector';  -- must return vector
-   SELECT count(*) FROM pg_tables WHERE schemaname = 'public'; -- expect 28
-   SELECT count(*) FROM drizzle.__drizzle_migrations;          -- expect 18
+   SELECT count(*) FROM pg_tables WHERE schemaname = 'public';
+   SELECT count(*) FROM drizzle.__drizzle_migrations;
    ```
-
-   Note: `count(*) FROM "user"` is wrong in psql — bare `user` is a keyword.
-   Quote it: `FROM "user"`.
 
 4. If any step fails, stop and report the error. Do not attempt manual fixes to
    generated migration files without asking.
 
 ## Variations
 
-- If the user asks for only a data wipe (keep schema + journal), use
-  `TRUNCATE TABLE ... RESTART IDENTITY CASCADE` on all `public` tables except
-  `drizzle.__drizzle_migrations` instead of dropping schemas.
+- If the user asks for only a data wipe, use
+  `TRUNCATE TABLE ... RESTART IDENTITY CASCADE` on the `public` tables. Keep the
+  schema and the migration journal in the `drizzle` schema.
 - If the user asks for a different app (e.g. `expense-tracker`), adapt the env
   file and migrate command from that app instead.

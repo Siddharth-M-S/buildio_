@@ -1,9 +1,15 @@
+---
+model: gpt-6.2-sol
+last-updated: 29-11-2026
+user: varunteja
+---
+
 # Extraction and Ingestion Optimization Plan - cortex-ai
 
 **Date:** 2026-09-15
 **Status:** Planned
 **Scope:** Extracted-content normalization, chunking, embedding, and retrieval quality
-**Related plan:** `document-extraction-2026-09-10.md`
+**Related plan:** [Document extraction](done/document-extraction-2026-09-10.md)
 
 ## Goal
 

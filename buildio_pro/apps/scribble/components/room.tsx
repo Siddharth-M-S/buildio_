@@ -8,7 +8,7 @@ import { Label } from "@workspace/ui/components/label";
 import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 
 export function Room() {
   const { userToken } = useUserStore();
@@ -18,7 +18,7 @@ export function Room() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
-  function handleJoin(event: FormEvent<HTMLFormElement>) {
+  function handleJoin(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const roomCode = String(new FormData(event.currentTarget).get("roomCode"))
       .trim()
@@ -31,7 +31,7 @@ export function Room() {
     router.push(`/rooms/${roomCode}`);
   }
 
-  async function handleCreate(event: FormEvent<HTMLFormElement>) {
+  async function handleCreate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     const roomName = String(

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { RfqFilterForm } from "@/components/molecules/rfq-filter-form";
 import { RfqTable } from "@/components/molecules/rfq-table";
+import { WorkspaceResults } from "@/components/molecules/workspace-results";
 import { readRfqView } from "@/lib/rfq-filter-views";
 import { readRfqFilters } from "@/lib/rfq-filters";
 import { getRfqs, getRfqStatusCounts } from "@/lib/rfqs";
@@ -45,20 +46,17 @@ export default async function RfqsPage({
   return (
     <>
       <header className="page-heading">
-        <div>
-          <h1>Requests for quotes</h1>
-          <p className="muted">
-            Track deadlines, supplier participation, and sourcing decisions.
-          </p>
-        </div>
-        <span className="date-stamp">
-          {statuses.reduce((count, entry) => count + entry.count, 0)} total RFQs
+        <h1 className="max-sm:text-2xl">Requests for quotes</h1>
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {total} {total === 1 ? "RFQ" : "RFQs"}
         </span>
       </header>
-      <section className="data-panel">
+      <section className="data-panel rfq-listing">
         <RfqFilterForm
           key={JSON.stringify([viewId, query])}
-          filters={filters.filter(({ name }) => name !== "plant")}
+          filters={filters.filter(
+            ({ name }) => name !== "plant" && name !== "q",
+          )}
           values={query}
           plants={
             plantFilter?.name === "plant"
@@ -69,11 +67,18 @@ export default async function RfqsPage({
           viewId={view ? viewId : undefined}
         />
         {viewId !== undefined && !view && (
-          <p className="muted" role="status">
+          <p className="px-4 pb-3 text-sm text-muted-foreground" role="status">
             This RFQ view is unavailable. Apply filters to create a new view.
           </p>
         )}
-        <RfqTable records={records} asOf={asOf} label="Requests for quotes" />
+        <WorkspaceResults version={JSON.stringify([viewId, query, page])}>
+          <RfqTable
+            records={records}
+            asOf={asOf}
+            label="Requests for quotes"
+            mobileCards
+          />
+        </WorkspaceResults>
         <footer className="table-footer">
           <p>
             {total > pageSize

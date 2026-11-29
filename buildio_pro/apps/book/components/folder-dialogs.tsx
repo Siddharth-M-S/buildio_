@@ -58,7 +58,7 @@ function FolderNameDialog({
     }
   }, [open, initialName]);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = name.trim();
     if (trimmed.length === 0 || isSubmitting) {

@@ -1,3 +1,9 @@
+---
+model: gpt-6.2-sol
+last-updated: 29-11-2026
+user: varunteja
+---
+
 # Rename-safe connector table explanations - cortex-ai
 
 **Date:** 2026-10-11

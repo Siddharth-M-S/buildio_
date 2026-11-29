@@ -2,6 +2,7 @@
 
 /* eslint-disable @typescript-eslint/no-deprecated -- SidebarMenuButton exposes link composition through asChild. */
 
+import { PageTransition } from "@workspace/ui/components/animate-ui/components/page-transition";
 import {
   Avatar,
   AvatarFallback,
@@ -42,7 +43,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useTransition } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useTransition } from "react";
 
 import { signOut } from "@/actions/auth";
 import { FloatingVoiceTranscript } from "@/components/molecules/floating-voice-transcript";
@@ -67,6 +68,9 @@ function WorkspaceSidebar({
 }) {
   const { setOpenMobile } = useSidebar();
   const [signingOut, startSignOut] = useTransition();
+  const activeIndex = navigation.findIndex(
+    ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
+  );
 
   const closeMobileMenu = () => setOpenMobile(false);
 
@@ -90,13 +94,20 @@ function WorkspaceSidebar({
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Sourcing workspace</SidebarGroupLabel>
-          <SidebarMenu>
-            {navigation.map(({ href, label, icon: Icon }) => {
-              const active =
-                pathname === href || pathname.startsWith(`${href}/`);
+          <SidebarMenu
+            className="pms-nav"
+            style={{ "--pms-nav-index": activeIndex } as React.CSSProperties}
+            data-active-route={activeIndex >= 0}
+          >
+            {navigation.map(({ href, label, icon: Icon }, index) => {
               return (
                 <SidebarMenuItem key={href}>
-                  <SidebarMenuButton asChild isActive={active} tooltip={label}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={index === activeIndex}
+                    tooltip={label}
+                    className="pms-nav-link data-[active=true]:bg-transparent"
+                  >
                     <Link
                       href={href}
                       aria-current={pathname === href ? "page" : undefined}
@@ -167,6 +178,25 @@ export function WorkspaceShell({
   browserSpeech: VoiceSettings["browser"];
 }) {
   const pathname = usePathname();
+  const page = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      (CSS.supports("selector(:active-view-transition)") &&
+        document.documentElement.matches(":active-view-transition"))
+    )
+      return;
+    // Browser history restores and browsers without native snapshots use an entrance fade.
+    const frame = requestAnimationFrame(() => {
+      page.current?.animate([{ opacity: 0.75 }, { opacity: 1 }], {
+        duration: 180,
+        easing: "ease-out",
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
+
   const current = navigation.find(
     ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
   );
@@ -178,11 +208,11 @@ export function WorkspaceShell({
     >
       <WorkspaceSidebar name={name} avatarSrc={avatarSrc} pathname={pathname} />
       <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-card px-4 text-card-foreground transition-[height] ease-linear sm:gap-3 sm:px-5 group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-          <SidebarTrigger />
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-card px-3 text-card-foreground transition-[height] ease-linear sm:gap-3 sm:px-5 group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+          <SidebarTrigger className="max-sm:size-11" />
           <Separator
             orientation="vertical"
-            className="data-[orientation=vertical]:h-4"
+            className="max-sm:hidden data-[orientation=vertical]:h-4"
           />
           <Breadcrumb className="min-w-0">
             <BreadcrumbList className="flex-nowrap">
@@ -191,7 +221,10 @@ export function WorkspaceShell({
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden sm:block" />
               <BreadcrumbItem className="min-w-0">
-                <BreadcrumbPage className="truncate">
+                <BreadcrumbPage
+                  key={current?.href}
+                  className="pms-fade truncate"
+                >
                   {current?.label ?? "Dashboard"}
                 </BreadcrumbPage>
               </BreadcrumbItem>
@@ -202,9 +235,13 @@ export function WorkspaceShell({
             browserSpeech={browserSpeech}
           />
         </header>
-        <div className="workspace-page mx-auto w-full min-w-0 max-w-[100rem] px-4 py-6 sm:px-7 lg:px-8">
+        <PageTransition
+          ref={page}
+          effect="fade"
+          className="pms-page-transition workspace-page mx-auto w-full min-w-0 max-w-[100rem] px-4 py-6 sm:px-7 lg:px-8"
+        >
           {children}
-        </div>
+        </PageTransition>
       </SidebarInset>
     </SidebarProvider>
   );

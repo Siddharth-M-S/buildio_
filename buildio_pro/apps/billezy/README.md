@@ -40,4 +40,6 @@ BILLEZY_TEST_CONVEX_URL=https://your-dev-deployment.convex.cloud pnpm --filter b
 
 Deploy `packages/games-convex-backend` to the frontend's Convex deployment **before** deploying the updated frontend. The new payment table and deleted-expense index are additive; existing expenses do not need a data migration. `convex codegen` generates bindings but does not publish the application schema/functions.
 
-Production: run `pnpm exec convex deploy` inside `packages/games-convex-backend`, then deploy Billezy via its existing Netlify pipeline. Verify the frontend's `NEXT_PUBLIC_CONVEX_URL` points to that production deployment. Do not use the development deployment for the live site. The cron is registered by the backend deployment; no OS cron or external service is required.
+When a release includes backend changes, follow the [production Convex deployment steps](../../AGENTS.md#deploying-convex-changes-manually) first. The backend deployment registers the retention cron. Verify that the frontend's `NEXT_PUBLIC_CONVEX_URL` points to `https://next-condor-138.convex.cloud`.
+
+Publish the frontend manually to the `billezy` Netlify project. Follow the [Netlify deployment guide](../../docs/knowledge-base/netlify-manual-deploys-29-11-2026.md), including the build-command check. The saved Netlify build command includes a production Convex deploy.

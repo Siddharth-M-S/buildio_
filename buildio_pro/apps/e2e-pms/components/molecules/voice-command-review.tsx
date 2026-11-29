@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsPresent } from "@workspace/ui/components/animate-ui/primitives/effects/fade-presence";
 import { Button } from "@workspace/ui/components/button";
 import {
   Select,
@@ -10,7 +11,13 @@ import {
 } from "@workspace/ui/components/select";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { runVoiceCommand } from "@/api/voice/api";
 import type { VoiceSource } from "@/lib/voice-command";
@@ -32,6 +39,7 @@ export function VoiceCommandReview({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const present = useIsPresent();
   const [source, setSource] = useState(options[0].source);
   const [edits, setEdits] = useState<Partial<Record<VoiceSource, string>>>({});
   const [busy, setBusy] = useState(false);
@@ -46,20 +54,25 @@ export function VoiceCommandReview({
   const items = options.map(({ source, label }) => ({ value: source, label }));
 
   useEffect(() => () => pending.current?.abort(), []);
+  useLayoutEffect(() => {
+    if (!present) pending.current?.abort();
+  }, [present]);
 
-  const runAfterIdle = useEffectEvent((draft: string, selected: VoiceSource) => {
-    if (autoArmed && text === draft && source === selected) void submit();
-  });
+  const runAfterIdle = useEffectEvent(
+    (draft: string, selected: VoiceSource) => {
+      if (autoArmed && text === draft && source === selected) void submit();
+    },
+  );
 
   useEffect(() => {
-    if (!autoArmed || !text.trim() || composing) return;
+    if (!present || !autoArmed || !text.trim() || composing) return;
     const timer = window.setTimeout(() => runAfterIdle(text, source), 5_000);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Effect Events are excluded from dependencies.
-  }, [autoArmed, composing, source, text]);
+  }, [present, autoArmed, composing, source, text]);
 
   async function submit() {
-    if (composing || !text.trim() || pending.current) return;
+    if (!present || composing || !text.trim() || pending.current) return;
     setAutoArmed(false);
     const controller = new AbortController();
     pending.current = controller;
@@ -92,7 +105,7 @@ export function VoiceCommandReview({
 
   return (
     <form
-      className="grid w-[26rem] max-w-full shrink-0 gap-2 rounded-2xl border bg-popover p-3 text-popover-foreground shadow-md"
+      className="pms-fade grid w-[26rem] max-w-full shrink-0 gap-2 rounded-2xl border bg-popover p-3 text-popover-foreground shadow-md"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
@@ -100,6 +113,7 @@ export function VoiceCommandReview({
     >
       {items.length > 1 && (
         <Select
+          animated
           items={items}
           value={source}
           disabled={busy}
@@ -140,12 +154,12 @@ export function VoiceCommandReview({
       </label>
       {autoArmed && text.trim() && (
         <p className="text-xs text-muted-foreground" role="note">
-          Runs after 5 seconds without changes. Run command or Ctrl+Enter / ⌘+Enter
-          to run now.
+          Runs after 5 seconds without changes. Run command or Ctrl+Enter /
+          ⌘+Enter to run now.
         </p>
       )}
       {message && (
-        <p className="text-sm" role="status">
+        <p className="pms-fade text-sm" role="status">
           {message}
         </p>
       )}

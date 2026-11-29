@@ -1,3 +1,9 @@
+---
+model: gpt-6.2-sol
+last-updated: 29-11-2026
+user: varunteja
+---
+
 # External Database Connections Plan - cortex-ai
 
 **Date:** 2026-09-15

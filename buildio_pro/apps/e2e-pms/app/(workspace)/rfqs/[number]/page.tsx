@@ -28,14 +28,14 @@ export default async function RfqDetailPage({
 
   return (
     <>
-      <header className="page-heading">
+      <header className="pms-fade page-heading">
         <div>
           <Link href="/rfqs" className="back-link">
             <ArrowLeft className="size-4" aria-hidden="true" /> Requests for
             quotes
           </Link>
           <p className="table-secondary font-mono">{rfq.number}</p>
-          <h1>{rfq.title}</h1>
+          <h1 className="pms-rfq-detail-title">{rfq.title}</h1>
           <p className="muted">
             {rfq.plant} · Buyer {rfq.buyer}
           </p>
@@ -69,7 +69,7 @@ export default async function RfqDetailPage({
         </div>
       </dl>
 
-      <section className="data-panel">
+      <section className="pms-fade data-panel">
         <header className="panel-heading">
           <h2>Requested parts</h2>
         </header>
@@ -107,7 +107,7 @@ export default async function RfqDetailPage({
         </Table>
       </section>
 
-      <section className="data-panel">
+      <section className="pms-fade data-panel">
         <header className="panel-heading">
           <div>
             <h2>Supplier quotes</h2>
@@ -182,7 +182,7 @@ export default async function RfqDetailPage({
         </Table>
       </section>
 
-      <section className="data-panel">
+      <section className="pms-fade data-panel">
         <header className="panel-heading">
           <div>
             <h2>Related contracts</h2>

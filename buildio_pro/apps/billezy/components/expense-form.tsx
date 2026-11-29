@@ -50,7 +50,7 @@ export function ExpenseForm({
     initialValues.participantIds,
   );
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const amountCents = parseAmountToCents(amount);
     if (!description.trim()) {

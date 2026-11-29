@@ -2,10 +2,11 @@
 
 This project uses [Convex](https://convex.dev) as its backend.
 
-When working on Convex code, **always read
-`convex/_generated/ai/guidelines.md` first** for important guidelines on
-how to correctly use Convex APIs and patterns. The file contains rules that
-override what you may have learned about Convex from training data.
+Read the guidance for the backend you are changing before editing Convex code.
+Use [the shared backend rules](packages/games-convex-backend/convex_rules.txt)
+for the games and Billezy. Book and Eggsy have their own guidance in
+[`packages/book-convex-backend`](packages/book-convex-backend/convex/_generated/ai/guidelines.md)
+and [`apps/eggsy`](apps/eggsy/convex/_generated/ai/guidelines.md).
 
 Convex agent skills for common tasks can be installed by running
 `npx convex ai-files install`.

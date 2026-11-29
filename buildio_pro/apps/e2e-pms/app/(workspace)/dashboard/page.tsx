@@ -1,3 +1,4 @@
+import { CountingNumber } from "@workspace/ui/components/animate-ui/primitives/texts/counting-number";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -92,7 +93,7 @@ export default async function DashboardPage() {
         </span>
       </header>
 
-      <div className="metric-grid" aria-label="Sourcing metrics">
+      <div className="pms-fade metric-grid" aria-label="Sourcing metrics">
         {metrics.map(({ label, value, hint, icon: Icon, href, tone }) => (
           <Link
             href={href}
@@ -108,14 +109,22 @@ export default async function DashboardPage() {
             </span>
             <span className="metric-label">{label}</span>
             <strong className="metric-value">
-              {value.toLocaleString("en-IN")}
+              <span className="motion-safe:sr-only">
+                {value.toLocaleString("en-IN")}
+              </span>
+              <CountingNumber
+                aria-hidden="true"
+                className="motion-reduce:hidden"
+                number={value}
+                transition={{ stiffness: 240, damping: 32 }}
+              />
             </strong>
             <span className="metric-note">{hint}</span>
           </Link>
         ))}
       </div>
 
-      <div className="overview-grid">
+      <div className="pms-fade overview-grid">
         <section className="data-panel">
           <header className="panel-heading">
             <div>
@@ -197,7 +206,7 @@ export default async function DashboardPage() {
         </section>
       </div>
 
-      <section className="data-panel">
+      <section className="pms-fade data-panel">
         <header className="panel-heading">
           <div>
             <h2>

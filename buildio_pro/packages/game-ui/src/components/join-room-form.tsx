@@ -33,7 +33,7 @@ export function JoinRoomForm() {
     setRoomNotFound(false);
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const result = await joinRoom(roomCode);
     setRoomNotFound(result === "not-found");

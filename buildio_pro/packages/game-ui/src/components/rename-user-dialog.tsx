@@ -14,7 +14,13 @@ import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
-import { useId, useRef, useState, type FormEvent, type RefObject } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type RefObject,
+  type SubmitEvent,
+} from "react";
 
 import { displayNameSchema } from "../lib/validators";
 
@@ -45,7 +51,7 @@ export function RenameUserDialog({
     onClose();
   };
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving) return;
 

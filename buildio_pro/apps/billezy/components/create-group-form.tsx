@@ -69,7 +69,7 @@ export function CreateGroupForm() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const members = memberNames.map((n) => n.trim()).filter(Boolean);
     if (!name.trim() || members.length === 0) {

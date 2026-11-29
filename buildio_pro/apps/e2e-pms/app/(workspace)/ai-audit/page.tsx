@@ -1,6 +1,5 @@
 import {
   Table,
-  TableBody,
   TableCell,
   TableHead,
   TableHeader,
@@ -10,6 +9,7 @@ import Link from "next/link";
 
 import { AiAuditConfig } from "@/components/molecules/ai-audit-config";
 import { AiAuditDetails } from "@/components/molecules/ai-audit-details";
+import { WorkspaceResults } from "@/components/molecules/workspace-results";
 import { getAiAudit } from "@/lib/ai-audit";
 import { requireSession } from "@/lib/session";
 import { getVoiceModelOptions } from "@/lib/voice-model-catalog";
@@ -89,7 +89,7 @@ export default async function AiAuditPage({
               <TableHead scope="col">Details</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <WorkspaceResults tableBody version={JSON.stringify(params)}>
             {rows.map((row) => {
               const operationLabel =
                 row.operation === "transcription"
@@ -144,7 +144,7 @@ export default async function AiAuditPage({
                 </TableCell>
               </TableRow>
             )}
-          </TableBody>
+          </WorkspaceResults>
         </Table>
         {pageCount > 1 && (
           <footer className="table-footer">
