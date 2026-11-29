@@ -4,6 +4,7 @@ import { Button } from "@workspace/ui/components/button";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { VoiceCommandExamples } from "@/components/molecules/voice-command-examples";
 import {
   VoiceCommandReview,
   type TranscriptOption,
@@ -199,6 +200,7 @@ export function FloatingVoiceTranscript({
           {status}
         </span>
       )}
+      {!open && <VoiceCommandExamples />}
       <VoiceTranscriptTrigger
         ref={triggerRef}
         open={open}
