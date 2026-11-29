@@ -1,4 +1,5 @@
 import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
+import { useChangeEmphasis } from "@workspace/ui/hooks/use-change-emphasis";
 import { cn } from "@workspace/ui/lib/utils";
 import { Timer } from "lucide-react";
 import type { ReactNode } from "react";
@@ -6,6 +7,8 @@ import type { ReactNode } from "react";
 import { FinalResults } from "@/components/final-results";
 import type { ScribbleState } from "@/components/game-room";
 import type { StartGameProps } from "@/components/start-game-action";
+
+const ANSWER_REVEAL = { opacity: [0.75, 1] };
 
 export function GameStatus({
   match,
@@ -20,6 +23,12 @@ export function GameStatus({
   roomMenu: ReactNode;
   startGame: StartGameProps;
 }) {
+  const revealing = match?.phase === "reveal";
+  const reveal = revealing ? `${match.id}:${match.turn}` : null;
+  const answerRef = useChangeEmphasis<HTMLParagraphElement>(
+    reveal,
+    ANSWER_REVEAL,
+  );
   if (!match) return null;
 
   if (match.phase === "finished") {
@@ -36,7 +45,6 @@ export function GameStatus({
   const seconds = Math.max(0, Math.ceil((match.endsAt - now) / 1000));
   const isDrawer = match.drawer.id === userId;
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  const revealing = match.phase === "reveal";
   const instruction = revealing
     ? "The answer was"
     : isDrawer
@@ -56,7 +64,10 @@ export function GameStatus({
           {!match.isPlaying && " · Spectating"}
           {!revealing && match.guessed && " · Guessed"}
         </p>
-        <p className="wrap-break-word text-base leading-tight font-bold text-teal-800 sm:text-xl lg:text-2xl dark:text-teal-200">
+        <p
+          ref={answerRef}
+          className="wrap-break-word text-base leading-tight font-bold text-teal-800 sm:text-xl lg:text-2xl dark:text-teal-200"
+        >
           {word}
         </p>
       </div>

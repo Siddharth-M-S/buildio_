@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card";
+import { Progress } from "@workspace/ui/components/progress";
 import { cn } from "@workspace/ui/lib/utils";
 import {
   ArrowLeft,
@@ -176,19 +177,19 @@ export default function BudgetDetailPage() {
                 {percentageUsed.toFixed(1)}%
               </span>
             </div>
-            <div className="w-full bg-secondary h-3 rounded-full overflow-hidden">
-              <div
-                className={cn(
-                  `h-full transition-all`,
-                  percentageUsed >= 100
-                    ? "bg-red-500"
-                    : percentageUsed >= 80
-                      ? "bg-orange-500"
-                      : "bg-green-500",
-                )}
-                style={{ width: `${Math.min(percentageUsed, 100)}%` }}
-              />
-            </div>
+            <Progress
+              aria-label="Budget progress"
+              value={percentageUsed}
+              getAriaValueText={() => `${percentageUsed.toFixed(1)}% of budget used`}
+              className={cn(
+                "h-3 bg-secondary motion-reduce:[&_[data-slot=progress-indicator]]:transition-none",
+                percentageUsed >= 100
+                  ? "[&_[data-slot=progress-indicator]]:bg-red-500"
+                  : percentageUsed >= 80
+                    ? "[&_[data-slot=progress-indicator]]:bg-orange-500"
+                    : "[&_[data-slot=progress-indicator]]:bg-green-500",
+              )}
+            />
           </div>
         </CardContent>
       </Card>

@@ -122,9 +122,9 @@ export function ToolCalls({ parts }: { parts: ToolPart[] }) {
       <CollapsibleTrigger className="group flex w-full items-center gap-2 px-3 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground">
         <WrenchIcon className="size-3.5" />
         <span className="font-medium">{label}</span>
-        <ChevronDownIcon className="ml-auto size-3.5 transition-transform group-data-panel-open:rotate-180" />
+        <ChevronDownIcon className="ml-auto size-3.5 group-data-panel-open:rotate-180 motion-safe:transition-transform" />
       </CollapsibleTrigger>
-      <CollapsibleContent>
+      <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden motion-safe:transition-[height] motion-safe:duration-200 motion-safe:ease-out data-starting-style:h-0 data-ending-style:h-0">
         <div className="divide-y border-t">
           {parts.map((part) => (
             <ToolCallItem key={part.toolCallId} part={part} />

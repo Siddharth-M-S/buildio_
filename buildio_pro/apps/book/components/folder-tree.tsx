@@ -4,6 +4,7 @@ import { api } from "@workspace/book-convex-backend/convex/_generated/api";
 import {
   Collapsible,
   CollapsibleContent,
+  CollapsibleTrigger,
 } from "@workspace/ui/components/collapsible";
 import {
   SidebarMenuButton,
@@ -12,7 +13,6 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@workspace/ui/components/sidebar";
-import { cn } from "@workspace/ui/lib/utils";
 import { useQuery } from "convex/react";
 import {
   ChevronRightIcon,
@@ -33,13 +33,11 @@ function FolderTrigger({
   hasChildren,
   open,
   topLevel,
-  onToggle,
 }: {
   node: FolderNode;
   hasChildren: boolean;
   open: boolean;
   topLevel: boolean;
-  onToggle: () => void;
 }) {
   const pathname = usePathname();
   const href = `/home/notes/f/${node.id}`;
@@ -49,55 +47,57 @@ function FolderTrigger({
     <StarIcon className="size-3.5 shrink-0 fill-current text-amber-500" />
   ) : null;
 
-  // The row itself navigates to the folder page; the chevron stays the
-  // expand/collapse control, so it must not follow the link.
-  const chevron = hasChildren ? (
-    <ChevronRightIcon
-      className={cn(
-        "size-4 shrink-0 transition-transform duration-200 group-data-open/collapsible:rotate-90",
-        topLevel && "ml-auto",
-      )}
-      onClick={(event) => {
-        event.stopPropagation();
-        event.preventDefault();
-        onToggle();
-      }}
-    />
+  const disclosure = hasChildren ? (
+    <CollapsibleTrigger
+      type="button"
+      aria-label={`${open ? "Collapse" : "Expand"} folder ${node.name}`}
+      className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-ring group-data-[collapsible=icon]:hidden"
+    >
+      <ChevronRightIcon
+        className="size-4 group-data-open/collapsible:rotate-90 motion-safe:transition-transform"
+        aria-hidden
+      />
+    </CollapsibleTrigger>
   ) : null;
 
   if (topLevel) {
     // Main folders align with other menu items; the chevron hugs the right
     // edge instead of padding the front.
     return (
-      <SidebarMenuButton
-        asChild
-        isActive={pathname === href}
-        tooltip={node.name}
-      >
-        <Link href={href}>
-          <Icon />
-          <span className="truncate">{node.name}</span>
-          {favoriteMark}
-          {chevron}
-        </Link>
-      </SidebarMenuButton>
+      <div className="flex min-w-0 items-center pr-8 group-data-[collapsible=icon]:pr-0">
+        <SidebarMenuButton
+          asChild
+          isActive={pathname === href}
+          tooltip={node.name}
+          className="min-w-0 flex-1"
+        >
+          <Link href={href}>
+            <Icon />
+            <span className="truncate">{node.name}</span>
+            {favoriteMark}
+          </Link>
+        </SidebarMenuButton>
+        {disclosure}
+      </div>
     );
   }
   return (
-    <SidebarMenuSubButton asChild isActive={pathname === href}>
-      <Link
-        href={href}
-        // Reserve room for the hover action so it never covers the label.
-        className="flex w-full items-center gap-2 pr-7 text-left"
-      >
-        {/* Disclosure chevron leads the row; leaves keep an invisible spacer
-            so folder icons stay aligned at every depth. */}
-        {chevron ?? <ChevronRightIcon className="invisible size-4 shrink-0" />}
-        <Icon />
-        <span className="truncate">{node.name}</span>
-        {favoriteMark}
-      </Link>
-    </SidebarMenuSubButton>
+    <div className="flex min-w-0 items-center">
+      {/* Disclosure chevron leads the row; leaves keep an invisible spacer
+          so folder icons stay aligned at every depth. */}
+      {disclosure ?? <span className="size-6 shrink-0" aria-hidden />}
+      <SidebarMenuSubButton asChild isActive={pathname === href}>
+        <Link
+          href={href}
+          // Reserve room for the hover action so it never covers the label.
+          className="min-w-0 flex-1 gap-2 pr-7 text-left"
+        >
+          <Icon />
+          <span className="truncate">{node.name}</span>
+          {favoriteMark}
+        </Link>
+      </SidebarMenuSubButton>
+    </div>
   );
 }
 
@@ -123,7 +123,6 @@ export function FolderRow({
       hasChildren={hasChildren}
       open={open}
       topLevel={topLevel}
-      onToggle={() => setOpen((value) => !value)}
     />
   );
   const content = (
@@ -135,7 +134,7 @@ export function FolderRow({
         <FolderMenu node={node} onOpenDialog={onOpenDialog} />
       </div>
       {hasChildren ? (
-        <CollapsibleContent>
+        <CollapsibleContent className="h-(--collapsible-panel-height) overflow-hidden motion-safe:transition-[height] motion-safe:duration-200 motion-safe:ease-out data-starting-style:h-0 data-ending-style:h-0">
           {/* Cap the recursive indent: the stock mx-3.5 px-2.5 costs 48px per
               level, which starves depth-6 labels of any width. */}
           <SidebarMenuSub className="ml-2.5 mr-0 pl-1.5 pr-0">

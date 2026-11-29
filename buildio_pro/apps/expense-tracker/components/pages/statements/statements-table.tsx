@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table";
+import { useChangeEmphasis } from "@workspace/ui/hooks/use-change-emphasis";
 import { FileText, Loader2 } from "lucide-react";
 
 import type { AppRouter } from "@/lib/trpc";
@@ -32,6 +33,22 @@ interface StatementsTableProps {
   isLoading: boolean;
   onView: (statement: StatementRow) => void;
   onExtract: (statement: StatementRow) => void;
+}
+
+function StatementStatusBadge({ status }: { status: StatementRow["status"] }) {
+  const badgeRef = useChangeEmphasis<HTMLSpanElement>(
+    status === "processed" || status === "failed" ? status : null,
+  );
+
+  return (
+    <Badge
+      ref={badgeRef}
+      variant={statusVariants[status] ?? "outline"}
+      className="capitalize"
+    >
+      {status}
+    </Badge>
+  );
 }
 
 export function StatementsTable({
@@ -97,14 +114,7 @@ export function StatementsTable({
                   <TableCell>
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-2">
-                        <Badge
-                          variant={
-                            statusVariants[statement.status] ?? "outline"
-                          }
-                          className="capitalize"
-                        >
-                          {statement.status}
-                        </Badge>
+                        <StatementStatusBadge status={statement.status} />
                         {typeof statement.extractionVersion === "number" &&
                           statement.extractionVersion > 0 && (
                             <Badge variant="outline">
@@ -112,7 +122,7 @@ export function StatementsTable({
                             </Badge>
                           )}
                         {statement.status === "processing" && (
-                          <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
+                          <Loader2 className="size-3.5 text-muted-foreground motion-safe:animate-spin" />
                         )}
                         {typeof statement.processedTransactionsCount ===
                           "number" &&

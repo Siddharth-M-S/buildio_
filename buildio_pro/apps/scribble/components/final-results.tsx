@@ -58,6 +58,7 @@ export function FinalResults({
   startGame: StartGameProps;
 }) {
   const [open, setOpen] = useState(true);
+  const [showEntrance, setShowEntrance] = useState(true);
   const podium: { rank: number; count: number; players: Score[] }[] = [];
 
   for (const [index, player] of scores.entries()) {
@@ -99,7 +100,13 @@ export function FinalResults({
             {summary}
           </p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog
+          open={open}
+          onOpenChange={(next) => {
+            setOpen(next);
+            if (!next) setShowEntrance(false);
+          }}
+        >
           <DialogTrigger asChild>
             <Button variant="outline" size="sm" className="min-h-11 lg:min-h-0">
               View results
@@ -126,7 +133,11 @@ export function FinalResults({
               </DialogDescription>
               {best > 0 && (
                 <ol
-                  className="grid grid-cols-3 items-end gap-1.5 sm:gap-3"
+                  className={cn(
+                    "grid grid-cols-3 items-end gap-1.5 sm:gap-3",
+                    showEntrance &&
+                      "motion-safe:animate-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-200",
+                  )}
                   aria-label="Podium"
                 >
                   {podium.map(({ rank, count, players }) => {

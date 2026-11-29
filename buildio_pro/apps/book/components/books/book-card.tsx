@@ -11,6 +11,7 @@ import {
 import { useMutation } from "convex/react";
 import { HeartIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 function formatDate(createdAt: number): string {
   return new Date(createdAt).toLocaleDateString(undefined, {
@@ -33,11 +34,17 @@ export function BookCard({
 }) {
   const router = useRouter();
   const setFavorite = useMutation(api.books.setFavorite);
+  const [favoritePulse, setFavoritePulse] = useState(0);
   const open = () => router.push(`/home/notes/${id}`);
   const toggleFavorite = () => {
-    void setFavorite({ id, favorite: !isFavorite }).catch((error) => {
-      console.error("Failed to update book favorite", error);
-    });
+    const favorite = !isFavorite;
+    void setFavorite({ id, favorite })
+      .then(() => {
+        if (favorite) setFavoritePulse((pulse) => pulse + 1);
+      })
+      .catch((error) => {
+        console.error("Failed to update book favorite", error);
+      });
   };
   return (
     <Card
@@ -70,7 +77,14 @@ export function BookCard({
           event.stopPropagation();
         }}
       >
-        <HeartIcon className={`size-4 ${isFavorite ? "fill-current" : ""}`} />
+        <HeartIcon
+          key={favoritePulse}
+          className={`size-4 ${isFavorite ? "fill-current" : ""} ${
+            favoritePulse > 0
+              ? "motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-200"
+              : ""
+          }`}
+        />
       </button>
       <CardHeader>
         <CardTitle className="line-clamp-2">{title}</CardTitle>

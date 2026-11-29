@@ -1,11 +1,39 @@
 "use client";
 
 import { Badge } from "@workspace/ui/components/badge";
+import { useChangeEmphasis } from "@workspace/ui/hooks/use-change-emphasis";
 
 import type { IngestStatusRow } from "@/api/ingest/types";
 import type { Column } from "@/components/data-table";
 import { DocumentIngestButton } from "@/components/documents/document-ingest-button";
 import { DocumentIngestErrorBadge } from "@/components/documents/document-ingest-error-badge";
+
+function IngestQueueStatus({ row }: { row: IngestStatusRow }) {
+  const status = row.lastIngestError
+    ? "failed"
+    : row.ingested
+      ? "ingested"
+      : "pending";
+  const statusRef = useChangeEmphasis<HTMLSpanElement>(
+    status === "pending" ? null : status,
+  );
+
+  return (
+    <span ref={statusRef} className="inline-flex text-muted-foreground">
+      {row.lastIngestError ? (
+        <DocumentIngestErrorBadge
+          documentId={row.id}
+          filename={row.filename}
+          error={row.lastIngestError}
+        />
+      ) : row.ingested ? (
+        <Badge variant="secondary">Ingested</Badge>
+      ) : (
+        "Pending"
+      )}
+    </span>
+  );
+}
 
 export function getIngestQueueColumns(): Column<IngestStatusRow>[] {
   return [
@@ -28,21 +56,7 @@ export function getIngestQueueColumns(): Column<IngestStatusRow>[] {
     },
     {
       header: "Status",
-      accessor: (row) => {
-        if (row.lastIngestError) {
-          return (
-            <DocumentIngestErrorBadge
-              documentId={row.id}
-              filename={row.filename}
-              error={row.lastIngestError}
-            />
-          );
-        }
-        if (row.ingested) {
-          return <Badge variant="secondary">Ingested</Badge>;
-        }
-        return <span className="text-muted-foreground">Pending</span>;
-      },
+      accessor: (row) => <IngestQueueStatus row={row} />,
     },
     {
       header: "Chunks",

@@ -80,6 +80,7 @@ export function IngestQueueSection() {
         </div>
       </div>
       <DataTable
+        key={`${filter}:${page}`}
         columns={getIngestQueueColumns()}
         data={rows}
         keyExtractor={(row) => row.id}

@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
+import { cn } from "@workspace/ui/lib/utils";
 import { useMutation } from "convex/react";
 import { Copy, HandCoins } from "lucide-react";
 import { useState } from "react";
@@ -62,6 +63,7 @@ export function SettlementCard({
   const undoPayment = useMutation(api.billPayments.undoPayment);
   const [pending, setPending] = useState<SettlementTransfer | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [recordedId, setRecordedId] = useState<string>();
   const [undoingId, setUndoingId] = useState<string | null>(null);
   const memberById = new Map<string, PaymentDetailsMember>(
     members.map((member) => [member.id, member]),
@@ -105,12 +107,13 @@ export function SettlementCard({
     if (!pending || isSaving) return;
     setIsSaving(true);
     try {
-      await recordPayment({
+      const paymentId = await recordPayment({
         groupId: groupId as Id<"bill_groups">,
         fromId: pending.fromId as Id<"bill_members">,
         toId: pending.toId as Id<"bill_members">,
         amountCents: pending.amountCents,
       });
+      setRecordedId(paymentId);
       setPending(null);
       toast.success("Payment recorded. No money was moved by Billezy.");
     } catch (error) {
@@ -195,7 +198,11 @@ export function SettlementCard({
               {payments.map((payment) => (
                 <li
                   key={payment.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+                  className={cn(
+                    "flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm",
+                    payment.id === recordedId &&
+                      "motion-safe:animate-in motion-safe:zoom-in-98 motion-safe:duration-200",
+                  )}
                 >
                   <span>
                     {describe(payment)}
