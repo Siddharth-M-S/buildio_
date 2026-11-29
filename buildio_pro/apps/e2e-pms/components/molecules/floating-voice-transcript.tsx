@@ -47,7 +47,9 @@ export function FloatingVoiceTranscript({
   const voice = useVoiceRecording(() => {
     if (window.location.pathname === "/ai-audit") router.refresh();
   });
-  const [mode, setMode] = useState<TranscriptMode>("browser");
+  const [mode, setMode] = useState<TranscriptMode>(
+    gatewayEnabled ? "ai" : "browser",
+  );
   const [transcript, setTranscript] = useState("");
   const [open, setOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -189,6 +191,7 @@ export function FloatingVoiceTranscript({
       aria-label="Voice transcription"
       className="relative ml-auto flex shrink-0 items-center gap-2"
     >
+      {!open && <VoiceCommandExamples />}
       {gatewayEnabled && !open && (
         <VoiceTranscriptMode mode={mode} onChange={setMode} />
       )}
@@ -200,7 +203,6 @@ export function FloatingVoiceTranscript({
           {status}
         </span>
       )}
-      {!open && <VoiceCommandExamples />}
       <VoiceTranscriptTrigger
         ref={triggerRef}
         open={open}

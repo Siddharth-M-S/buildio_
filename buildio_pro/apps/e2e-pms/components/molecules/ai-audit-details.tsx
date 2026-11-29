@@ -14,7 +14,7 @@ export function AiAuditDetails({
   operation,
   details,
 }: {
-  callId: number;
+  callId: number | string;
   operation: string;
   details: string;
 }) {

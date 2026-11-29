@@ -49,7 +49,7 @@ export default async function AiAuditPage({
   const settings = await getVoiceSettings(user.id);
   const { options, updatedAt } = await getVoiceModelOptions();
   const params = await searchParams;
-  const { rows, total, page, pageCount } = getAiAudit(
+  const { rows, total, page, pageCount } = await getAiAudit(
     user.id,
     Number(firstValue(params.page)),
   );
@@ -63,12 +63,6 @@ export default async function AiAuditPage({
             Model calls from this account. Usage and cost appear when reported
             by the Gateway.
           </p>
-          {process.env.E2E_PMS_DATABASE_PATH === ":memory:" && (
-            <p className="muted">
-              This deployment keeps audit records in memory for the current
-              server instance.
-            </p>
-          )}
         </div>
         <div className="flex items-center gap-3">
           <span className="date-stamp">

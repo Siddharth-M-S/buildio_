@@ -9,12 +9,12 @@ import { Mic, X } from "lucide-react";
 import { type Ref, useState } from "react";
 
 import type { TranscriptMode } from "@/components/molecules/voice-transcript-mode";
+import { voiceClipSeconds } from "@/lib/voice-wav";
 
 const descriptions = {
   browser: "Speak to see a live transcript.",
-  ai: "Speak once. AI transcribes after Stop or 15 seconds.",
-  compare:
-    "Browser and AI transcripts appear side by side. Recording sends after Stop or 15 seconds.",
+  ai: `Speak once. AI transcribes after Stop or ${voiceClipSeconds} seconds.`,
+  compare: `Browser and AI transcripts appear side by side. Recording sends after Stop or ${voiceClipSeconds} seconds.`,
 };
 
 export function VoiceTranscriptTrigger({

@@ -6,7 +6,7 @@ import { getSession } from "@/lib/session";
 import { getVoiceModel } from "@/lib/voice-model-catalog";
 import { isCrossOrigin, readBoundedBody } from "@/lib/voice-request";
 import { getVoiceSettings } from "@/lib/voice-settings-cookie";
-import { isVoiceWav, voiceWavDuration } from "@/lib/voice-wav";
+import { isVoiceWav, voiceClipSeconds, voiceWavDuration } from "@/lib/voice-wav";
 
 export const runtime = "nodejs";
 
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!isVoiceWav(bytes)) {
     return errorResponse(
-      "The recording must be 16 kHz mono PCM WAV and at most 15 seconds.",
+      `The recording must be 16 kHz mono PCM WAV and at most ${voiceClipSeconds} seconds.`,
       400,
     );
   }
@@ -110,7 +110,7 @@ export async function POST(request: Request) {
       catalogUnavailable ? 503 : 409,
     );
   }
-  const finish = startAiAudit({
+  const finish = await startAiAudit({
     userId: session.user.id,
     operation: "transcription",
     model,
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
       : request.signal.aborted
         ? "cancelled"
         : "error";
-    finish(outcome, aiErrorDiagnostics(error));
+    await finish(outcome, aiErrorDiagnostics(error));
     if (outcome === "timeout") {
       return errorResponse("Transcription timed out. Please try again.", 504);
     }
@@ -142,7 +142,7 @@ export async function POST(request: Request) {
   }
 
   const text = result.text.trim();
-  finish(
+  await finish(
     text ? "success" : "no-speech",
     {
       language: result.language,

@@ -34,16 +34,18 @@ For the microphone check, follow the
 [RFQ voice command plan](docs/plans/voice-command-navigation-28-11-2026.md).
 
 Set `AI_GATEWAY_API_KEY` in `apps/e2e-pms/.env.local` to enable **AI** and
-**Compare** from the voice controls in the sticky workspace header. **Browser**
-shows live browser recognition. **AI** shows only the MAI transcript after you
-stop. In desktop Chrome, use
+**Compare** from the voice controls in the sticky workspace header. **AI**
+is selected by default when Gateway is configured and shows the MAI transcript
+after you stop. **Browser** shows live browser recognition. In desktop Chrome, use
 **Compare** to see both transcripts for the same utterance. Try “Show open RFQs
-for Pune.” Model modes send one clip on **Stop** or after 15 seconds. See the
+for Pune.” Model modes send one clip on **Stop** or after 5 seconds. See the
 [model transcription plan](docs/plans/model-transcription-29-11-2026.md).
 
-After transcription, edit the text and select **Run command**. In **Compare**,
-choose which transcript to send. Voice commands open Dashboard, RFQs, Suppliers,
-or Contracts and use the same filter definitions as the list pages. Try “Show
+After transcription, the command runs after five seconds without edits.
+Editing or choosing another transcript in **Compare** restarts the timer.
+Select **Run command** to run it immediately or **Close** to cancel. Voice
+commands open Dashboard, RFQs, Suppliers, or Contracts and use the same filter
+definitions as the list pages. Try “Show
 open RFQs for Chennai” or “Show high-risk suppliers.” Simple page navigation
 and standard RFQ commands run locally. Other commands use `reflection/beam-free`
 by default while the Vercel AI Gateway promotion lasts. Use **AI audit → Config**
@@ -56,5 +58,10 @@ Open **AI audit** in the sidebar to inspect the account's Gateway calls. The
 history includes outcomes, latency, context or audio size, model, actual
 provider, generation ID, tokens, and reported USD cost. Audit records contain
 filter context and validated actions. Recordings and transcript text stay out
-of app storage. The hosted Netlify demo uses instance-local in-memory SQLite.
-Use a durable shared database for audit history across serverless instances.
+of app storage. The hosted demo stores new audit entries in Netlify Blobs so
+history is shared across function instances. Local runs use SQLite.
+
+On **RFQs**, select multiple plants, set a due-date range, or enter a maximum
+number of responding suppliers. Apply the filters and use **Copy link** to share
+the view with anyone signed in to this demo. Voice commands can apply the same
+filters. Saved views use SQLite locally and Netlify Blobs in the hosted demo.

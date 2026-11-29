@@ -23,6 +23,7 @@ test("encodes browser audio as capped 16 kHz mono PCM WAV", async () => {
   };
 
   const wav = await toVoiceWav(new Blob());
+  assert.equal(voiceClipSeconds, 5);
   assert.equal(wav.type, "audio/wav");
   const bytes = Buffer.from(await wav.arrayBuffer());
   assert.ok(isVoiceWav(bytes));
@@ -39,6 +40,10 @@ test("encodes browser audio as capped 16 kHz mono PCM WAV", async () => {
     [-32768, 0, 32767],
   );
   assert.equal(isVoiceWav(bytes.subarray(0, -2)), false);
+  const overLimit = Buffer.concat([bytes, Buffer.from([0, 0])]);
+  overLimit.writeUInt32LE(overLimit.length - 8, 4);
+  overLimit.writeUInt32LE(samples * 2 + 2, 40);
+  assert.equal(isVoiceWav(overLimit), false);
   bytes.writeUInt32LE(8_000, 24);
   assert.equal(isVoiceWav(bytes), false);
 });

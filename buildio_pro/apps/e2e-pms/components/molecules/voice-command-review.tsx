@@ -10,7 +10,7 @@ import {
 } from "@workspace/ui/components/select";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { runVoiceCommand } from "@/api/voice/api";
 import type { VoiceSource } from "@/lib/voice-command";
@@ -36,6 +36,8 @@ export function VoiceCommandReview({
   const [edits, setEdits] = useState<Partial<Record<VoiceSource, string>>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [composing, setComposing] = useState(false);
+  const [autoArmed, setAutoArmed] = useState(true);
   const pending = useRef<AbortController | null>(null);
   const text =
     edits[source] ??
@@ -45,8 +47,20 @@ export function VoiceCommandReview({
 
   useEffect(() => () => pending.current?.abort(), []);
 
+  const runAfterIdle = useEffectEvent((draft: string, selected: VoiceSource) => {
+    if (autoArmed && text === draft && source === selected) void submit();
+  });
+
+  useEffect(() => {
+    if (!autoArmed || !text.trim() || composing) return;
+    const timer = window.setTimeout(() => runAfterIdle(text, source), 5_000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Effect Events are excluded from dependencies.
+  }, [autoArmed, composing, source, text]);
+
   async function submit() {
-    if (!text.trim() || pending.current) return;
+    if (composing || !text.trim() || pending.current) return;
+    setAutoArmed(false);
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
@@ -91,6 +105,7 @@ export function VoiceCommandReview({
           disabled={busy}
           onValueChange={(value) => {
             setSource(value);
+            setAutoArmed(true);
             setMessage("");
           }}
         >
@@ -115,11 +130,20 @@ export function VoiceCommandReview({
           onChange={(event) => {
             const draft = event.target.value;
             setEdits((existing) => ({ ...existing, [source]: draft }));
+            setAutoArmed(true);
             setMessage("");
           }}
+          onCompositionStart={() => setComposing(true)}
+          onCompositionEnd={() => setComposing(false)}
           rows={2}
         />
       </label>
+      {autoArmed && text.trim() && (
+        <p className="text-xs text-muted-foreground" role="note">
+          Runs after 5 seconds without changes. Run command or Ctrl+Enter / ⌘+Enter
+          to run now.
+        </p>
+      )}
       {message && (
         <p className="text-sm" role="status">
           {message}

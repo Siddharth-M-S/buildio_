@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import type { VoiceRecordingResult } from "@/hooks/use-voice-recording";
+import { voiceClipSeconds } from "@/lib/voice-wav";
 
 export function VoiceTranscriptPanel({
   transcript,
@@ -85,7 +86,7 @@ export function VoiceTranscriptPanel({
                   : result.phase === "starting"
                     ? "Starting microphone…"
                     : result.phase === "recording"
-                      ? "Recording… Stop or wait 15 seconds to transcribe."
+                      ? `Recording… Stop or wait ${voiceClipSeconds} seconds to transcribe.`
                       : "No transcript yet."}
             </p>
           )}

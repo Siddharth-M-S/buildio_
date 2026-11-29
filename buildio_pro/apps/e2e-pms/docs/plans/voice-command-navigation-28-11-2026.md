@@ -6,7 +6,7 @@ user: varunteja
 
 # E2E PMS voice command navigation
 
-The floating voice control supports Browser, AI, and Compare. Review and edit the transcript, then select **Run command** to navigate or apply filters.
+The floating voice control supports Browser, AI, and Compare. Review the transcript before it runs automatically after five seconds without changes. Editing or switching transcript sources restarts the timer. **Run command** submits immediately, and **Close** cancels.
 
 The original discussion established the voice-to-UI goal and prioritized the SQLite scaffold first. The milestones below propose how to build on it. [Voice Commands for Filtered Navigation](t3-thread://v2/def6981b-f33a-47ae-bde0-af4dddcc9668/9d711cd6-0d21-4893-8ead-eb600317bf12)
 

@@ -6,7 +6,7 @@ user: varunteja
 
 # E2E PMS model transcription
 
-The floating microphone defaults to **Browser** for live speech recognition. **AI** records a clip and shows the MAI transcript after stopping. **Compare** also runs browser recognition on the same utterance and shows both transcripts side by side. AI and Compare send one clip to AI Gateway on Stop or after 15 seconds. [Existing voice plan](voice-command-navigation-28-11-2026.md)
+When AI Gateway is configured, the floating microphone defaults to **AI**. Without Gateway, it defaults to **Browser** for live speech recognition. **AI** records a clip and shows the MAI transcript after stopping. **Compare** also runs browser recognition on the same utterance and shows both transcripts side by side. AI and Compare send one clip to AI Gateway on Stop or after 5 seconds. [Existing voice plan](voice-command-navigation-28-11-2026.md)
 
 ## Model choice
 
@@ -20,7 +20,7 @@ Estimates use the listed duration rates and assume one request per clip. Check o
 ## Implementation
 
 - [x] Call MAI-Transcribe 2 once per clip using the workspace AI SDK 7 catalog dependency through Gateway.
-- [x] Add the authenticated `POST /api/voice/transcribe` route and Axios client. Validate the upload as 16 kHz mono PCM WAV, capped at 15 seconds. Use a 10-second Gateway timeout and surface empty transcripts separately. Keep recordings and transcripts out of app storage and logs.
+- [x] Add the authenticated `POST /api/voice/transcribe` route and Axios client. Validate the upload as 16 kHz mono PCM WAV, capped at 5 seconds. Use a 10-second Gateway timeout and surface empty transcripts separately. Keep recordings and transcripts out of app storage and logs.
 - [x] Add Browser, AI, and Compare to the floating microphone. AI and Compare share the recorder and upload path. Compare also passes the recording's audio track to `SpeechRecognition.start(track)`. Cancel releases the mic, discards the capture, and aborts any pending upload.
 - [x] Smoke-test a synthetic RFQ command with the configured key. Gateway rejected WebM and fragmented MP4 in the smoke test, and WAV returned “Show open RFQs for Pune.” The browser records WebM/Opus and converts it to WAV before sending.
 

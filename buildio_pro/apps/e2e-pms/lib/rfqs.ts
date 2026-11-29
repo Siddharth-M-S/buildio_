@@ -69,6 +69,10 @@ export function getRfqCategories() {
 
 export function getRfqs({
   plant,
+  plants,
+  dueFrom,
+  dueTo,
+  maxSupplierResponses,
   status,
   category,
   attention,
@@ -77,6 +81,10 @@ export function getRfqs({
   asOf = todayUtc(),
 }: {
   plant?: string;
+  plants?: string[];
+  dueFrom?: string;
+  dueTo?: string;
+  maxSupplierResponses?: number;
   status?: string;
   category?: string;
   attention?: Attention;
@@ -95,6 +103,10 @@ export function getRfqs({
     JOIN plants ON plants.id = rfqs.plant_id
     CROSS JOIN (SELECT ? AS today) AS calendar
     WHERE plants.city = COALESCE(?, plants.city)
+      AND (? IS NULL OR plants.city IN (SELECT value FROM json_each(?)))
+      AND rfqs.due_on >= COALESCE(?, rfqs.due_on)
+      AND rfqs.due_on <= COALESCE(?, rfqs.due_on)
+      ${maxSupplierResponses !== undefined ? `AND ${supplierResponses} <= $maxResponses` : ""}
       AND rfqs.status = COALESCE(?, rfqs.status)
       AND (? IS NULL OR EXISTS (
         SELECT 1 FROM rfq_lines
@@ -104,14 +116,24 @@ export function getRfqs({
       AND (instr(lower(rfqs.title), lower($q)) > 0 OR instr(lower(rfqs.rfq_number), lower($q)) > 0)
       ${attention ? `AND rfqs.status = 'Open' AND ${attentionConditions[attention]}` : ""}
   `;
+  const selectedPlants = plants?.length ? JSON.stringify(plants) : null;
   const bindings = [
     asOf,
     plant || null,
+    selectedPlants,
+    selectedPlants,
+    dueFrom ?? null,
+    dueTo ?? null,
     status || null,
     category || null,
     category || null,
   ];
-  const term = { q: q.trim() };
+  const term = {
+    q: q.trim(),
+    ...(maxSupplierResponses !== undefined && {
+      maxResponses: maxSupplierResponses,
+    }),
+  };
   const total = Number(
     db.prepare(`SELECT COUNT(*) AS count ${source}`).get(term, ...bindings)
       ?.count,

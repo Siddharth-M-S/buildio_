@@ -2,7 +2,9 @@ import { gateway, generateText, jsonSchema, Output, type StepResult } from "ai";
 import { NextResponse } from "next/server";
 
 import { aiErrorDiagnostics, startAiAudit } from "@/lib/ai-audit";
+import { applyRfqFilters } from "@/lib/rfq-filter-views";
 import { getSession } from "@/lib/session";
+import { todayUtc } from "@/lib/sourcing-format";
 import {
   resolveLocalVoiceCommand,
   resolveVoiceAction,
@@ -32,9 +34,25 @@ const actionOutput = Output.object({
           required: ["name", "value"],
         },
       },
+      advancedRfq: {
+        anyOf: [
+          { type: "null" },
+          {
+            type: "object",
+            additionalProperties: false,
+            properties: {
+              plants: { type: "array", items: { type: "string" } },
+              dueFrom: { type: ["string", "null"] },
+              dueTo: { type: ["string", "null"] },
+              maxSupplierResponses: { type: ["integer", "null"] },
+            },
+            required: ["plants", "dueFrom", "dueTo", "maxSupplierResponses"],
+          },
+        ],
+      },
       question: { type: ["string", "null"] },
     },
-    required: ["action", "page", "filters", "question"],
+    required: ["action", "page", "filters", "advancedRfq", "question"],
   }),
 });
 
@@ -119,12 +137,15 @@ export async function POST(request: Request) {
     "For choice filters use an exact allowed option value. If a requested choice does not match an allowed option, ask a short clarification. Keep unmatched choice values out of free-text filters.",
     "Use free-text filters only for search terms described by that filter's placeholder. Do not use a free-text filter for other requested values or entities.",
     "Return all intended filters for the destination and use an empty array for unfiltered navigation.",
+    "For RFQs, use advancedRfq for multiple plants, inclusive due-date bounds (YYYY-MM-DD), or a maximum count of distinct responding suppliers. No responses means maxSupplierResponses is 0.",
+    "Use the exact plant options in advancedRfq.plants and omit the ordinary plant filter when that array is populated. Use [] for unused plants and null for unused bounds. Set advancedRfq to null for other pages or commands without advanced filters.",
+    `Today's UTC date is ${todayUtc()}. Clarify dates that cannot be resolved unambiguously.`,
     "Use the current page only if it resolves the destination. Ask a short question if a filter or destination is unknown or ambiguous.",
     "Use clarify for unsupported actions. Do not guess filter values or silently drop a requested filter.",
     `Current page: ${currentPage ?? "other workspace page"}`,
     context,
   ].join("\n");
-  const finish = startAiAudit({
+  const finish = await startAiAudit({
     userId: session.user.id,
     operation: "voice-command",
     model,
@@ -160,13 +181,15 @@ export async function POST(request: Request) {
       },
     });
     result = resolveVoiceAction(generation.output, pages);
+    if (result.rfqFilters)
+      result.href = await applyRfqFilters(result.rfqFilters);
   } catch (error) {
     const outcome = timeout.aborted
       ? "timeout"
       : request.signal.aborted
         ? "cancelled"
         : "error";
-    finish(
+    await finish(
       outcome,
       { ...aiErrorDiagnostics(error), finishReason: step?.finishReason },
       step?.usage,
@@ -183,7 +206,7 @@ export async function POST(request: Request) {
     );
   }
 
-  finish(
+  await finish(
     result.href ? "success" : "clarification",
     {
       responseModel: step?.response.modelId,

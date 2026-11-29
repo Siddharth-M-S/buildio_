@@ -1,4 +1,4 @@
-export const voiceClipSeconds = 15;
+export const voiceClipSeconds = 5;
 export const voiceSampleRate = 16_000;
 const wavHeaderBytes = 44;
 

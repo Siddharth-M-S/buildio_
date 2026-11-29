@@ -1,4 +1,5 @@
 import { parseRfqCommand } from "./rfq-command.ts";
+import { parseRfqFilters } from "./rfq-filters.ts";
 import { filterValue, type getVoicePages } from "./workspace-filters.ts";
 
 type VoicePages = ReturnType<typeof getVoicePages>;
@@ -7,6 +8,12 @@ export type VoiceAction = {
   action: "navigate" | "clarify";
   page: string | null;
   filters: { name: string; value: string }[];
+  advancedRfq: {
+    plants: string[];
+    dueFrom: string | null;
+    dueTo: string | null;
+    maxSupplierResponses: number | null;
+  } | null;
   question: string | null;
 };
 
@@ -19,7 +26,10 @@ export const voiceSources = [
 export type VoiceSource = (typeof voiceSources)[number];
 
 export function resolveLocalVoiceCommand(text: string, pages: VoicePages) {
-  const normalized = text.toLowerCase().replace(/[.!?]+$/, "").trim();
+  const normalized = text
+    .toLowerCase()
+    .replace(/[.!?]+$/, "")
+    .trim();
   const destination =
     /^(?:open|go to|show(?: me)?|take me to) (?:the )?(.+?)(?: page)?$/.exec(
       normalized.replace(/\s+/g, " "),
@@ -97,6 +107,42 @@ export function resolveVoiceAction(action: unknown, pages: VoicePages) {
     params.set(name, validated);
     filtersUsed[name] =
       "options" in field ? validated : `[${validated.length} characters]`;
+  }
+
+  const advanced = "advancedRfq" in action ? action.advancedRfq : null;
+  if (advanced != null) {
+    if (
+      page.path !== "/rfqs" ||
+      typeof advanced !== "object" ||
+      Array.isArray(advanced)
+    ) {
+      return {
+        clarification: "Advanced filters are available on the RFQ page.",
+      };
+    }
+    const parsed = parseRfqFilters({
+      ...Object.fromEntries(params),
+      plants: "plants" in advanced ? advanced.plants : undefined,
+      dueFrom: "dueFrom" in advanced ? advanced.dueFrom : undefined,
+      dueTo: "dueTo" in advanced ? advanced.dueTo : undefined,
+      maxSupplierResponses:
+        "maxSupplierResponses" in advanced
+          ? advanced.maxSupplierResponses
+          : undefined,
+    });
+    if (!parsed.values) {
+      return { clarification: Object.values(parsed.fields)[0] };
+    }
+    const { plants, dueFrom, dueTo, maxSupplierResponses } = parsed.values;
+    return {
+      href: page.path,
+      rfqFilters: parsed.values,
+      audit: {
+        page: page.path,
+        filters: filtersUsed,
+        advancedRfq: { plants, dueFrom, dueTo, maxSupplierResponses },
+      },
+    };
   }
 
   return {

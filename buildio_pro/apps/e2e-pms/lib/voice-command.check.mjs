@@ -6,6 +6,9 @@ process.env.E2E_PMS_DATABASE_PATH = ":memory:";
 
 const { getAiAudit, startAiAudit } = await import("./ai-audit.ts");
 const { db } = await import("./database.ts");
+const { applyRfqFilters, readRfqView } = await import("./rfq-filter-views.ts");
+const { parseRfqFilters } = await import("./rfq-filters.ts");
+const { getRfqs } = await import("./rfqs.ts");
 const { resolveLocalVoiceCommand, resolveVoiceAction } =
   await import("./voice-command.ts");
 const { getVoicePages, readFilters } = await import("./workspace-filters.ts");
@@ -152,15 +155,58 @@ test("unsupported or ambiguous actions cannot navigate", () => {
   );
 });
 
-test("audit records calls and scopes history to the caller", () => {
-  const finish = startAiAudit({
+test("advanced RFQ commands and form values resolve to shareable filters", async () => {
+  const advanced = {
+    plants: ["Pune", "Chennai"],
+    dueFrom: "2026-01-01",
+    dueTo: "2026-12-31",
+    maxSupplierResponses: 0,
+  };
+  const action = {
+    action: "navigate",
+    page: "/rfqs",
+    filters: [{ name: "status", value: "Open" }],
+    advancedRfq: advanced,
+  };
+  const manual = parseRfqFilters({
+    ...advanced,
+    status: "Open",
+    maxSupplierResponses: "0",
+  });
+  const command = resolveVoiceAction(action, pages);
+  assert.deepEqual(command.rfqFilters, manual.values);
+  const href = await applyRfqFilters(command.rfqFilters);
+  const id = new URL(href, "https://example.test").searchParams.get("view");
+  assert.ok(id);
+  assert.deepEqual(await readRfqView(id), manual.values);
+
+  const results = getRfqs(await readRfqView(id));
+  assert.ok(results.total > 0);
+  assert.ok(results.records.every((rfq) =>
+    advanced.plants.includes(rfq.plant) && rfq.status === "Open" &&
+    rfq.dueOn >= advanced.dueFrom && rfq.dueOn <= advanced.dueTo &&
+    rfq.supplierResponses === 0,
+  ));
+  assert.notEqual(await applyRfqFilters({ ...manual.values, dueTo: "2026-12-30" }), href);
+  assert.deepEqual(await readRfqView(id), manual.values);
+  assert.equal(await readRfqView("unknown"), undefined);
+  assert.equal(await applyRfqFilters({ status: "Open" }), "/rfqs?status=Open");
+  assert.ok(parseRfqFilters({ ...advanced, dueTo: "2025-01-01" }).fields.dueTo);
+  assert.ok(parseRfqFilters({ ...advanced, dueTo: "2026-02-30" }).fields.dueTo);
+  assert.ok(parseRfqFilters({ ...advanced, maxSupplierResponses: -1 }).fields.maxSupplierResponses);
+  assert.ok(resolveVoiceAction({ ...action, advancedRfq: { ...advanced, plants: ["London"] } }, pages).clarification);
+  assert.ok(resolveVoiceAction({ ...action, page: "/dashboard", filters: [] }, pages).clarification);
+});
+
+test("audit records calls and scopes history to the caller", async () => {
+  const finish = await startAiAudit({
     userId: "one",
     operation: "voice-command",
     model: "openai/test",
     details: { transcriptCharacters: 20 },
   });
-  assert.equal(getAiAudit("one", 1).rows[0].outcome, "pending");
-  finish(
+  assert.equal((await getAiAudit("one", 1)).rows[0].outcome, "pending");
+  await finish(
     "clarification",
     {},
     {
@@ -178,12 +224,12 @@ test("audit records calls and scopes history to the caller", () => {
       },
     },
   );
-  const row = getAiAudit("one", 1).rows[0];
+  const row = (await getAiAudit("one", 1)).rows[0];
   assert.equal(row.outcome, "clarification");
   assert.equal(row.provider, "test-provider");
   assert.equal(row.cost_usd, "0.00002");
   assert.equal(row.total_tokens, 120);
   assert.equal(JSON.parse(row.details).cachedTokens, 10);
   assert.ok(row.latency_ms >= 0);
-  assert.equal(getAiAudit("two", 1).total, 0);
+  assert.equal((await getAiAudit("two", 1)).total, 0);
 });

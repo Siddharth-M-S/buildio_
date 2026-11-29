@@ -1,17 +1,20 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { RfqFilterForm } from "@/components/molecules/rfq-filter-form";
 import { RfqTable } from "@/components/molecules/rfq-table";
-import { WorkspaceFilterFields } from "@/components/molecules/workspace-filter-fields";
+import { readRfqView } from "@/lib/rfq-filter-views";
+import { readRfqFilters } from "@/lib/rfq-filters";
 import { getRfqs, getRfqStatusCounts } from "@/lib/rfqs";
 import { requireSession } from "@/lib/session";
 import { todayUtc } from "@/lib/sourcing-format";
 import {
   firstValue,
   getRfqFilters,
-  readFilters,
   type SearchParams,
 } from "@/lib/workspace-filters";
+
+import { applyRfqFilterForm } from "./filter-actions";
 
 export default async function RfqsPage({
   searchParams,
@@ -23,7 +26,16 @@ export default async function RfqsPage({
   const asOf = todayUtc();
   const statuses = getRfqStatusCounts();
   const filters = getRfqFilters(statuses);
-  const query = readFilters(filters, params);
+  const viewId = firstValue(params.view);
+  const view = viewId === undefined ? undefined : await readRfqView(viewId);
+  const query =
+    view ?? (viewId === undefined ? readRfqFilters(params, filters) : {});
+  const pageFilters = view
+    ? { view: viewId }
+    : viewId === undefined
+      ? query
+      : {};
+  const plantFilter = filters.find(({ name }) => name === "plant");
   const { records, total, page, pageSize, pageCount } = getRfqs({
     ...query,
     page: Number(firstValue(params.page)),
@@ -44,22 +56,23 @@ export default async function RfqsPage({
         </span>
       </header>
       <section className="data-panel">
-        <form
-          key={JSON.stringify(query)}
-          className="filters"
-          action="/rfqs"
-          method="get"
-        >
-          <WorkspaceFilterFields filters={filters} values={query} />
-          <button type="submit">Apply filters</button>
-          <Link
-            className="workspace-button"
-            data-variant="outline"
-            href="/rfqs"
-          >
-            Reset
-          </Link>
-        </form>
+        <RfqFilterForm
+          key={JSON.stringify([viewId, query])}
+          filters={filters.filter(({ name }) => name !== "plant")}
+          values={query}
+          plants={
+            plantFilter?.name === "plant"
+              ? plantFilter.options.map(({ value }) => value)
+              : []
+          }
+          action={applyRfqFilterForm}
+          viewId={view ? viewId : undefined}
+        />
+        {viewId !== undefined && !view && (
+          <p className="muted" role="status">
+            This RFQ view is unavailable. Apply filters to create a new view.
+          </p>
+        )}
         <RfqTable records={records} asOf={asOf} label="Requests for quotes" />
         <footer className="table-footer">
           <p>
@@ -79,7 +92,7 @@ export default async function RfqsPage({
                   href={{
                     pathname: "/rfqs",
                     query: {
-                      ...query,
+                      ...pageFilters,
                       page: page - 1,
                     },
                   }}
@@ -97,7 +110,7 @@ export default async function RfqsPage({
                   href={{
                     pathname: "/rfqs",
                     query: {
-                      ...query,
+                      ...pageFilters,
                       page: page + 1,
                     },
                   }}

@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@netlify/blobs": "11.1.12",
     "@workspace/ui": "workspace:*",
     "ai": "catalog:",
     "axios": "catalog:",
