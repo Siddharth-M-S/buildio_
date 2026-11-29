@@ -1,9 +1,23 @@
 import assert from "node:assert/strict";
+import process from "node:process";
 import { DatabaseSync } from "node:sqlite";
 
-import { db as appDb } from "./database.ts";
 import { seedSourcing } from "./sourcing-seed.ts";
-import { getTasks } from "./tasks.ts";
+
+process.env.E2E_PMS_DATABASE_PATH = ":memory:";
+const { db: appDb } = await import("./database.ts");
+const { getRfqDetail } = await import("./rfq-detail.ts");
+const {
+  getRfqAttentionCounts,
+  getRfqCategories,
+  getRfqPlants,
+  getRfqs,
+  getRfqStatusCounts,
+} = await import("./rfqs.ts");
+const { todayUtc } = await import("./sourcing-format.ts");
+const { getWeeklyRfqActivity } = await import("./sourcing-overview.ts");
+const { getContracts, getContractRenewalCount, getSuppliers } =
+  await import("./sourcing-registers.ts");
 
 const counts = {
   supplier_groups: 60,
@@ -26,10 +40,81 @@ for (const [table, expected] of Object.entries(counts)) {
   );
 }
 assert.deepEqual(appDb.prepare("PRAGMA foreign_key_check").all(), []);
-assert.equal(getTasks().length, 6);
 assert.equal(
-  getTasks("Product launch", "Done")[0]?.title,
-  "Write launch checklist",
+  appDb.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'tasks'").get(),
+  undefined,
+);
+assert.equal(
+  getRfqStatusCounts().reduce((total, { count }) => total + count, 0),
+  800,
+);
+assert.equal(getRfqPlants().length, 40);
+assert.ok(getRfqCategories().includes("Brakes"));
+
+const firstPage = getRfqs();
+assert.equal(firstPage.total, 800);
+assert.equal(firstPage.records.length, 50);
+assert.equal(getRfqs({ page: 2 }).records[0]?.number, "RFQ-0051");
+assert.equal(getRfqs({ page: 100 }).page, 16);
+assert.equal(getRfqs({ plant: "Unknown plant" }).total, 0);
+assert.equal(getRfqs({ q: "rfq-0002" }).total, 1);
+
+const asOf = todayUtc();
+const attention = getRfqAttentionCounts(asOf);
+assert.equal(getRfqs({ attention: "due-soon", asOf }).total, attention.dueSoon);
+assert.equal(getRfqs({ attention: "overdue", asOf }).total, attention.overdue);
+assert.equal(
+  getRfqs({ attention: "no-response", asOf }).total,
+  attention.noResponse,
+);
+assert.ok(
+  getRfqs({ attention: "priority", asOf }).records.every(
+    ({ status }) => status === "Open",
+  ),
+);
+assert.equal(getWeeklyRfqActivity("2026-11-29").length, 8);
+assert.equal(getWeeklyRfqActivity("2026-11-30").at(-1)?.start, "2026-11-30");
+assert.equal(getSuppliers({ q: "SUP-0025" }).records[0]?.code, "SUP-0025");
+assert.equal(
+  getContracts({ expiry: "soon", asOf }).total,
+  getContractRenewalCount(asOf),
+);
+const firstContract = getContracts({ q: "CTR-0001" }).records[0];
+assert.equal(firstContract?.lineCount, 4);
+assert.ok(firstContract?.annualAmountMinor > 0);
+const steeringDetail = getRfqDetail("RFQ-0002");
+assert.equal(steeringDetail?.rfq.supplierResponses, 1);
+assert.equal(steeringDetail?.quotes.length, 2);
+assert.ok(
+  steeringDetail?.contracts.some(({ number }) => number === "CTR-0001"),
+);
+assert.equal(getRfqDetail("RFQ-unknown"), undefined);
+
+const chennaiOpen = getRfqs({
+  plant: "Chennai",
+  status: "Open",
+  category: "Brakes",
+});
+assert.deepEqual(
+  chennaiOpen.records
+    .filter(({ id }) => id <= 8)
+    .map(({ number, supplierResponses }) => [number, supplierResponses]),
+  [
+    ["RFQ-0001", 0],
+    ["RFQ-0003", 1],
+    ["RFQ-0005", 2],
+    ["RFQ-0008", 1],
+  ],
+);
+const steering = getRfqs({
+  plant: "Chennai",
+  status: "Open",
+  category: "Steering",
+});
+assert.equal(
+  steering.records.find(({ number }) => number === "RFQ-0002")
+    ?.supplierResponses,
+  1,
 );
 
 const date = "2026-11-29";

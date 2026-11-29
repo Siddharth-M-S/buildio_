@@ -68,29 +68,29 @@ voice.listen((text) => {
 const recognition = SpeechRecognition.current;
 assert.equal(recognition.continuous, true);
 assert.equal(recognition.interimResults, true);
-hear("Show completed");
-hear("Show completed tasks");
-assert.equal(draft, "Show completed tasks");
+hear("Show open");
+hear("Show open RFQs");
+assert.equal(draft, "Show open RFQs");
 recognition.onerror({ error: "no-speech" });
 recognition.onend();
 assert.deepEqual(sent, []);
 restart();
 assert.equal(recognition.starts, 2);
-hear("for Product");
-assert.equal(draft, "Show completed tasks for Product");
+hear("for Chen");
+assert.equal(draft, "Show open RFQs for Chen");
 
 voice.stopAndSend(send);
 voice.stopAndSend(send);
 assert.equal(recognition.stops, 1);
 assert.deepEqual(sent, []);
-hear("for Product launch");
+hear("for Chennai");
 recognition.onend();
 recognition.onend();
-assert.deepEqual(sent, ["Show completed tasks for Product launch"]);
+assert.deepEqual(sent, ["Show open RFQs for Chennai"]);
 assert.equal(restart, undefined);
 
 voice.listen(() => {});
-hear("Show tasks");
+hear("Show RFQs");
 voice.stopAndSend(() => assert.fail("Cancelled recording was sent"));
 voice.cancel();
 SpeechRecognition.current.onend();

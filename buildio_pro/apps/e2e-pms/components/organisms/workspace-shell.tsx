@@ -35,22 +35,25 @@ import {
 } from "@workspace/ui/components/sidebar";
 import {
   ChevronsUpDown,
-  Folder,
+  FileText,
   Layers3,
   LayoutDashboard,
-  ListTodo,
+  ClipboardList,
   LogOut,
+  UsersRound,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { type ReactNode, useTransition } from "react";
 
 import { signOut } from "@/actions/auth";
-import { projects } from "@/lib/task-filters";
+import { FloatingVoiceTranscript } from "@/components/molecules/floating-voice-transcript";
 
 const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/tasks", label: "Tasks", icon: ListTodo },
+  { href: "/rfqs", label: "RFQs", icon: ClipboardList },
+  { href: "/suppliers", label: "Suppliers", icon: UsersRound },
+  { href: "/contracts", label: "Contracts", icon: FileText },
 ];
 
 function WorkspaceSidebar({
@@ -61,20 +64,18 @@ function WorkspaceSidebar({
   pathname: string;
 }) {
   const { isMobile, setOpenMobile } = useSidebar();
-  const project = useSearchParams().get("project");
   const [signingOut, startSignOut] = useTransition();
-  const isTasks = pathname === "/tasks";
 
   const closeMobileMenu = () => setOpenMobile(false);
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
+      <SidebarHeader className="px-3 pt-4 pb-5">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild size="lg" tooltip="E2E PMS">
               <Link href="/dashboard" onClick={closeMobileMenu}>
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#125d52] text-white">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#124d40] text-white">
                   <Layers3 className="size-4" />
                 </span>
                 <span className="truncate font-semibold">E2E PMS</span>
@@ -86,42 +87,21 @@ function WorkspaceSidebar({
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+          <SidebarGroupLabel>Sourcing workspace</SidebarGroupLabel>
           <SidebarMenu>
             {navigation.map(({ href, label, icon: Icon }) => {
-              const active = pathname === href && !(isTasks && project);
+              const active =
+                pathname === href || pathname.startsWith(`${href}/`);
               return (
                 <SidebarMenuItem key={href}>
                   <SidebarMenuButton asChild isActive={active} tooltip={label}>
                     <Link
                       href={href}
-                      aria-current={active ? "page" : undefined}
+                      aria-current={pathname === href ? "page" : undefined}
                       onClick={closeMobileMenu}
                     >
                       <Icon />
                       <span>{label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              );
-            })}
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-          <SidebarGroupLabel>Projects</SidebarGroupLabel>
-          <SidebarMenu>
-            {projects.map((name) => {
-              const active = isTasks && project === name;
-              return (
-                <SidebarMenuItem key={name}>
-                  <SidebarMenuButton asChild isActive={active}>
-                    <Link
-                      href={{ pathname: "/tasks", query: { project: name } }}
-                      aria-current={active ? "page" : undefined}
-                      onClick={closeMobileMenu}
-                    >
-                      <Folder />
-                      <span>{name}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -187,12 +167,19 @@ export function WorkspaceShell({
   sidebarOpen: boolean;
 }) {
   const pathname = usePathname();
+  const current = navigation.find(
+    ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
+  );
 
   return (
-    <SidebarProvider defaultOpen={sidebarOpen}>
+    <SidebarProvider
+      className="sourcing-shell"
+      defaultOpen={sidebarOpen}
+      style={{ "--sidebar-width": "14rem" } as React.CSSProperties}
+    >
       <WorkspaceSidebar name={name} pathname={pathname} />
-      <SidebarInset className="min-w-0 bg-[#f4f7f8]">
-        <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-white px-4 transition-[height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+      <SidebarInset className="min-w-0 bg-[#f3f6f5]">
+        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[#e2e9e5] bg-white px-5 transition-[height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <SidebarTrigger />
           <Separator
             orientation="vertical"
@@ -200,20 +187,19 @@ export function WorkspaceShell({
           />
           <Breadcrumb>
             <BreadcrumbList>
-              <BreadcrumbItem>Workspace</BreadcrumbItem>
+              <BreadcrumbItem>Sourcing</BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>
-                  {pathname === "/tasks" ? "Tasks" : "Dashboard"}
-                </BreadcrumbPage>
+                <BreadcrumbPage>{current?.label ?? "Dashboard"}</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
         </header>
-        <div className="workspace-page mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
+        <div className="workspace-page mx-auto w-full min-w-0 max-w-[100rem] px-4 py-6 sm:px-7 lg:px-8">
           {children}
         </div>
       </SidebarInset>
+      <FloatingVoiceTranscript />
     </SidebarProvider>
   );
 }

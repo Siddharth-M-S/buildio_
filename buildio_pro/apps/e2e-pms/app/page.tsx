@@ -1,7 +1,5 @@
 import {
   ArrowRight,
-  CheckCircle2,
-  Circle,
   Layers3,
   LayoutDashboard,
   ListTodo,
@@ -10,10 +8,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-const tasks = [
-  { title: "Write launch checklist", status: "Done", icon: CheckCircle2 },
-  { title: "Connect analytics events", status: "In review", icon: Circle },
-];
+import { exampleRfqCommand } from "@/lib/rfq-command";
+
+const rfqs = ["Brake caliper capacity expansion", "Steering rack renewal"];
 
 function WorkspacePreview() {
   return (
@@ -37,38 +34,25 @@ function WorkspacePreview() {
         <div className="min-w-0 flex-1 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <h2 className="text-xl font-semibold tracking-tight text-[#192f28]">
-              Product launch
+              Open RFQs in Chennai
             </h2>
-            <p className="text-xs font-medium text-[#526b63]">
-              1 of 2 complete
-            </p>
-          </div>
-          <div
-            aria-hidden="true"
-            className="mt-3 h-1 overflow-hidden rounded-full bg-[#e5eee9]"
-          >
-            <div className="h-full w-1/2 rounded-full bg-[#33846e]" />
           </div>
           <ul className="mt-5 divide-y rounded-lg border border-[#e2ebe6]">
-            {tasks.map(({ title, status, icon: Icon }) => (
+            {rfqs.map((title) => (
               <li
                 className="flex items-center gap-2.5 px-3 py-3 text-sm text-[#273f36]"
                 key={title}
               >
-                <Icon
-                  className="size-4 shrink-0 text-[#4b786a]"
-                  aria-hidden="true"
-                />
                 <span className="flex-1">{title}</span>
                 <span className="shrink-0 rounded-full bg-[#eef4f0] px-2 py-1 text-xs leading-none text-[#3f5b50]">
-                  {status}
+                  Open
                 </span>
               </li>
             ))}
           </ul>
           <p className="mt-5 flex items-start gap-2.5 rounded-lg bg-[#edf5f1] px-3 py-3 text-sm text-[#34594d]">
             <Mic className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <span>“Show completed tasks for Product launch.”</span>
+            <span>“{exampleRfqCommand}”</span>
           </p>
         </div>
       </div>
@@ -91,13 +75,13 @@ export default function HomePage() {
       <main className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <section className="flex flex-col items-start justify-center px-6 py-14 sm:px-10 sm:py-20 lg:pl-[max(3.5rem,calc((100vw-93rem)/2))] lg:pr-12">
           <h1 className="text-[clamp(2.5rem,5vw,5.5rem)] font-semibold leading-[1.04] tracking-[-0.065em]">
-            Track projects.
+            Find suppliers.
             <br />
-            Find your next task.
+            Manage RFQs.
           </h1>
           <p className="mt-6 max-w-md text-base leading-relaxed text-[#4a655a] sm:text-lg">
-            See what’s moving across projects, filter tasks by status, or ask
-            for what you need with a typed or spoken command.
+            Track sourcing requests, find open RFQs by location, and get the
+            details you need with a typed or spoken command.
           </p>
           <Link
             className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-lg bg-[#125d52] px-5 text-sm font-semibold text-white hover:bg-[#0d4a40] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#125d52]"

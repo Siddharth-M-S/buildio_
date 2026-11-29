@@ -6,10 +6,10 @@ process.env.E2E_PMS_DATABASE_PATH = ":memory:";
 const { getAuth } = await import("./auth.ts");
 const { db } = await import("./database.ts");
 const { demoCredentials } = await import("./demo-credentials.ts");
-const { getTasks } = await import("./tasks.ts");
+const { getRfqs } = await import("./rfqs.ts");
 const [auth, sameAuth] = await Promise.all([getAuth(), getAuth()]);
 assert.equal(auth, sameAuth);
-assert.equal(getTasks().length, 6);
+assert.equal(getRfqs().total, 800);
 assert.equal(
   db.prepare("SELECT count(*) AS count FROM suppliers").get().count,
   360,
