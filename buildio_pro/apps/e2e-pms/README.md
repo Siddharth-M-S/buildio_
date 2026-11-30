@@ -33,8 +33,18 @@ node --test apps/e2e-pms/lib/*.check.mjs apps/e2e-pms/hooks/*.check.mjs
 For the microphone check, follow the
 [RFQ voice command plan](docs/plans/voice-command-navigation-28-11-2026.md).
 
+Voice controls appear in the workspace header by default. To hide them, open
+**Settings** and turn off **Voice command in header** in the **Voice controls**
+card. The floating AI voice button can be dragged to any corner. Use the
+**Floating Voice agent** switch in that card to control its visibility
+independently of the header.
+Opening either panel starts the microphone after two seconds. Select the
+microphone button or press **Alt+Shift+V** to start sooner. Close the panel or
+press **Esc** to cancel. Both panels show live microphone levels while recording
+and keep transcription mode, transcript review, and retry controls together.
+
 Set `AI_GATEWAY_API_KEY` in `apps/e2e-pms/.env.local` to enable **AI** and
-**Compare** from the voice controls in the sticky workspace header. **AI**
+**Compare** from either set of voice controls. **AI**
 is selected by default when Gateway is configured and shows the MAI transcript
 after you stop. **Browser** shows live browser recognition. In desktop Chrome, use
 **Compare** to see both transcripts for the same utterance. Try “Show open RFQs
@@ -42,25 +52,36 @@ for Pune.” Model modes check the clip on **Stop** or after 5 seconds and skip
 uploading clearly silent recordings. See the
 [model transcription plan](docs/plans/model-transcription-29-11-2026.md).
 
-After transcription, the command runs after five seconds without edits.
+After transcription, the command runs after three seconds without edits.
 Editing or choosing another transcript in **Compare** restarts the timer.
-Select **Run command** to run it immediately or **Close** to cancel. Voice
+Select **Run** to run it immediately, or **Cancel** or **Esc** to dismiss the
+review. After a recording error, select **Try again** or press **Alt+Shift+R**. Voice
 commands open Dashboard, RFQs, Suppliers, or Contracts and use the same filter
 definitions as the list pages. Try “Show
 open RFQs for Chennai” or “Show high-risk suppliers.” Simple page navigation
 and standard RFQ commands run locally. Other commands use `reflection/beam-free`
-by default while the Vercel AI Gateway promotion lasts. Use **AI audit → Config**
-to choose a browser speech engine, an AI transcription model, and a voice action
-model. Preferences are saved for your account in this browser. The full Gateway
-catalog is cached in SQLite and refreshed on the first configuration visit after
-an hour. The picker shows compatible models for each operation.
+by default while the Vercel AI Gateway promotion lasts. In **Settings**, use
+**Browser transcript**, **AI transcript**, and **Voice actions** to choose a
+speech engine and models. Preferences are saved for your account in this
+browser. The full Gateway catalog is cached in SQLite and refreshed on the
+first Settings visit after an hour. The picker shows compatible models for each
+operation.
 
 Open **AI audit** in the sidebar to inspect the account's Gateway calls. The
 history includes outcomes, latency, context or audio size, model, actual
 provider, generation ID, tokens, and reported USD cost. Audit records contain
-filter context and validated actions. Recordings and transcript text stay out
-of app storage. The hosted demo stores new audit entries in Netlify Blobs so
-history is shared across function instances. Local runs use SQLite.
+filter context and validated actions. The hosted demo stores new audit entries
+in Netlify Blobs so audit history is shared across function instances. Local
+runs use SQLite.
+
+Open **Command history** in the sidebar to see the account's submitted
+commands, including local navigation and cloud command outcomes. Each entry
+keeps the final text and the server timestamp, grouped by the browser's local
+date at submission. Requests without a valid timezone use UTC. History uses
+SQLite locally and Netlify Blobs in the hosted demo. Recordings and drafts
+cancelled before submission stay out of storage. Command interpretation uses
+the submitted text and workspace filter definitions. AI and Compare send the
+clip separately for transcription.
 
 On **RFQs**, select multiple plants, set a due-date range, or enter a maximum
 number of responding suppliers. Apply the filters and use **Copy link** to share

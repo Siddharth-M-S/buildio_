@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { WorkspaceShell } from "@/components/organisms/workspace-shell";
 import { requireSession } from "@/lib/session";
 import { getVoiceSettings } from "@/lib/voice-settings-cookie";
+import { getVoiceVisibility } from "@/lib/voice-visibility-preference";
 
 export default async function WorkspaceLayout({
   children,
@@ -12,7 +13,10 @@ export default async function WorkspaceLayout({
 }) {
   const { user } = await requireSession();
   const sidebarOpen = (await cookies()).get("sidebar_state")?.value !== "false";
-  const { browser } = await getVoiceSettings(user.id);
+  const [{ browser }, visibility] = await Promise.all([
+    getVoiceSettings(user.id),
+    getVoiceVisibility(user.id),
+  ]);
 
   return (
     <WorkspaceShell
@@ -21,6 +25,8 @@ export default async function WorkspaceLayout({
       sidebarOpen={sidebarOpen}
       gatewayEnabled={Boolean(process.env.AI_GATEWAY_API_KEY?.trim())}
       browserSpeech={browser}
+      showVoiceCommand={visibility.header}
+      showFloatingVoice={visibility.floating}
     >
       {children}
     </WorkspaceShell>

@@ -1,6 +1,6 @@
 ---
 model: gpt-6.2-sol
-last-updated: 29-11-2026
+last-updated: 30-11-2026
 user: varunteja
 ---
 
@@ -20,7 +20,7 @@ Estimates use the listed duration rates and assume one request per clip. Check o
 ## Implementation
 
 - [x] Call MAI-Transcribe 2 once per clip using the workspace AI SDK 7 catalog dependency through Gateway.
-- [x] Add the authenticated `POST /api/voice/transcribe` route and Axios client. Validate the upload as 16 kHz mono PCM WAV, capped at 5 seconds. Use a 10-second Gateway timeout and surface empty transcripts separately. Keep recordings and transcripts out of app storage and logs.
+- [x] Add the authenticated `POST /api/voice/transcribe` route and Axios client. Validate the upload as 16 kHz mono PCM WAV, capped at 5 seconds. Use a 10-second Gateway timeout and surface empty transcripts separately. Keep recordings and unsubmitted transcripts out of app storage and logs.
 - [x] Add Browser, AI, and Compare to the floating microphone. AI and Compare share the recorder and upload path. Compare also passes the recording's audio track to `SpeechRecognition.start(track)`. Cancel releases the mic, discards the capture, and aborts any pending upload.
 - [x] Smoke-test a synthetic RFQ command with the configured key. Gateway rejected WebM and fragmented MP4 in the smoke test, and WAV returned “Show open RFQs for Pune.” The browser records WebM/Opus and converts it to WAV before sending.
 

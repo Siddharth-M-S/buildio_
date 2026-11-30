@@ -12,7 +12,7 @@ const speechFailed =
 const micDenied =
   "Microphone access was denied. Allow it in your browser or type your command.";
 const speechPackRequired =
-  "Install the English speech pack in AI audit → Config to use on-device recognition.";
+  "Install the English speech pack in Settings → Browser transcript to use on-device recognition.";
 
 type OnTranscript = (transcript: string) => void;
 
@@ -21,12 +21,15 @@ type Recording = {
   send: (onSend: OnTranscript) => void;
 };
 
-export function useSpeechCommand(browser: VoiceSettings["browser"] = "default") {
+export function useSpeechCommand(
+  browser: VoiceSettings["browser"] = "default",
+) {
   const active = useRef<Recording | null>(null);
   const [phase, setPhase] = useState<
     "idle" | "starting" | "listening" | "finishing"
   >("idle");
   const [speechMessage, setSpeechMessage] = useState("");
+  const [mediaStream, setMediaStream] = useState<MediaStream | null>(null);
 
   useEffect(() => () => active.current?.dispose(), []);
 
@@ -34,6 +37,7 @@ export function useSpeechCommand(browser: VoiceSettings["browser"] = "default") 
     active.current?.dispose();
     setPhase("idle");
     setSpeechMessage(message);
+    setMediaStream(null);
   }
 
   function listen(onTranscript: OnTranscript, sharedStream?: MediaStream) {
@@ -51,7 +55,7 @@ export function useSpeechCommand(browser: VoiceSettings["browser"] = "default") 
     if (browser === "on-device") {
       if (!("processLocally" in recognition)) {
         setSpeechMessage(
-          "On-device recognition is unavailable in this browser. Choose Browser default in AI audit → Config.",
+          "On-device recognition is unavailable in this browser. Choose Browser default in Settings → Browser transcript.",
         );
         return;
       }
@@ -201,6 +205,7 @@ export function useSpeechCommand(browser: VoiceSettings["browser"] = "default") 
 
         try {
           startRecognition();
+          if (active.current === recording) setMediaStream(stream);
         } catch {
           if (active.current !== recording) return;
           releaseAudio();
@@ -229,6 +234,7 @@ export function useSpeechCommand(browser: VoiceSettings["browser"] = "default") 
     isStarting: phase === "starting",
     isListening: phase === "listening",
     isFinishing: phase === "finishing",
+    mediaStream: phase === "listening" ? mediaStream : null,
     speechMessage,
   };
 }

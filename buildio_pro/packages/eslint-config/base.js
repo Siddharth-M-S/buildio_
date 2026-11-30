@@ -5,6 +5,8 @@ import onlyWarn from "eslint-plugin-only-warn"
 import turboPlugin from "eslint-plugin-turbo"
 import tseslint from "typescript-eslint"
 
+import { maxLinesConfig } from "./max-lines.js"
+
 /**
  * A shared ESLint configuration for the repository.
  *
@@ -31,11 +33,7 @@ export const config = [
       "turbo/no-undeclared-env-vars": "warn",
     },
   },
-  {
-    rules: {
-      "max-lines": ["error", { max: 250, skipComments: true, skipBlankLines: true }],
-    },
-  },
+  maxLinesConfig,
   {
     plugins: {
       import: importX,

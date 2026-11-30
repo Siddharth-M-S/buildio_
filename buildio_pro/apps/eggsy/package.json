@@ -32,6 +32,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
+    "@workspace/eslint-config": "workspace:^",
     "eslint": "catalog:",
     "eslint-config-expo": "~56.0.4",
     "typescript": "~6.0.3"

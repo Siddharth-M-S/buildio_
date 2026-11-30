@@ -19,7 +19,22 @@ const examples = [
   exampleRfqCommand,
 ];
 
-export function VoiceCommandExamples() {
+export function VoiceCommandExamples({ inline = false }: { inline?: boolean }) {
+  const Heading = inline ? "h3" : "h2";
+  const content = (
+    <div
+      className={inline ? "w-full rounded-lg bg-muted/60 px-4 py-3" : undefined}
+    >
+      <Heading className="mb-2 text-sm font-medium">Try saying…</Heading>
+      <ul className="grid gap-1 text-sm text-muted-foreground">
+        {examples.map((example) => (
+          <li key={example}>“{example}”</li>
+        ))}
+      </ul>
+    </div>
+  );
+  if (inline) return content;
+
   return (
     <Popover>
       <PopoverTrigger
@@ -29,7 +44,7 @@ export function VoiceCommandExamples() {
             size="sm"
             variant="ghost"
             aria-label="Try saying…"
-            className="max-sm:size-11 max-sm:px-0"
+            className="ml-auto max-sm:size-11 max-sm:px-0"
           />
         }
       >
@@ -41,12 +56,7 @@ export function VoiceCommandExamples() {
         aria-label="Example voice commands"
         className="w-72 max-w-[calc(100vw-2rem)] p-3"
       >
-        <h2 className="mb-2 text-sm font-medium">Try saying…</h2>
-        <ul className="grid gap-1 text-sm text-muted-foreground">
-          {examples.map((example) => (
-            <li key={example}>“{example}”</li>
-          ))}
-        </ul>
+        {content}
       </PopoverContent>
     </Popover>
   );

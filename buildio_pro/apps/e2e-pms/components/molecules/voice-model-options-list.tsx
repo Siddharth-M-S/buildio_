@@ -2,7 +2,7 @@ import { Badge } from "@workspace/ui/components/badge";
 
 import type { VoiceModelOption } from "@/lib/voice-settings";
 
-export function AiAuditModelOptions({
+export function VoiceModelOptionsList({
   options,
   label,
   selected,
@@ -18,11 +18,11 @@ export function AiAuditModelOptions({
   onSelect: (value: string) => void;
 }) {
   return (
-    <div className="min-h-0 overflow-y-auto [scrollbar-gutter:stable]">
+    <div>
       <fieldset
         aria-label={label}
         disabled={disabled}
-        className="min-w-0 space-y-2 pr-2"
+        className="min-w-0 space-y-2"
       >
         {options.map((option) => (
           <label

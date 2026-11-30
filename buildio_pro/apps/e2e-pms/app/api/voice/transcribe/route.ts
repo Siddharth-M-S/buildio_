@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     return errorResponse(
       catalogUnavailable
         ? "The transcription model catalog is temporarily unavailable. Try again."
-        : "Choose an available AI transcription model in AI audit → Config.",
+        : "Choose an available model in Settings → AI transcript.",
       catalogUnavailable ? 503 : 409,
     );
   }

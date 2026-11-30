@@ -637,6 +637,9 @@ importers:
       '@types/react':
         specifier: ~19.2.2
         version: 19.2.18
+      '@workspace/eslint-config':
+        specifier: workspace:^
+        version: link:../../packages/eslint-config
       eslint:
         specifier: 'catalog:'
         version: 9.39.5(jiti@2.7.0)

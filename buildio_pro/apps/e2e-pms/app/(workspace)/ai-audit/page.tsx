@@ -7,13 +7,10 @@ import {
 } from "@workspace/ui/components/table";
 import Link from "next/link";
 
-import { AiAuditConfig } from "@/components/molecules/ai-audit-config";
 import { AiAuditDetails } from "@/components/molecules/ai-audit-details";
 import { WorkspaceResults } from "@/components/molecules/workspace-results";
 import { getAiAudit } from "@/lib/ai-audit";
 import { requireSession } from "@/lib/session";
-import { getVoiceModelOptions } from "@/lib/voice-model-catalog";
-import { getVoiceSettings } from "@/lib/voice-settings-cookie";
 import { firstValue, type SearchParams } from "@/lib/workspace-filters";
 
 function latencyStatus(ms: number) {
@@ -46,8 +43,6 @@ export default async function AiAuditPage({
   searchParams: SearchParams;
 }) {
   const { user } = await requireSession();
-  const settings = await getVoiceSettings(user.id);
-  const { options, updatedAt } = await getVoiceModelOptions();
   const params = await searchParams;
   const { rows, total, page, pageCount } = await getAiAudit(
     user.id,
@@ -64,16 +59,9 @@ export default async function AiAuditPage({
             by the Gateway.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="date-stamp">
-            {total} {total === 1 ? "call" : "calls"}
-          </span>
-          <AiAuditConfig
-            settings={settings}
-            options={options}
-            updatedAt={updatedAt}
-          />
-        </div>
+        <span className="date-stamp">
+          {total} {total === 1 ? "call" : "calls"}
+        </span>
       </header>
       <section className="data-panel" aria-label="AI call history">
         <Table className="min-w-[850px]">

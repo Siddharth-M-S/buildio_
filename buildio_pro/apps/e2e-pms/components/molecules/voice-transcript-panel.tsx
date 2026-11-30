@@ -6,19 +6,19 @@ import { voiceClipSeconds } from "@/lib/voice-wav";
 export function VoiceTranscriptPanel({
   transcript,
   confirmed,
-  browserStatus,
   recording,
   speechMessage,
   mode,
   modelResult,
+  embedded = false,
 }: {
   transcript: string;
   confirmed: boolean;
-  browserStatus: string;
   recording: boolean;
   speechMessage: string;
   mode: "browser" | "ai" | "compare";
   modelResult?: VoiceRecordingResult;
+  embedded?: boolean;
 }) {
   const transcriptRef = useRef<HTMLDivElement>(null);
   const showBrowser = mode !== "ai";
@@ -33,31 +33,32 @@ export function VoiceTranscriptPanel({
 
   return (
     <div
-      className={`max-w-full shrink-0 rounded-2xl border bg-popover px-3.5 py-2.5 text-popover-foreground shadow-md ${mode === "compare" ? "grid w-[34rem] grid-cols-2 gap-3" : "w-80"}`}
+      className={`max-w-full shrink-0 ${embedded ? "w-full" : `rounded-2xl border bg-popover px-3.5 py-2.5 text-popover-foreground shadow-md ${mode === "compare" ? "w-[34rem]" : "w-80"}`} ${mode === "compare" ? "grid grid-cols-2 gap-3" : ""}`}
     >
       {showBrowser && (
         <div className="min-w-0">
           {mode === "compare" && (
             <p className="mb-1 text-xs font-semibold">Browser</p>
           )}
+          {recording && (
+            <p className="text-sm text-muted-foreground" role="status">
+              {speechMessage}
+            </p>
+          )}
           <div
             ref={transcriptRef}
             aria-label={confirmed ? "Confirmed transcript" : "Live transcript"}
             className="max-h-[3lh] overflow-y-auto whitespace-pre-wrap wrap-anywhere text-sm leading-5"
             role="log"
-            tabIndex={0}
+            tabIndex={transcript ? 0 : undefined}
           >
-            {transcript || (
-              <span className="text-muted-foreground">
-                {browserStatus || "No transcript yet."}
-              </span>
-            )}
+            {transcript ||
+              (!recording && (
+                <span className="text-muted-foreground">
+                  No transcript yet.
+                </span>
+              ))}
           </div>
-          {recording && (
-            <p className="sr-only" role="status">
-              {speechMessage}
-            </p>
-          )}
           {speechMessage && !recording && !confirmed && (
             <p
               className="pms-fade mt-1.5 text-xs text-destructive"

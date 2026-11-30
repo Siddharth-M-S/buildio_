@@ -41,7 +41,10 @@ export async function runVoiceCommand(
   try {
     const { data } = await e2ePmsClient.post<VoiceCommandResult>(
       endpoints.voice.command,
-      input,
+      {
+        ...input,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      },
       { signal },
     );
     return data;

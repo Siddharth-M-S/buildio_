@@ -2,257 +2,253 @@
 
 import { FadePresence } from "@workspace/ui/components/animate-ui/primitives/effects/fade-presence";
 import { Button } from "@workspace/ui/components/button";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Square } from "lucide-react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
+import { VoiceAgentPanel } from "@/components/molecules/voice-agent-panel";
 import { VoiceCommandExamples } from "@/components/molecules/voice-command-examples";
-import {
-  VoiceCommandReview,
-  type TranscriptOption,
-} from "@/components/molecules/voice-command-review";
+import { VoiceCommandReview } from "@/components/molecules/voice-command-review";
+import { VoiceCornerLauncher } from "@/components/molecules/voice-corner-launcher";
 import { VoiceTranscriptTrigger } from "@/components/molecules/voice-transcript-help";
-import {
-  VoiceTranscriptMode,
-  type TranscriptMode,
-} from "@/components/molecules/voice-transcript-mode";
+import { VoiceTranscriptMode } from "@/components/molecules/voice-transcript-mode";
 import { VoiceTranscriptPanel } from "@/components/molecules/voice-transcript-panel";
-import { useSpeechCommand } from "@/hooks/use-speech-command";
-import { useVoiceRecording } from "@/hooks/use-voice-recording";
+import { useVoiceTranscript } from "@/hooks/use-voice-transcript";
 import type { VoiceSettings } from "@/lib/voice-settings";
+import type { VoiceSurface } from "@/lib/voice-visibility-preference";
 
-const modelStatus = {
-  idle: "",
-  starting: "Starting microphone…",
-  recording: "Recording…",
-  transcribing: "Transcribing…",
-  review: "",
-};
+const microphoneDelaySeconds = 2;
 
 export function FloatingVoiceTranscript({
   gatewayEnabled,
   browserSpeech,
+  showHeader,
+  showFloating,
 }: {
   gatewayEnabled: boolean;
   browserSpeech: VoiceSettings["browser"];
+  showHeader: boolean;
+  showFloating: boolean;
 }) {
-  const router = useRouter();
-  const {
-    listen,
-    cancel,
-    stopAndSend,
-    isStarting,
-    isListening,
-    isFinishing,
-    speechMessage,
-  } = useSpeechCommand(browserSpeech);
-  const voice = useVoiceRecording(() => {
-    if (window.location.pathname === "/ai-audit") router.refresh();
-  });
-  const [mode, setMode] = useState<TranscriptMode>(
-    gatewayEnabled ? "ai" : "browser",
+  const voice = useVoiceTranscript(gatewayEnabled, browserSpeech);
+  const [surface, setSurface] = useState<VoiceSurface | null>(null);
+  const [pendingSurface, setPendingSurface] = useState<VoiceSurface | null>(
+    null,
   );
-  const [transcript, setTranscript] = useState("");
-  const [open, setOpen] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLButtonElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
   const runRef = useRef<HTMLButtonElement>(null);
-  const recording = isStarting || isListening || isFinishing;
-  const modelMode = gatewayEnabled && mode !== "browser";
-  const comparing = modelMode && mode === "compare";
-  const voicePhase = voice.result.phase;
-  const confirmDisabled = modelMode
-    ? voicePhase !== "recording"
-    : isStarting || isFinishing || (!isListening && !transcript);
+  const open = surface !== null || pendingSurface !== null;
+  const headerActive = surface === "header";
+  const headerOpen = headerActive || pendingSurface === "header";
+  const floatingActive = surface === "floating";
+  const floatingOpen = floatingActive || pendingSurface === "floating";
+  const activeTrigger =
+    (surface ?? pendingSurface) === "header" ? headerRef : launcherRef;
 
-  useEffect(() => {
-    function handleShortcut(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat || event.isComposing) return;
-
-      const start =
-        !open &&
-        event.altKey &&
-        event.shiftKey &&
-        event.code === "KeyV" &&
-        !event.ctrlKey &&
-        !event.metaKey;
-      const dismiss =
-        open &&
-        event.key === "Escape" &&
-        !event.altKey &&
-        !event.shiftKey &&
-        !event.ctrlKey &&
-        !event.metaKey;
-      const accept =
-        open &&
-        event.key === "Enter" &&
-        (event.ctrlKey || event.metaKey) &&
-        !event.altKey &&
-        !event.shiftKey;
-      const button =
-        start || dismiss
-          ? triggerRef.current
-          : accept
-            ? (runRef.current ?? (confirmDisabled ? null : confirmRef.current))
-            : null;
-      if (!button) return;
-
+  const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.repeat || event.isComposing) return;
+    const { altKey, shiftKey, ctrlKey, metaKey, code, key } = event;
+    if (altKey && shiftKey && !ctrlKey && !metaKey) {
+      if (code === "KeyV" && surface === null) {
+        event.preventDefault();
+        start(pendingSurface ?? (showHeader ? "header" : "floating"));
+      } else if (code === "KeyR" && surface !== null && voice.canRetry) {
+        event.preventDefault();
+        retry();
+      }
+    } else if (
+      key === "Escape" &&
+      open &&
+      !altKey &&
+      !shiftKey &&
+      !ctrlKey &&
+      !metaKey
+    ) {
       event.preventDefault();
-      if (start) button.focus();
+      dismiss();
+    } else if (
+      surface !== null &&
+      key === "Enter" &&
+      (ctrlKey || metaKey) &&
+      !altKey &&
+      !shiftKey
+    ) {
+      const button =
+        runRef.current ?? (voice.confirmDisabled ? null : confirmRef.current);
+      if (!button) return;
+      event.preventDefault();
       if (!button.disabled) button.click();
     }
+  });
 
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, [open, confirmDisabled]);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => handleShortcut(event);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Effect Events read the current state.
+  }, []);
 
-  function start() {
-    setOpen(true);
-    if (comparing) {
-      voice.start({
-        onStream: (stream) => listen(setTranscript, stream),
-        onStop: () => stopAndSend(setTranscript),
-      });
-    } else if (modelMode) {
-      voice.start();
-    } else {
-      listen(setTranscript);
-    }
+  const syncVisibility = useEffectEvent(() => {
+    if (surface && !isVisible(surface)) dismiss();
+    else if (pendingSurface && !isVisible(pendingSurface))
+      setPendingSurface(null);
+  });
+
+  const startPending = useEffectEvent((target: VoiceSurface) => {
+    if (pendingSurface === target) start(target);
+  });
+
+  useEffect(() => {
+    syncVisibility();
+    if (!pendingSurface || surface !== null) return;
+    const timer = window.setTimeout(
+      () => startPending(pendingSurface),
+      microphoneDelaySeconds * 1000,
+    );
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Effect Events read the current state.
+  }, [pendingSurface, showFloating, showHeader, surface]);
+
+  function isVisible(target: VoiceSurface) {
+    return target === "header" ? showHeader : showFloating;
+  }
+
+  function start(nextSurface: VoiceSurface) {
+    if (surface !== null || !isVisible(nextSurface)) return;
+    setPendingSurface(null);
+    setSurface(nextSurface);
+    (nextSurface === "header" ? headerRef : launcherRef).current?.focus();
+    voice.start();
   }
 
   function dismiss() {
-    cancel();
-    voice.cancel();
-    setTranscript("");
-    setConfirmed(false);
-    setOpen(false);
-    triggerRef.current?.focus();
+    voice.reset();
+    setSurface(null);
+    setPendingSurface(null);
+    activeTrigger.current?.focus();
   }
 
-  function acceptTranscript(text: string) {
-    setTranscript(text);
-    setConfirmed(true);
-    triggerRef.current?.focus();
+  function retry() {
+    activeTrigger.current?.focus();
+    voice.reset();
+    voice.start();
   }
 
-  function confirm() {
-    if (modelMode) voice.stop();
-    else if (recording) stopAndSend(acceptTranscript);
-    else acceptTranscript(transcript);
-  }
-
-  const reviewing = confirmed || (modelMode && voicePhase === "review");
-  const options: TranscriptOption[] = [];
-  if (!recording) {
-    if (modelMode && voice.result.phase === "review" && voice.result.text) {
-      options.push({
-        source: comparing ? "compare-ai" : "ai",
-        label: "AI",
-        text: voice.result.text,
-      });
-    }
-    if (confirmed || (comparing && reviewing && transcript)) {
-      options.push({
-        source: comparing ? "compare-browser" : "browser",
-        label: "Browser",
-        text: transcript,
-      });
-    }
-    if (!options.length && (reviewing || (!modelMode && speechMessage))) {
-      options.push({
-        source: comparing ? "compare-ai" : modelMode ? "ai" : "browser",
-        label: "Type a command",
-        text: "",
-      });
-    }
-  }
-  const [firstOption, ...otherOptions] = options;
-  const triggerLabel = reviewing
-    ? "Close"
-    : open
-      ? "Cancel"
-      : "Start voice command";
-  const confirmLabel = modelMode || recording ? "Stop" : "Review transcript";
-  const browserStatus = isStarting
-    ? "Starting microphone…"
-    : isFinishing
-      ? "Finalizing…"
-      : isListening
-        ? "Listening…"
-        : "";
-  const status = modelMode ? modelStatus[voicePhase] : browserStatus;
-  const showPanel =
-    !firstOption ||
-    comparing ||
-    speechMessage ||
-    (voice.result.phase === "review" && voice.result.error);
-
-  return (
-    <section
-      aria-label="Voice transcription"
-      className="relative ml-auto flex shrink-0 items-center gap-1 sm:gap-2"
+  const [firstOption, ...otherOptions] = voice.options;
+  const headerCloseLabel = voice.reviewing ? "Close" : "Cancel";
+  const settings = !open && (
+    <>
+      <VoiceCommandExamples />
+      {gatewayEnabled && (
+        <VoiceTranscriptMode mode={voice.mode} onChange={voice.setMode} />
+      )}
+    </>
+  );
+  const confirmButton = !voice.reviewing && (
+    <Button
+      ref={confirmRef}
+      type="button"
+      aria-keyshortcuts="Control+Enter Meta+Enter"
+      title={`${voice.confirmLabel} (Ctrl+Enter or ⌘+Enter)`}
+      size="sm"
+      onClick={() => voice.confirm(() => activeTrigger.current?.focus())}
+      disabled={voice.confirmDisabled}
+      focusableWhenDisabled
+      className="max-sm:min-h-11 aria-disabled:opacity-50"
     >
-      {!open && <VoiceCommandExamples />}
-      {gatewayEnabled && !open && (
-        <VoiceTranscriptMode mode={mode} onChange={setMode} />
-      )}
-      {open && status && (
-        <span
-          role="status"
-          className="text-xs font-medium text-muted-foreground max-sm:sr-only"
-        >
-          <span key={status} className="pms-fade">
-            {status}
-          </span>
-        </span>
-      )}
-      <VoiceTranscriptTrigger
-        ref={triggerRef}
-        open={open}
-        recording={modelMode ? voicePhase === "recording" : isListening}
-        label={triggerLabel}
-        mode={gatewayEnabled ? mode : "browser"}
-        onClick={open ? dismiss : start}
-      />
-      {open && !reviewing && (
-        <Button
-          ref={confirmRef}
-          type="button"
-          aria-keyshortcuts="Control+Enter Meta+Enter"
-          title={`${confirmLabel} (Ctrl+Enter or ⌘+Enter)`}
-          size="sm"
-          onClick={confirm}
-          disabled={confirmDisabled}
-          focusableWhenDisabled
-          className="max-sm:min-h-11 aria-disabled:opacity-50"
-        >
-          {confirmLabel}
-        </Button>
-      )}
-      <FadePresence
-        visible={open}
-        id="workspace-voice-panel"
-        className="absolute top-full right-0 mt-2 flex max-h-[calc(100dvh-4.5rem)] w-max max-w-[calc(100vw-2rem)] flex-col items-end gap-2 overflow-y-auto rounded-2xl"
+      {voice.confirmLabel}
+      {voice.confirmLabel === "Stop" && <Square aria-hidden="true" />}
+    </Button>
+  );
+  function renderAgentPanel(target: VoiceSurface) {
+    const active = surface === target;
+    const blocked = surface !== null && !active;
+    return (
+      <VoiceAgentPanel
+        wide={gatewayEnabled && voice.mode === "compare"}
+        idleMessage={
+          active
+            ? undefined
+            : blocked
+              ? "A voice command is active in the header."
+              : `Microphone starts in ${microphoneDelaySeconds} seconds. Click to start now.`
+        }
+        mediaStream={active ? voice.mediaStream : null}
+        onRetry={active && voice.canRetry ? retry : undefined}
+        onStart={
+          pendingSurface === target && !blocked
+            ? () => start(target)
+            : undefined
+        }
+        modeControl={
+          gatewayEnabled && (
+            <VoiceTranscriptMode
+              mode={voice.mode}
+              onChange={voice.setMode}
+              disabled={surface !== null}
+              className="w-full"
+            />
+          )
+        }
+        action={active && confirmButton}
       >
-        {showPanel && (
-          <VoiceTranscriptPanel
-            transcript={transcript}
-            confirmed={confirmed}
-            browserStatus={browserStatus}
-            recording={recording}
-            speechMessage={speechMessage}
-            mode={modelMode ? (comparing ? "compare" : "ai") : "browser"}
-            modelResult={modelMode ? voice.result : undefined}
-          />
+        {active && voice.panel && (
+          <VoiceTranscriptPanel {...voice.panel} embedded />
         )}
-        {firstOption && (
+        {active && firstOption && (
           <VoiceCommandReview
             options={[firstOption, ...otherOptions]}
             onDone={dismiss}
             runButtonRef={runRef}
+            embedded
           />
         )}
-      </FadePresence>
-    </section>
+      </VoiceAgentPanel>
+    );
+  }
+
+  return (
+    <>
+      {showHeader && (
+        <section
+          aria-label="Voice transcription"
+          className="relative ml-auto flex shrink-0 items-center gap-1 sm:gap-2"
+        >
+          {settings}
+          <VoiceTranscriptTrigger
+            ref={headerRef}
+            open={headerOpen}
+            recording={headerOpen && voice.listening}
+            label={headerOpen ? headerCloseLabel : "Start voice command"}
+            mode={gatewayEnabled ? voice.mode : "browser"}
+            disabled={floatingActive}
+            onClick={headerOpen ? dismiss : () => setPendingSurface("header")}
+          />
+          <FadePresence
+            visible={headerOpen}
+            id="workspace-voice-panel"
+            className="absolute top-full right-0 z-20 mt-2 max-h-[calc(100dvh-4.5rem)] w-max max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl"
+          >
+            {renderAgentPanel("header")}
+          </FadePresence>
+        </section>
+      )}
+      {showFloating && (
+        <VoiceCornerLauncher
+          launcherRef={launcherRef}
+          open={floatingOpen}
+          recording={floatingActive && voice.listening}
+          mode={gatewayEnabled ? voice.mode : "browser"}
+          showHeader={showHeader}
+          onToggle={() => {
+            if (floatingActive) dismiss();
+            else setPendingSurface(floatingOpen ? null : "floating");
+          }}
+        >
+          {renderAgentPanel("floating")}
+        </VoiceCornerLauncher>
+      )}
+    </>
   );
 }

@@ -912,6 +912,23 @@
     animation: pms-recording 1.4s ease-in-out infinite alternate;
   }
 
+  .pms-voice-launcher[aria-expanded="false"]:not(:active)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--primary);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: pms-voice-ripple 2s ease-out 300ms infinite;
+  }
+
+  .pms-voice-panel {
+    transform-origin: var(--pms-voice-origin-x, calc(100% - 1.75rem))
+      var(--pms-voice-origin-y, 100%);
+    animation: pms-voice-panel-open 220ms ease-out;
+  }
+
   .pms-plant-popup [data-slot="command-item"] > span:first-child {
     transition:
       opacity 140ms ease,
@@ -974,6 +991,30 @@
   from {
     opacity: 0.65;
     scale: 0.8 1;
+  }
+}
+
+@keyframes pms-voice-panel-open {
+  from {
+    scale: 0.9;
+  }
+  75% {
+    scale: 1.01;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes pms-voice-ripple {
+  0% {
+    opacity: 0.55;
+    scale: 1;
+  }
+  75%,
+  100% {
+    opacity: 0;
+    scale: 1.4;
   }
 }
 

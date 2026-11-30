@@ -23,6 +23,7 @@ export function VoiceTranscriptTrigger({
   recording,
   label,
   mode,
+  disabled,
   onClick,
 }: {
   ref: Ref<HTMLButtonElement>;
@@ -30,6 +31,7 @@ export function VoiceTranscriptTrigger({
   recording: boolean;
   label: string;
   mode: TranscriptMode;
+  disabled?: boolean;
   onClick: () => void;
 }) {
   const [helpOpen, setHelpOpen] = useState(false);
@@ -45,7 +47,8 @@ export function VoiceTranscriptTrigger({
         <Button
           ref={ref}
           type="button"
-          aria-label={label}
+          disabled={disabled}
+          aria-label={recording ? `Recording voice command. ${label}` : label}
           aria-controls={open ? "workspace-voice-panel" : undefined}
           aria-expanded={open}
           data-recording={recording}
@@ -57,12 +60,13 @@ export function VoiceTranscriptTrigger({
           }}
           // Radix prevents the touchstart default, which would swallow the tap.
           onTouchStartCapture={(event) => event.stopPropagation()}
-          size={open ? "icon" : "default"}
-          variant={open ? "ghost" : "default"}
-          className="pms-voice-trigger max-sm:min-h-11 max-sm:min-w-11 max-[380px]:px-0"
+          variant={open ? "outline" : "default"}
+          className={`pms-voice-trigger max-sm:min-h-11 max-sm:min-w-11 ${open ? "" : "max-[380px]:px-0"}`}
         >
           <Icon aria-hidden="true" />
-          {!open && (
+          {open ? (
+            <span>{label}</span>
+          ) : (
             <>
               <span className="max-[380px]:hidden sm:hidden">Start</span>
               <span className="hidden sm:inline">{label}</span>
@@ -70,20 +74,33 @@ export function VoiceTranscriptTrigger({
           )}
         </Button>
       </HoverCardTrigger>
-      {!open && <VoiceTranscriptHelp mode={mode} />}
+      {!open && <VoiceTranscriptHelp mode={mode} retry />}
     </HoverCard>
   );
 }
 
-function VoiceTranscriptHelp({ mode }: { mode: TranscriptMode }) {
+export function VoiceTranscriptHelp({
+  mode,
+  retry = false,
+  note,
+  side = "bottom",
+  align = "end",
+}: {
+  mode: TranscriptMode;
+  retry?: boolean;
+  note?: string;
+  side?: "top" | "bottom";
+  align?: "start" | "end";
+}) {
   return (
     <HoverCardContent
-      side="bottom"
-      align="end"
+      side={side}
+      align={align}
       sideOffset={12}
       className="w-72 max-w-[calc(100vw-2rem)] rounded-lg p-3 text-left text-sm"
     >
       <p className="mb-3">{descriptions[mode]}</p>
+      {note && <p className="mb-3 text-muted-foreground">{note}</p>}
       <dl className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">
         <dt>Start</dt>
         <dd>
@@ -93,12 +110,20 @@ function VoiceTranscriptHelp({ mode }: { mode: TranscriptMode }) {
         <dd>
           <Kbd>Esc</Kbd>
         </dd>
-        <dt>Stop</dt>
+        <dt>Stop / Run</dt>
         <dd className="flex flex-wrap items-center gap-1">
           <Kbd>Ctrl + Enter</Kbd>
           <span>or</span>
           <Kbd>⌘ + Enter</Kbd>
         </dd>
+        {retry && (
+          <>
+            <dt>Retry after an error</dt>
+            <dd>
+              <Kbd>Alt + Shift + R</Kbd>
+            </dd>
+          </>
+        )}
       </dl>
     </HoverCardContent>
   );

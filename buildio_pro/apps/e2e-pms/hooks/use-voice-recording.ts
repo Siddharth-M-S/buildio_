@@ -4,7 +4,8 @@ import { transcribeVoice } from "@/api/voice/api";
 import { toVoiceWav, voiceClipSeconds } from "@/lib/voice-wav";
 
 export type VoiceRecordingResult =
-  | { phase: "idle" | "starting" | "recording" | "transcribing" }
+  | { phase: "idle" | "starting" | "transcribing" }
+  | { phase: "recording"; mediaStream: MediaStream }
   | {
       phase: "review";
       text: string;
@@ -166,7 +167,7 @@ export function useVoiceRecording(onTranscriptionSettled: () => void) {
           recorder.start();
           sharedCapture?.onStream(mic);
           timer = window.setTimeout(stop, voiceClipSeconds * 1000);
-          setResult({ phase: "recording" });
+          setResult({ phase: "recording", mediaStream: mic });
         } catch {
           fail("Could not start microphone recording. Try Live transcript.");
         }

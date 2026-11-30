@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { Textarea } from "@workspace/ui/components/textarea";
+import { Play, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   useEffect,
@@ -22,6 +23,8 @@ import {
 import { runVoiceCommand } from "@/api/voice/api";
 import type { VoiceSource } from "@/lib/voice-command";
 
+const autoRunDelaySeconds = 3;
+
 export type TranscriptOption = {
   source: VoiceSource;
   label: string;
@@ -32,10 +35,12 @@ export function VoiceCommandReview({
   options,
   onDone,
   runButtonRef,
+  embedded = false,
 }: {
   options: [TranscriptOption, ...TranscriptOption[]];
   onDone: () => void;
   runButtonRef: { current: HTMLButtonElement | null };
+  embedded?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -66,7 +71,10 @@ export function VoiceCommandReview({
 
   useEffect(() => {
     if (!present || !autoArmed || !text.trim() || composing) return;
-    const timer = window.setTimeout(() => runAfterIdle(text, source), 5_000);
+    const timer = window.setTimeout(
+      () => runAfterIdle(text, source),
+      autoRunDelaySeconds * 1000,
+    );
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Effect Events are excluded from dependencies.
   }, [present, autoArmed, composing, source, text]);
@@ -89,14 +97,17 @@ export function VoiceCommandReview({
         onDone();
       } else {
         setMessage(result.clarification);
+        if (pathname === "/command-history") router.refresh();
       }
     } catch (error) {
-      if (!controller.signal.aborted)
+      if (!controller.signal.aborted) {
         setMessage(
           error instanceof Error
             ? error.message
             : "Could not run the voice command.",
         );
+        if (pathname === "/command-history") router.refresh();
+      }
     } finally {
       pending.current = null;
       if (!controller.signal.aborted) setBusy(false);
@@ -105,7 +116,7 @@ export function VoiceCommandReview({
 
   return (
     <form
-      className="pms-fade grid w-[26rem] max-w-full shrink-0 gap-2 rounded-2xl border bg-popover p-3 text-popover-foreground shadow-md"
+      className={`pms-fade grid max-w-full shrink-0 gap-2 ${embedded ? "w-full" : "w-[26rem] rounded-2xl border bg-popover p-3 text-popover-foreground shadow-md"}`}
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
@@ -154,8 +165,8 @@ export function VoiceCommandReview({
       </label>
       {autoArmed && text.trim() && (
         <p className="text-xs text-muted-foreground" role="note">
-          Runs after 5 seconds without changes. Run command or Ctrl+Enter /
-          ⌘+Enter to run now.
+          Runs after {autoRunDelaySeconds} seconds without changes. Select Run
+          or press Ctrl+Enter / ⌘+Enter to run now. Press Esc to cancel.
         </p>
       )}
       {message && (
@@ -163,17 +174,33 @@ export function VoiceCommandReview({
           {message}
         </p>
       )}
-      <Button
-        ref={runButtonRef}
-        type="submit"
-        aria-keyshortcuts="Control+Enter Meta+Enter"
-        title="Run command (Ctrl+Enter or ⌘+Enter)"
-        size="sm"
-        className="justify-self-end"
-        disabled={busy || !text.trim()}
-      >
-        {busy ? "Interpreting…" : "Run command"}
-      </Button>
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-keyshortcuts="Escape"
+          title="Cancel (Esc)"
+          onClick={() => {
+            setAutoArmed(false);
+            pending.current?.abort();
+            onDone();
+          }}
+        >
+          Cancel <X aria-hidden="true" />
+        </Button>
+        <Button
+          ref={runButtonRef}
+          type="submit"
+          aria-keyshortcuts="Control+Enter Meta+Enter"
+          title="Run (Ctrl+Enter or ⌘+Enter)"
+          size="sm"
+          disabled={busy || !text.trim()}
+        >
+          {busy ? "Interpreting…" : "Run"}
+          {!busy && <Play aria-hidden="true" />}
+        </Button>
+      </div>
     </form>
   );
 }

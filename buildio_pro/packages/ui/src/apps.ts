@@ -45,11 +45,31 @@ export const BUILDIO_APPS: BuildioApp[] = [
     description: "Split bills with friends, fairly",
   },
   {
+    slug: "meal-card-finder",
+    name: "Meal Card Finder",
+    url: "https://buildio-meal-card-finder.netlify.app",
+    emoji: "🍽️",
+    description: "Pluxee Meal Card directory",
+  },
+  {
+    slug: "e2e-pms",
+    name: "E2E PMS",
+    url: "https://buildio-e2e-pms.netlify.app",
+    emoji: "📋",
+    description: "Sourcing demo for RFQs, suppliers and contracts",
+  },
+  {
+    slug: "portfolio",
+    name: "Portfolio",
+    url: "https://varunteja007006.netlify.app",
+    emoji: "🧑‍💻",
+    description: "Varun Teja's portfolio",
+  },
+  {
     slug: "scribble",
     name: "Scribble",
-    url: "https://github.com/varunteja007006/buildio/tree/main/buildio_pro/apps/scribble",
+    url: "https://scribble.buildio.pro",
     emoji: "🎨",
-    note: "source",
     description: "Draw and guess together in realtime",
   },
   {
@@ -76,13 +96,12 @@ export const BUILDIO_APPS: BuildioApp[] = [
     note: "source",
     description: "Expenses, budgets and insights",
   },
-  // Uncomment to list the Eggsy Android app in footers.
-  // {
-  //   slug: "eggsy",
-  //   name: "Eggsy",
-  //   url: "https://github.com/varunteja007006/buildio/tree/main/buildio_pro/apps/eggsy",
-  //   emoji: "🥚",
-  //   note: "Android",
-  //   description: "Egg-citing kitchen companion app",
-  // },
+  {
+    slug: "eggsy",
+    name: "Eggsy",
+    url: "https://github.com/varunteja007006/buildio/tree/main/buildio_pro/apps/eggsy",
+    emoji: "🥚",
+    note: "source",
+    description: "Android kitchen companion app",
+  },
 ];

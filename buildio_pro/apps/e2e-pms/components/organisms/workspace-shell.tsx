@@ -34,9 +34,11 @@ import {
 } from "@workspace/ui/components/sidebar";
 import {
   FileText,
+  History,
   Layers3,
   LayoutDashboard,
   ListChecks,
+  Settings,
   ClipboardList,
   LogOut,
   UsersRound,
@@ -55,6 +57,8 @@ const navigation = [
   { href: "/suppliers", label: "Suppliers", icon: UsersRound },
   { href: "/contracts", label: "Contracts", icon: FileText },
   { href: "/ai-audit", label: "AI audit", icon: ListChecks },
+  { href: "/command-history", label: "Command history", icon: History },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 function WorkspaceSidebar({
@@ -169,6 +173,8 @@ export function WorkspaceShell({
   sidebarOpen,
   gatewayEnabled,
   browserSpeech,
+  showVoiceCommand,
+  showFloatingVoice,
 }: {
   children: ReactNode;
   name: string;
@@ -176,6 +182,8 @@ export function WorkspaceShell({
   sidebarOpen: boolean;
   gatewayEnabled: boolean;
   browserSpeech: VoiceSettings["browser"];
+  showVoiceCommand: boolean;
+  showFloatingVoice: boolean;
 }) {
   const pathname = usePathname();
   const page = useRef<HTMLDivElement>(null);
@@ -230,10 +238,14 @@ export function WorkspaceShell({
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <FloatingVoiceTranscript
-            gatewayEnabled={gatewayEnabled}
-            browserSpeech={browserSpeech}
-          />
+          {(showVoiceCommand || showFloatingVoice) && (
+            <FloatingVoiceTranscript
+              gatewayEnabled={gatewayEnabled}
+              browserSpeech={browserSpeech}
+              showHeader={showVoiceCommand}
+              showFloating={showFloatingVoice}
+            />
+          )}
         </header>
         <PageTransition
           ref={page}
