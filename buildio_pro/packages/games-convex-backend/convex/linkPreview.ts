@@ -44,10 +44,14 @@ export const getPreviewTarget = internalQuery({
 export const savePreviewImage = internalMutation({
   args: {
     itemId: v.id("santa_wishlist_items"),
+    itemLink: v.string(),
     imageUrl: v.string(),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
+    const item = await ctx.db.get(args.itemId);
+    if (!item || item.item_link !== args.itemLink || item.item_image) return null;
+
     await ctx.db.patch(args.itemId, { item_image: args.imageUrl });
     return null;
   },
@@ -140,6 +144,7 @@ export const fetchLinkPreview = action({
 
     await ctx.runMutation(internal.linkPreview.savePreviewImage, {
       itemId: args.itemId,
+      itemLink: target.itemLink,
       imageUrl,
     });
     return null;

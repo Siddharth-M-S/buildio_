@@ -594,6 +594,22 @@ export const kickParticipant = mutation({
   },
 });
 
+function validateWishItem(itemText: string, itemLink?: string) {
+  const text = itemText.trim();
+  const link = itemLink?.trim() || undefined;
+  if (!text) throw new Error("Item text is required");
+  if (text.length > MAX_ITEM_LENGTH) {
+    throw new Error(`Items are limited to ${MAX_ITEM_LENGTH} characters`);
+  }
+  if (link && !/^https?:\/\/\S+$/.test(link)) {
+    throw new Error("Link must be a valid http(s) URL");
+  }
+  if (link && link.length > MAX_ITEM_LINK_LENGTH) {
+    throw new Error(`Links are limited to ${MAX_ITEM_LINK_LENGTH} characters`);
+  }
+  return { item_text: text, item_link: link };
+}
+
 // Adds a gift idea to the caller's own wishlist (length and count capped).
 export const addWishItem = mutation({
   args: {
@@ -610,25 +626,7 @@ export const addWishItem = mutation({
       args.userToken,
     );
 
-    const itemText = args.itemText.trim();
-    if (itemText.length === 0) throw new Error("Item text is required");
-    if (itemText.length > MAX_ITEM_LENGTH) {
-      throw new Error(`Items are limited to ${MAX_ITEM_LENGTH} characters`);
-    }
-
-    let itemLink: string | undefined;
-    if (args.itemLink !== undefined) {
-      itemLink = args.itemLink.trim();
-      if (itemLink.length === 0) {
-        itemLink = undefined;
-      } else if (!/^https?:\/\/\S+$/.test(itemLink)) {
-        throw new Error("Link must be a valid http(s) URL");
-      } else if (itemLink.length > MAX_ITEM_LINK_LENGTH) {
-        throw new Error(
-          `Links are limited to ${MAX_ITEM_LINK_LENGTH} characters`,
-        );
-      }
-    }
+    const fields = validateWishItem(args.itemText, args.itemLink);
 
     const existing = await ctx.db
       .query("santa_wishlist_items")
@@ -643,9 +641,38 @@ export const addWishItem = mutation({
     await ctx.db.insert("santa_wishlist_items", {
       room_id: room._id,
       owner_user_id: userId,
-      item_text: itemText,
-      item_link: itemLink,
+      ...fields,
       created_at: Date.now(),
+    });
+    return null;
+  },
+});
+
+export const updateWishItem = mutation({
+  args: {
+    roomCode: v.string(),
+    userToken: v.string(),
+    itemId: v.id("santa_wishlist_items"),
+    itemText: v.string(),
+    itemLink: v.optional(v.string()),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { room, userId } = await requireRoomMember(
+      ctx,
+      args.roomCode,
+      args.userToken,
+    );
+    const item = await ctx.db.get(args.itemId);
+    if (!item || item.room_id !== room._id) throw new Error("Item not found");
+    if (item.owner_user_id !== userId) {
+      throw new Error("You can only edit your own items");
+    }
+
+    const fields = validateWishItem(args.itemText, args.itemLink);
+    await ctx.db.patch(item._id, {
+      ...fields,
+      ...(fields.item_link !== item.item_link && { item_image: undefined }),
     });
     return null;
   },
@@ -681,21 +708,45 @@ export const removeWishItem = mutation({
   },
 });
 
-// The caller's own wishlist items, in add order.
+const wishlistItems = v.array(
+  v.object({
+    _id: v.id("santa_wishlist_items"),
+    item_text: v.string(),
+    item_link: v.optional(v.string()),
+    item_image: v.optional(v.string()),
+    created_at: v.number(),
+  }),
+);
+
+async function listWishlistItems(
+  ctx: QueryCtx,
+  roomId: Id<"rooms">,
+  ownerId: Id<"users">,
+) {
+  const items = await ctx.db
+    .query("santa_wishlist_items")
+    .withIndex("by_room_and_owner", (q) =>
+      q.eq("room_id", roomId).eq("owner_user_id", ownerId),
+    )
+    .take(MAX_ITEMS_PER_PERSON);
+
+  return items
+    .sort((a, b) => a.created_at - b.created_at)
+    .map((item) => ({
+      _id: item._id,
+      item_text: item.item_text,
+      item_link: item.item_link,
+      item_image: item.item_image,
+      created_at: item.created_at,
+    }));
+}
+
 export const getMyWishlist = query({
   args: {
     roomCode: v.string(),
     userToken: v.string(),
   },
-  returns: v.array(
-    v.object({
-      _id: v.id("santa_wishlist_items"),
-      item_text: v.string(),
-      item_link: v.optional(v.string()),
-      item_image: v.optional(v.string()),
-      created_at: v.number(),
-    }),
-  ),
+  returns: wishlistItems,
   handler: async (ctx, args) => {
     const { room, userId } = await requireRoomMember(
       ctx,
@@ -703,41 +754,33 @@ export const getMyWishlist = query({
       args.userToken,
     );
 
-    const items = await ctx.db
-      .query("santa_wishlist_items")
-      .withIndex("by_room_and_owner", (q) =>
-        q.eq("room_id", room._id).eq("owner_user_id", userId),
-      )
-      .take(MAX_ITEMS_PER_PERSON);
-
-    return items
-      .sort((a, b) => a.created_at - b.created_at)
-      .map((item) => ({
-        _id: item._id,
-        item_text: item.item_text,
-        item_link: item.item_link,
-        item_image: item.item_image,
-        created_at: item.created_at,
-      }));
+    return listWishlistItems(ctx, room._id, userId);
   },
 });
 
-// Wishlist of the person the caller is gifting. Only the assigned santa may
-// read it — anyone else gets an error.
+export const getParticipantWishlist = query({
+  args: {
+    roomCode: v.string(),
+    userToken: v.string(),
+    targetUserId: v.id("users"),
+  },
+  returns: v.union(wishlistItems, v.null()),
+  handler: async (ctx, args) => {
+    const { room } = await requireRoomMember(ctx, args.roomCode, args.userToken);
+    const target = await getMembership(ctx, room._id, args.targetUserId);
+    if (!target) return null;
+
+    return listWishlistItems(ctx, room._id, args.targetUserId);
+  },
+});
+
+// Finds the caller's recipient without exposing other assignments.
 export const getWishlistOfRecipient = query({
   args: {
     roomCode: v.string(),
     userToken: v.string(),
   },
-  returns: v.array(
-    v.object({
-      _id: v.id("santa_wishlist_items"),
-      item_text: v.string(),
-      item_link: v.optional(v.string()),
-      item_image: v.optional(v.string()),
-      created_at: v.number(),
-    }),
-  ),
+  returns: wishlistItems,
   handler: async (ctx, args) => {
     const { room, userId } = await requireRoomMember(
       ctx,
@@ -755,23 +798,6 @@ export const getWishlistOfRecipient = query({
       throw new Error("You have no recipient yet");
     }
 
-    const items = await ctx.db
-      .query("santa_wishlist_items")
-      .withIndex("by_room_and_owner", (q) =>
-        q
-          .eq("room_id", room._id)
-          .eq("owner_user_id", assignment.recipient_user_id),
-      )
-      .take(MAX_ITEMS_PER_PERSON);
-
-    return items
-      .sort((a, b) => a.created_at - b.created_at)
-      .map((item) => ({
-        _id: item._id,
-        item_text: item.item_text,
-        item_link: item.item_link,
-        item_image: item.item_image,
-        created_at: item.created_at,
-      }));
+    return listWishlistItems(ctx, room._id, assignment.recipient_user_id);
   },
 });

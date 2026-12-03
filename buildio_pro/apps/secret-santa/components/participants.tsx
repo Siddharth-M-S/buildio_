@@ -17,6 +17,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { ParticipantCard } from "@/components/participant-card";
+import { ParticipantWishlistDialog } from "@/components/participant-wishlist-dialog";
+
+type WishlistParticipant = {
+  user_id: Id<"users">;
+  username: string;
+};
 
 export function Participants() {
   const params = useParams();
@@ -35,6 +41,8 @@ export function Participants() {
   const kickParticipant = useMutation(api.secretSanta.kickParticipant);
   const transferHost = useMutation(api.secretSanta.transferHost);
   const [transferring, setTransferring] = useState(false);
+  const [wishlistParticipant, setWishlistParticipant] =
+    useState<WishlistParticipant | null>(null);
 
   const handleTransfer = async (userId: Id<"users">, username: string) => {
     if (
@@ -114,6 +122,11 @@ export function Participants() {
                 emoji={participant.emoji}
                 isHost={isHost}
                 actionsDisabled={transferring}
+                onViewWishlist={
+                  user?.success === true && participant.user_id !== user.id
+                    ? () => setWishlistParticipant(participant)
+                    : undefined
+                }
                 onTransferHost={
                   canManage
                     ? () =>
@@ -134,6 +147,11 @@ export function Participants() {
           })
         )}
       </CardContent>
+      <ParticipantWishlistDialog
+        roomCode={roomCode as string}
+        participant={wishlistParticipant}
+        onClose={() => setWishlistParticipant(null)}
+      />
     </Card>
   );
 }

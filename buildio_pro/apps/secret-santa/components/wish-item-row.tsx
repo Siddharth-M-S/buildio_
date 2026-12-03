@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip";
 import { ExternalLink, Gift, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
 
 type WishItem = {
   _id: Id<"santa_wishlist_items">;
@@ -20,10 +21,12 @@ type WishItem = {
 export function WishItemRow({
   item,
   linkLabel,
+  editAction,
   onRemove,
 }: Readonly<{
   item: WishItem;
   linkLabel: string;
+  editAction?: ReactNode;
   onRemove?: (itemId: Id<"santa_wishlist_items">) => void;
 }>) {
   return (
@@ -60,6 +63,7 @@ export function WishItemRow({
             {linkLabel}
           </a>
         )}
+        {editAction}
         {onRemove && (
           <TooltipProvider>
             <Tooltip>

@@ -2,7 +2,7 @@
 
 import { getEmojiForUserId } from "@workspace/game-ui/lib/emoji";
 import { Button } from "@workspace/ui/components/button";
-import { Crown, X } from "lucide-react";
+import { Crown, Eye, X } from "lucide-react";
 
 export function ParticipantCard({
   name,
@@ -10,6 +10,7 @@ export function ParticipantCard({
   emoji,
   isHost,
   actionsDisabled,
+  onViewWishlist,
   onTransferHost,
   onKick,
 }: Readonly<{
@@ -18,6 +19,7 @@ export function ParticipantCard({
   emoji?: string;
   isHost?: boolean;
   actionsDisabled?: boolean;
+  onViewWishlist?: () => void;
   onTransferHost?: () => void;
   onKick?: () => void;
 }>) {
@@ -45,8 +47,20 @@ export function ParticipantCard({
           <p className="text-[0.6rem] text-green-600 font-semibold">{`Joined ✅`}</p>
         </div>
       </div>
-      {(onTransferHost || onKick) && (
+      {(onViewWishlist || onTransferHost || onKick) && (
         <div className="flex shrink-0 items-center gap-1">
+          {onViewWishlist && (
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={onViewWishlist}
+              aria-haspopup="dialog"
+              aria-label={`View ${name}'s wishlist`}
+            >
+              <Eye />
+              View wishlist
+            </Button>
+          )}
           {onTransferHost && (
             <Button
               size="xs"
