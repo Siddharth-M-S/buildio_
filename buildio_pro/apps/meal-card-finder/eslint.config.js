@@ -1,3 +1,3 @@
 import { nextJsConfig } from "@workspace/eslint-config/next-js";
 
-export default [{ ignores: ["**/.netlify/"] }, ...nextJsConfig];
+export default nextJsConfig;
