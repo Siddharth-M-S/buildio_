@@ -1,12 +1,4 @@
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card";
 import { CircularProgress } from "@workspace/ui/components/progress-08";
 import React from "react";
 

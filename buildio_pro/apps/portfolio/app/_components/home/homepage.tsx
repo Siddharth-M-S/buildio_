@@ -5,7 +5,6 @@ import Certifications from "./certifications";
 import ContactMe from "./contact-me";
 import Experience from "./experience";
 import Intro from "./intro";
-import Languages from "./languages";
 import Projects from "./projects";
 import Skills from "./skill";
 

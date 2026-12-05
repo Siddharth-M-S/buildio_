@@ -54,12 +54,13 @@ export default function Intro() {
               <Button
                 variant={"outline"}
                 className="text-base font-bold"
-                asChild
-              >
-                <a download href="/resume_varun.pdf">
-                  <CloudDownload /> Download Resume
-                </a>
-              </Button>
+                nativeButton={false}
+                render={
+                  <a download href="/resume_varun.pdf">
+                    <CloudDownload /> Download Resume
+                  </a>
+                }
+              />
             </div>
           </div>
 

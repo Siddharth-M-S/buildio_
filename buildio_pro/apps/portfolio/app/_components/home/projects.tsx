@@ -18,7 +18,7 @@ import * as React from "react";
 import { FaGithub } from "react-icons/fa6";
 import { GrDeploy } from "react-icons/gr";
 
-import projectData, { COMPLETED } from "./data/projects";
+import projectData from "./data/projects";
 
 const featuredProjectOrder = [
   "project-poker",
@@ -38,13 +38,20 @@ const ProjectLink = ({
   if (type === "website") {
     return (
       <Tooltip>
-        <TooltipTrigger asChild>
-          <Button size={"icon"} variant={"outline"} asChild>
-            <a href={URL} aria-label={`${projectName} website`}>
-              <GrDeploy className="h-4 w-4" />
-            </a>
-          </Button>
-        </TooltipTrigger>
+        <TooltipTrigger
+          render={
+            <Button
+              size="icon"
+              variant="outline"
+              nativeButton={false}
+              render={
+                <a href={URL} aria-label={`${projectName} website`}>
+                  <GrDeploy className="h-4 w-4" />
+                </a>
+              }
+            />
+          }
+        />
         <TooltipContent>Go to deployed website</TooltipContent>
       </Tooltip>
     );
@@ -53,13 +60,20 @@ const ProjectLink = ({
   if (type === "github") {
     return (
       <Tooltip>
-        <TooltipTrigger asChild>
-          <Button size={"icon"} variant={"outline"} asChild>
-            <a href={URL} aria-label={`${projectName} GitHub repository`}>
-              <FaGithub className="h-4 w-4" />
-            </a>
-          </Button>
-        </TooltipTrigger>
+        <TooltipTrigger
+          render={
+            <Button
+              size="icon"
+              variant="outline"
+              nativeButton={false}
+              render={
+                <a href={URL} aria-label={`${projectName} GitHub repository`}>
+                  <FaGithub className="h-4 w-4" />
+                </a>
+              }
+            />
+          }
+        />
         <TooltipContent>Go to github repository</TooltipContent>
       </Tooltip>
     );
