@@ -21,14 +21,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card";
-import { Input } from "@workspace/ui/components/input";
 import { useMutation } from "convex/react";
-import { Gift, PiggyBank, RotateCcw, Sparkles } from "lucide-react";
+import { Gift, RotateCcw, Sparkles } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { MAX_BUDGET_VALUE } from "@/lib/utils";
+import { DrawBudgetControl } from "@/components/draw-budget-control";
 
 export function DrawControl({
   status,
@@ -47,16 +46,6 @@ export function DrawControl({
 
   const runDraw = useMutation(api.secretSanta.runDraw);
   const resetDraw = useMutation(api.secretSanta.resetDraw);
-  const setBudget = useMutation(api.secretSanta.setBudget);
-
-  // Local string state so the inputs stay editable back and forth; the
-  // effects tile them with whatever gameState is streaming right now.
-  const [minInput, setMinInput] = useState(
-    minBudget === undefined ? "" : String(minBudget),
-  );
-  const [maxInput, setMaxInput] = useState(
-    maxBudget === undefined ? "" : String(maxBudget),
-  );
   const [confirmAction, setConfirmAction] = useState<"redraw" | "reset" | null>(
     null,
   );
@@ -64,12 +53,6 @@ export function DrawControl({
   const drawHeading = useRef<HTMLDivElement>(null);
   const dialogOpener = useRef<HTMLButtonElement>(null);
   const dialogCancel = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    setMinInput(minBudget === undefined ? "" : String(minBudget));
-  }, [minBudget]);
-  useEffect(() => {
-    setMaxInput(maxBudget === undefined ? "" : String(maxBudget));
-  }, [maxBudget]);
 
   const handleRunDraw = async () => {
     if (isSubmitting) return;
@@ -103,39 +86,6 @@ export function DrawControl({
       console.error(error);
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleSaveBudget = async () => {
-    // Cheap client-side pre-validation: Empty inputs count as 0 so clearing
-    // still works; the server keeps its own validation as the backstop.
-    const minBudget = Number(minInput) || 0;
-    const maxBudget = Number(maxInput) || 0;
-    for (const value of [minBudget, maxBudget]) {
-      if (value < 0 || !Number.isFinite(value)) {
-        toast.error("Budget values can't be negative");
-        return;
-      }
-      if (value > MAX_BUDGET_VALUE) {
-        toast.error("Budget values are capped at 100,000,000");
-        return;
-      }
-    }
-    if (minBudget > maxBudget) {
-      toast.error("Minimum budget can't be higher than the maximum");
-      return;
-    }
-    try {
-      await setBudget({
-        roomCode: roomCode as string,
-        userToken,
-        minBudget,
-        maxBudget,
-      });
-      toast.success("Gift budget saved 🎁");
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Failed to save the budget"));
-      console.error(error);
     }
   };
 
@@ -235,38 +185,7 @@ export function DrawControl({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <CardContent className="flex flex-wrap items-end gap-2 border-t border-primary/10 pt-4">
-        <div className="w-28 space-y-1">
-          <Input
-            type="number"
-            min={0}
-            inputMode="numeric"
-            placeholder="Min"
-            aria-label="Minimum gift budget"
-            value={minInput}
-            onChange={(e) => setMinInput(e.target.value)}
-          />
-        </div>
-        <div className="w-28 space-y-1">
-          <Input
-            type="number"
-            min={0}
-            inputMode="numeric"
-            placeholder="Max"
-            aria-label="Maximum gift budget"
-            value={maxInput}
-            onChange={(e) => setMaxInput(e.target.value)}
-          />
-        </div>
-        <Button
-          variant="outline"
-          onClick={handleSaveBudget}
-          className="cursor-pointer"
-        >
-          <PiggyBank className="size-4" />
-          Save budget
-        </Button>
-      </CardContent>
+      <DrawBudgetControl minBudget={minBudget} maxBudget={maxBudget} />
     </Card>
   );
 }
