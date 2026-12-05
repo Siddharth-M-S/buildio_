@@ -10,6 +10,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
@@ -57,24 +58,25 @@ const sidebarMenuButtonVariants = cva(
 );
 
 function SidebarMenuButton({
-  asChild = false,
+  render: renderProp,
   isActive = false,
   variant = "default",
   size = "default",
   tooltip,
   className,
   children,
-  ...props
-}: React.ComponentProps<"button"> & {
+  ...propsWithLegacy
+}: useRender.ComponentProps<"button"> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
   isActive?: boolean;
   tooltip?: string | React.ComponentProps<typeof TooltipContent>;
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   const { isMobile, state } = useSidebar();
 
-  const render =
-    asChild && React.isValidElement(children) ? children : undefined;
+  const legacyChild = asChild && React.isValidElement(children) ? children : undefined;
+  const render = renderProp ?? legacyChild;
 
   const button = useRender({
     defaultTagName: "button",
@@ -85,7 +87,7 @@ function SidebarMenuButton({
       "data-size": size,
       "data-active": isActive,
       className: cn(sidebarMenuButtonVariants({ variant, size }), className),
-      ...(render ? {} : { children }),
+      ...(legacyChild || children === undefined ? {} : { children }),
       ...props,
     },
   });
@@ -102,7 +104,7 @@ function SidebarMenuButton({
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      <TooltipTrigger render={button} />
       <TooltipContent
         side="right"
         align="center"
@@ -114,18 +116,19 @@ function SidebarMenuButton({
 }
 
 function SidebarMenuAction({
+  render: renderProp,
   className,
-  asChild = false,
   showOnHover = false,
   children,
-  ...props
-}: React.ComponentProps<"button"> & {
+  ...propsWithLegacy
+}: useRender.ComponentProps<"button"> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
   showOnHover?: boolean;
 }) {
-  const render =
-    asChild && React.isValidElement(children) ? children : undefined;
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
+  const legacyChild = asChild && React.isValidElement(children) ? children : undefined;
+  const render = renderProp ?? legacyChild;
 
   return useRender({
     defaultTagName: "button",
@@ -145,7 +148,7 @@ function SidebarMenuAction({
           "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground data-popup-open:opacity-100 md:opacity-0",
         className,
       ),
-      ...(render ? {} : { children }),
+      ...(legacyChild || children === undefined ? {} : { children }),
       ...props,
     },
   });

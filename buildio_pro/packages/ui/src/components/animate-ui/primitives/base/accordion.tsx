@@ -7,8 +7,7 @@ import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
 import * as React from 'react';
 
 type AccordionContextType = {
-  value: string | string[] | undefined;
-  setValue: (value: string | string[] | undefined) => void;
+  value: unknown[] | undefined;
 };
 
 type AccordionItemContextType = {
@@ -22,20 +21,21 @@ const [AccordionProvider, useAccordion] =
 const [AccordionItemProvider, useAccordionItem] =
   getStrictContext<AccordionItemContextType>('AccordionItemContext');
 
-type AccordionProps = React.ComponentProps<typeof AccordionPrimitive.Root>;
+type AccordionProps<Value = unknown> = AccordionPrimitive.Root.Props<Value>;
 
-function Accordion(props: AccordionProps) {
-  const [value, setValue] = useControlledState<string | string[] | undefined>({
-    value: props?.value,
-    defaultValue: props?.defaultValue,
-    onChange: props?.onValueChange as (
-      value: string | string[] | undefined,
-    ) => void,
+function Accordion<Value = unknown>(props: AccordionProps<Value>) {
+  const [value, setValue] = useControlledState<
+    Value[],
+    [AccordionPrimitive.Root.ChangeEventDetails]
+  >({
+    value: props.value,
+    defaultValue: props.defaultValue,
+    onChange: props.onValueChange,
   });
 
   return (
-    <AccordionProvider value={{ value, setValue }}>
-      <AccordionPrimitive.Root
+    <AccordionProvider value={{ value }}>
+      <AccordionPrimitive.Root<Value>
         data-slot="accordion"
         {...props}
         onValueChange={setValue}

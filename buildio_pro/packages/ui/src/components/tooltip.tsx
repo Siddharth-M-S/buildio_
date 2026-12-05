@@ -3,6 +3,7 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import * as React from "react";
 
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 function TooltipProvider({
@@ -30,13 +31,13 @@ function Tooltip({
 }
 
 function TooltipTrigger({
-  asChild,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof TooltipPrimitive.Trigger> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   if (asChild && React.isValidElement(children)) {
     return <TooltipPrimitive.Trigger render={children} {...props} />;
   }

@@ -153,6 +153,7 @@ function useAudioPlaybackSync({
     };
   }, [
     audioRef,
+    timeUpdateRef,
     startRaf,
     stopRaf,
     setIsPlaying,

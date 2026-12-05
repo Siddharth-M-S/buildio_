@@ -12,6 +12,7 @@ import {
   type PopoverBackdropProps as PopoverBackdropPrimitiveProps,
   type PopoverGroupProps as PopoverGroupPrimitiveProps,
 } from '@headlessui/react';
+import type { PolymorphicProps } from '@workspace/ui/components/animate-ui/primitives/headless/polymorphic-props';
 import { getStrictContext } from '@workspace/ui/lib/get-strict-context';
 import {
   AnimatePresence,
@@ -20,6 +21,11 @@ import {
   type Transition,
 } from 'motion/react';
 import * as React from 'react';
+
+
+const AnimatedPanel = PopoverPanelPrimitive as React.ComponentType<
+  PolymorphicProps<PopoverPanelPrimitiveProps<typeof motion.div>>
+>;
 
 type PopoverContextType = {
   isOpen: boolean;
@@ -97,14 +103,14 @@ function PopoverPanel<TTag extends React.ElementType = 'div'>(
     transition = { type: 'spring', stiffness: 300, damping: 25 },
     as = motion.div,
     ...rest
-  } = props;
+  } = props as PolymorphicProps<PopoverPanelProps<typeof motion.div>>;
 
   const { isOpen } = usePopover();
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <PopoverPanelPrimitive
+        <AnimatedPanel
           key="popover-panel"
           data-slot="popover-panel"
           static

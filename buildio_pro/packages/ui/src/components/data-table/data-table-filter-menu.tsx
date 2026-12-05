@@ -94,7 +94,7 @@ export function DataTableFilterMenu<TData>({
       .withOptions({
         clearOnDefault: true,
         shallow,
-        throttleMs,
+        limitUrlUpdates: { method: "throttle", timeMs: throttleMs },
       }),
   );
   const debouncedSetFilters = useDebouncedCallback(setFilters, debounceMs);
@@ -201,20 +201,22 @@ export function DataTableFilterMenu<TData>({
         </Button>
       )}
       <Popover open={open} onOpenChange={onOpenChange}>
-        <PopoverTrigger asChild>
-          <Button
-            aria-label="Open filter command menu"
-            variant="outline"
-            size={filters.length > 0 ? "icon" : "sm"}
-            className={cn(filters.length > 0 && "size-8", "h-8 font-normal")}
-            ref={triggerRef}
-            onKeyDown={onTriggerKeyDown}
-            disabled={disabled}
-          >
-            <ListFilter className="text-muted-foreground" />
-            {filters.length > 0 ? null : "Filter"}
-          </Button>
-        </PopoverTrigger>
+        <PopoverTrigger
+          render={
+            <Button
+              aria-label="Open filter command menu"
+              variant="outline"
+              size={filters.length > 0 ? "icon" : "sm"}
+              className={cn(filters.length > 0 && "size-8", "h-8 font-normal")}
+              ref={triggerRef}
+              onKeyDown={onTriggerKeyDown}
+              disabled={disabled}
+            >
+              <ListFilter className="text-muted-foreground" />
+              {filters.length > 0 ? null : "Filter"}
+            </Button>
+          }
+        />
         <PopoverContent
           className="w-full max-w-(--available-width) p-0"
           {...props}

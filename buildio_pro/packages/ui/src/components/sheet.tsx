@@ -4,6 +4,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "lucide-react";
 import * as React from "react";
 
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -11,13 +12,13 @@ function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
 }
 
 function SheetTrigger({
-  asChild,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof SheetPrimitive.Trigger> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   if (asChild && React.isValidElement(children)) {
     return <SheetPrimitive.Trigger render={children} {...props} />;
   }
@@ -29,13 +30,13 @@ function SheetTrigger({
 }
 
 function SheetClose({
-  asChild,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof SheetPrimitive.Close> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   if (asChild && React.isValidElement(children)) {
     return <SheetPrimitive.Close render={children} {...props} />;
   }

@@ -53,43 +53,45 @@ export function DataTableFilterMenuSelectInput<TData>({
 
   return (
     <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
-      <PopoverTrigger asChild>
-        <Button
-          id={inputId}
-          aria-controls={inputListboxId}
-          variant="ghost"
-          size="sm"
-          className="h-full min-w-16 rounded-none border px-1.5 font-normal dark:bg-input/30"
-        >
-          {selectedOptions.length === 0 ? (
-            filter.variant === "multiSelect" ? (
-              "Select options..."
+      <PopoverTrigger
+        render={
+          <Button
+            id={inputId}
+            aria-controls={inputListboxId}
+            variant="ghost"
+            size="sm"
+            className="h-full min-w-16 rounded-none border px-1.5 font-normal dark:bg-input/30"
+          >
+            {selectedOptions.length === 0 ? (
+              filter.variant === "multiSelect" ? (
+                "Select options..."
+              ) : (
+                "Select option..."
+              )
             ) : (
-              "Select option..."
-            )
-          ) : (
-            <>
-              <div className="flex items-center -space-x-2 rtl:space-x-reverse">
-                {selectedOptions.map((selectedOption) =>
-                  selectedOption.icon ? (
-                    <div
-                      key={selectedOption.value}
-                      className="rounded-full border bg-background p-0.5"
-                    >
-                      <selectedOption.icon className="size-3.5" />
-                    </div>
-                  ) : null,
-                )}
-              </div>
-              <span className="truncate">
-                {selectedOptions.length > 1
-                  ? `${selectedOptions.length} selected`
-                  : selectedOptions[0]?.label}
-              </span>
-            </>
-          )}
-        </Button>
-      </PopoverTrigger>
+              <>
+                <div className="flex items-center -space-x-2 rtl:space-x-reverse">
+                  {selectedOptions.map((selectedOption) =>
+                    selectedOption.icon ? (
+                      <div
+                        key={selectedOption.value}
+                        className="rounded-full border bg-background p-0.5"
+                      >
+                        <selectedOption.icon className="size-3.5" />
+                      </div>
+                    ) : null,
+                  )}
+                </div>
+                <span className="truncate">
+                  {selectedOptions.length > 1
+                    ? `${selectedOptions.length} selected`
+                    : selectedOptions[0]?.label}
+                </span>
+              </>
+            )}
+          </Button>
+        }
+      />
       <PopoverContent
         id={inputListboxId}
         align="start"

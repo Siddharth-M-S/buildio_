@@ -4,6 +4,7 @@ import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 
 import { getPayloadConfigFromPayload, useChart } from "@workspace/ui/components/chart-context";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 export const ChartLegend = RechartsPrimitive.Legend;
@@ -12,12 +13,15 @@ export function ChartLegendContent({
   className,
   hideIcon = false,
   payload,
-  verticalAlign = "bottom",
+  position,
   nameKey,
+  ...legacyProps
 }: React.ComponentProps<"div"> & {
   hideIcon?: boolean;
   nameKey?: string;
-} & RechartsPrimitive.DefaultLegendContentProps) {
+} & RechartsPrimitive.DefaultLegendContentProps & Pick<RechartsPrimitive.LegendProps, "position">) {
+  const [verticalAlign] = splitLegacyProp(legacyProps, "verticalAlign");
+  const isTop = position === undefined ? verticalAlign === "top" : position === "top";
   const { config } = useChart();
 
   if (!payload?.length) {
@@ -28,7 +32,7 @@ export function ChartLegendContent({
     <div
       className={cn(
         "flex items-center justify-center gap-4",
-        verticalAlign === "top" ? "pb-3" : "pt-3",
+        isTop ? "pb-3" : "pt-3",
         className,
       )}
     >

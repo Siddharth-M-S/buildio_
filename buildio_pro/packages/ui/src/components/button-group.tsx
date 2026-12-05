@@ -3,6 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { Separator } from "@workspace/ui/components/separator";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 const buttonGroupVariants = cva(
@@ -40,13 +41,13 @@ function ButtonGroup({
 
 function ButtonGroupText({
   className,
-  asChild = false,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<"div"> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   const isSlot = asChild && React.isValidElement(children);
 
   return useRender({

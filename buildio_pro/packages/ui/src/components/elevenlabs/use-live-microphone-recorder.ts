@@ -43,36 +43,32 @@ export function useLiveMicrophoneRecorder(
     scrubSourceRef,
   } = options;
 
-  const processAudioBlob = async (blob: Blob) => {
-    try {
-      const arrayBuffer = await blob.arrayBuffer();
-      if (audioContextRef.current) {
-        const audioBuffer =
-          await audioContextRef.current.decodeAudioData(arrayBuffer);
-        audioBufferRef.current = audioBuffer;
-      }
-    } catch (error) {
-      console.error("Error processing audio:", error);
-    }
-  };
-
   useEffect(() => {
+    const stopRecording = () => {
+      const recorder = mediaRecorderRef.current;
+      if (recorder && recorder.state !== "inactive") {
+        recorder.stop();
+      }
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    };
+
     if (!active) {
-      if (
-        mediaRecorderRef.current &&
-        mediaRecorderRef.current.state !== "inactive"
-      ) {
-        mediaRecorderRef.current.stop();
-      }
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-      }
-      // Process recorded audio when stopping
+      stopRecording();
       if (enableAudioPlayback && audioChunksRef.current.length > 0) {
         const audioBlob = new Blob(audioChunksRef.current, {
           type: "audio/webm",
         });
-        processAudioBlob(audioBlob);
+        void audioBlob
+          .arrayBuffer()
+          .then(async (arrayBuffer) => {
+            if (audioContextRef.current) {
+              audioBufferRef.current =
+                await audioContextRef.current.decodeAudioData(arrayBuffer);
+            }
+          })
+          .catch((error: unknown) => {
+            console.error("Error processing audio:", error);
+          });
       }
       return;
     }
@@ -124,22 +120,15 @@ export function useLiveMicrophoneRecorder(
 
     setupMicrophone();
 
+    // Playback nodes can be replaced after recording starts. Stop the active nodes.
+    const stopPlayback = () => {
+      sourceNodeRef.current?.stop();
+      scrubSourceRef.current?.stop();
+    };
+
     return () => {
-      if (
-        mediaRecorderRef.current &&
-        mediaRecorderRef.current.state !== "inactive"
-      ) {
-        mediaRecorderRef.current.stop();
-      }
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-      }
-      if (sourceNodeRef.current) {
-        sourceNodeRef.current.stop();
-      }
-      if (scrubSourceRef.current) {
-        scrubSourceRef.current.stop();
-      }
+      stopRecording();
+      stopPlayback();
     };
   }, [
     active,
@@ -150,5 +139,13 @@ export function useLiveMicrophoneRecorder(
     enableAudioPlayback,
     historyRef,
     onReset,
+    analyserRef,
+    audioBufferRef,
+    audioChunksRef,
+    audioContextRef,
+    mediaRecorderRef,
+    scrubSourceRef,
+    sourceNodeRef,
+    streamRef,
   ]);
 }

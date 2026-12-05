@@ -7,6 +7,7 @@ import {
   ITEM_PROGRESS_NAME,
   useFileUploadItemContext,
 } from "@workspace/ui/components/file-upload-context";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 interface FileUploadItemProgressProps extends React.ComponentProps<"div"> {
@@ -18,15 +19,15 @@ interface FileUploadItemProgressProps extends React.ComponentProps<"div"> {
 }
 
 function FileUploadItemProgress(props: FileUploadItemProgressProps) {
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
   const {
     variant = "linear",
     size = 40,
-    asChild,
     forceMount,
     children,
     className,
     ...progressProps
-  } = props;
+  } = propsWithoutAsChild;
 
   const itemContext = useFileUploadItemContext(ITEM_PROGRESS_NAME);
 

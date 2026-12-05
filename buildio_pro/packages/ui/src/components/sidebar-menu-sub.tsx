@@ -4,6 +4,7 @@ import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
 import { Skeleton } from "@workspace/ui/components/skeleton";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 function SidebarMenuSkeleton({
@@ -80,20 +81,21 @@ function SidebarMenuSubItem({
 }
 
 function SidebarMenuSubButton({
-  asChild = false,
+  render: renderProp,
   size = "md",
   isActive = false,
   className,
   children,
-  ...props
-}: React.ComponentProps<"a"> & {
+  ...propsWithLegacy
+}: useRender.ComponentProps<"a"> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
   size?: "sm" | "md";
   isActive?: boolean;
 }) {
-  const render =
-    asChild && React.isValidElement(children) ? children : undefined;
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
+  const legacyChild = asChild && React.isValidElement(children) ? children : undefined;
+  const render = renderProp ?? legacyChild;
 
   return useRender({
     defaultTagName: "a",
@@ -111,7 +113,7 @@ function SidebarMenuSubButton({
         "group-data-[collapsible=icon]:hidden",
         className,
       ),
-      ...(render ? {} : { children }),
+      ...(legacyChild || children === undefined ? {} : { children }),
       ...props,
     },
   });

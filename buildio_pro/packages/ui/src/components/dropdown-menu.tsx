@@ -1,18 +1,22 @@
 "use client";
 
 import { Menu as DropdownMenuPrimitive } from "@base-ui/react/menu";
-import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
+import { CheckIcon, CircleIcon } from "lucide-react";
 import * as React from "react";
 
+import {
+  DropdownMenuGroupScope,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+} from "@workspace/ui/components/dropdown-menu-labels";
+import {
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+} from "@workspace/ui/components/dropdown-menu-submenu";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
-
-/**
- * Base UI's `GroupLabel` requires a group ancestor (it wires
- * `aria-labelledby` through group context), while the Radix label worked
- * standalone. Groups provide this flag so the label can render the proper
- * part; standalone labels fall back to a plain `div`.
- */
-const DropdownMenuGroupScope = React.createContext(false);
 
 /**
  * Base UI items are `<div>`s, so their click events differ from the DOM
@@ -40,21 +44,18 @@ function DropdownMenuPortal({
 }
 
 function DropdownMenuTrigger({
-  asChild,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   if (asChild && React.isValidElement(children)) {
     return <DropdownMenuPrimitive.Trigger render={children} {...props} />;
   }
   return (
-    <DropdownMenuPrimitive.Trigger
-      data-slot="dropdown-menu-trigger"
-      {...props}
-    >
+    <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props}>
       {children}
     </DropdownMenuPrimitive.Trigger>
   );
@@ -111,10 +112,8 @@ function DropdownMenuItem({
   inset,
   variant = "default",
   onClick,
-  onSelect,
-  asChild,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
   inset?: boolean;
   variant?: "default" | "destructive";
@@ -123,6 +122,11 @@ function DropdownMenuItem({
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [onSelect, propsWithoutOnSelect] = splitLegacyProp(
+    propsWithLegacy,
+    "onSelect",
+  );
+  const [asChild, props] = splitLegacyProp(propsWithoutOnSelect, "asChild");
   const handleClick = (event: DropdownMenuItemClickEvent) => {
     onSelect?.(event);
     onClick?.(event);
@@ -138,7 +142,13 @@ function DropdownMenuItem({
     onClick: onSelect || onClick ? handleClick : undefined,
   } as const;
   if (asChild && React.isValidElement(children)) {
-    return <DropdownMenuPrimitive.Item render={children} {...commonProps} {...props} />;
+    return (
+      <DropdownMenuPrimitive.Item
+        render={children}
+        {...commonProps}
+        {...props}
+      />
+    );
   }
   return (
     <DropdownMenuPrimitive.Item {...commonProps} {...props}>
@@ -207,114 +217,6 @@ function DropdownMenuRadioItem({
       </span>
       {children}
     </DropdownMenuPrimitive.RadioItem>
-  );
-}
-
-function DropdownMenuLabel({
-  className,
-  inset,
-  ...props
-}: React.ComponentProps<"div"> & {
-  inset?: boolean;
-}) {
-  const inGroup = React.useContext(DropdownMenuGroupScope);
-  const classes = cn(
-    "px-2 py-1.5 text-sm font-medium data-[inset]:pl-8",
-    className,
-  );
-  const sharedProps = {
-    "data-slot": "dropdown-menu-label",
-    "data-inset": inset,
-    className: classes,
-    ...props,
-  } as const;
-  if (inGroup) {
-    return <DropdownMenuPrimitive.GroupLabel {...sharedProps} />;
-  }
-  return <div {...sharedProps} />;
-}
-
-function DropdownMenuSeparator({
-  className,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
-  return (
-    <DropdownMenuPrimitive.Separator
-      data-slot="dropdown-menu-separator"
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
-      {...props}
-    />
-  );
-}
-
-function DropdownMenuShortcut({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="dropdown-menu-shortcut"
-      className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function DropdownMenuSub({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.SubmenuRoot>) {
-  return (
-    <DropdownMenuPrimitive.SubmenuRoot
-      data-slot="dropdown-menu-sub"
-      {...props}
-    />
-  );
-}
-
-function DropdownMenuSubTrigger({
-  className,
-  inset,
-  children,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.SubmenuTrigger> & {
-  inset?: boolean;
-}) {
-  return (
-    <DropdownMenuPrimitive.SubmenuTrigger
-      data-slot="dropdown-menu-sub-trigger"
-      data-inset={inset}
-      className={cn(
-        "flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-[inset]:pl-8 data-popup-open:bg-accent data-popup-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      <ChevronRightIcon className="ml-auto size-4" />
-    </DropdownMenuPrimitive.SubmenuTrigger>
-  );
-}
-
-function DropdownMenuSubContent({
-  className,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Popup>) {
-  return (
-    <DropdownMenuPrimitive.Portal>
-      <DropdownMenuPrimitive.Positioner>
-        <DropdownMenuPrimitive.Popup
-          data-slot="dropdown-menu-sub-content"
-          className={cn(
-            "z-50 min-w-[8rem] origin-(--transform-origin) overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-lg data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fill-mode-forwards data-closed:fade-out-0 data-closed:zoom-out-95",
-            className,
-          )}
-          {...props}
-        />
-      </DropdownMenuPrimitive.Positioner>
-    </DropdownMenuPrimitive.Portal>
   );
 }
 

@@ -59,24 +59,26 @@ export function DataTableFilterSelectInput<TData>({
       }}
       multiple={multiple}
     >
-      <FacetedTrigger asChild>
-        <Button
-          id={inputId}
-          aria-controls={inputListboxId}
-          aria-label={`${columnMeta?.label} filter value${multiple ? "s" : ""}`}
-          variant="outline"
-          size="sm"
-          className="w-full rounded font-normal"
-        >
-          <FacetedBadgeList
-            options={columnMeta?.options}
-            placeholder={
-              columnMeta?.placeholder ??
-              `Select option${multiple ? "s" : ""}...`
-            }
-          />
-        </Button>
-      </FacetedTrigger>
+      <FacetedTrigger
+        render={
+          <Button
+            id={inputId}
+            aria-controls={inputListboxId}
+            aria-label={`${columnMeta?.label} filter value${multiple ? "s" : ""}`}
+            variant="outline"
+            size="sm"
+            className="w-full rounded font-normal"
+          >
+            <FacetedBadgeList
+              options={columnMeta?.options}
+              placeholder={
+                columnMeta?.placeholder ??
+                `Select option${multiple ? "s" : ""}...`
+              }
+            />
+          </Button>
+        }
+      />
       <FacetedContent id={inputListboxId} className="w-[200px]">
         <FacetedInput
           aria-label={`Search ${columnMeta?.label} options`}

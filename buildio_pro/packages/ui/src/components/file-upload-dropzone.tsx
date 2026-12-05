@@ -10,6 +10,7 @@ import {
   useStoreContext,
 } from "@workspace/ui/components/file-upload-context";
 import { useAsRef } from "@workspace/ui/hooks/use-as-ref";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 interface FileUploadDropzoneProps extends React.ComponentProps<"div"> {
@@ -18,8 +19,8 @@ interface FileUploadDropzoneProps extends React.ComponentProps<"div"> {
 }
 
 function FileUploadDropzone(props: FileUploadDropzoneProps) {
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
   const {
-    asChild,
     children,
     className,
     onClick: onClickProp,
@@ -30,7 +31,7 @@ function FileUploadDropzone(props: FileUploadDropzoneProps) {
     onPaste: onPasteProp,
     onKeyDown: onKeyDownProp,
     ...dropzoneProps
-  } = props;
+  } = propsWithoutAsChild;
 
   const context = useFileUploadContext(DROPZONE_NAME);
   const store = useStoreContext(DROPZONE_NAME);

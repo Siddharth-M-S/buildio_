@@ -43,7 +43,10 @@ type FilesProps = {
   defaultOpen?: string[];
   open?: string[];
   onOpenChange?: (open: string[]) => void;
-} & Omit<AccordionProps, 'type' | 'defaultValue' | 'value' | 'onValueChange'>;
+} & Omit<
+  AccordionProps<string>,
+  'type' | 'defaultValue' | 'value' | 'onValueChange'
+>;
 
 function Files({
   children,
@@ -61,7 +64,7 @@ function Files({
 
   return (
     <FilesProvider value={{ open: openValue ?? [] }}>
-      <Accordion
+      <Accordion<string>
         data-slot="files"
         multiple
         defaultValue={defaultOpen}

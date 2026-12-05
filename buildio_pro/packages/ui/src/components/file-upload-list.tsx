@@ -8,6 +8,7 @@ import {
   useFileUploadContext,
   useStore,
 } from "@workspace/ui/components/file-upload-context";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 interface FileUploadListProps extends React.ComponentProps<"div"> {
@@ -18,14 +19,14 @@ interface FileUploadListProps extends React.ComponentProps<"div"> {
 }
 
 function FileUploadList(props: FileUploadListProps) {
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
   const {
     className,
     orientation = "vertical",
-    asChild,
     forceMount,
     children,
     ...listProps
-  } = props;
+  } = propsWithoutAsChild;
 
   const context = useFileUploadContext(LIST_NAME);
   const fileCount = useStore((state) => state.files.size);

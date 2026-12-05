@@ -30,6 +30,11 @@ export const MicrophoneWaveform = ({
   const processingAnimationRef = useRef<number | null>(null);
   const lastActiveDataRef = useRef<number[]>([]);
   const transitionProgressRef = useRef(0);
+  const displayedWaveformRef = useRef(data);
+
+  useEffect(() => {
+    displayedWaveformRef.current = data;
+  }, [data]);
 
   useEffect(() => {
     if (processing && !active) {
@@ -86,12 +91,13 @@ export const MicrophoneWaveform = ({
         }
       };
     } else if (!active && !processing) {
-      if (data.length > 0) {
+      const waveform = displayedWaveformRef.current;
+      if (waveform.length > 0) {
         let fadeProgress = 0;
         const fadeToIdle = () => {
           fadeProgress += 0.03;
           if (fadeProgress < 1) {
-            const fadedData = data.map((value) => value * (1 - fadeProgress));
+            const fadedData = waveform.map((value) => value * (1 - fadeProgress));
             setData(fadedData);
             requestAnimationFrame(fadeToIdle);
           } else {

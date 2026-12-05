@@ -56,21 +56,23 @@ export function DataTableFilterMenuDateInput<TData>({
 
   return (
     <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
-      <PopoverTrigger asChild>
-        <Button
-          id={inputId}
-          aria-controls={inputListboxId}
-          variant="ghost"
-          size="sm"
-          className={cn(
-            "h-full rounded-none border px-1.5 font-normal dark:bg-input/30",
-            !filter.value && "text-muted-foreground",
-          )}
-        >
-          <CalendarIcon className="size-3.5" />
-          <span className="truncate">{displayValue}</span>
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button
+            id={inputId}
+            aria-controls={inputListboxId}
+            variant="ghost"
+            size="sm"
+            className={cn(
+              "h-full rounded-none border px-1.5 font-normal dark:bg-input/30",
+              !filter.value && "text-muted-foreground",
+            )}
+          >
+            <CalendarIcon className="size-3.5" />
+            <span className="truncate">{displayValue}</span>
+          </Button>
+        }
+      />
       <PopoverContent
         id={inputListboxId}
         align="start"

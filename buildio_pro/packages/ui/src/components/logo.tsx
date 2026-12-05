@@ -63,9 +63,11 @@ const LogoBrandDownload = ({
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div className={cn("inline-block", className)}>{children}</div>
-      </ContextMenuTrigger>
+      <ContextMenuTrigger
+        render={
+          <div className={cn("inline-block", className)}>{children}</div>
+        }
+      />
       <ContextMenuContent className="w-48">
         {files.map((file) => (
           <ContextMenuItem

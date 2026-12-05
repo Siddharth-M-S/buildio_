@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface AudioAnalyserOptions {
   fftSize?: number;
@@ -48,15 +48,7 @@ export function useAudioVolume(
   const [volume, setVolume] = useState(0);
   const volumeRef = useRef(0);
   const frameId = useRef<number | undefined>(undefined);
-  const memoizedOptions = useMemo(
-    () => options,
-    [
-      options.fftSize,
-      options.smoothingTimeConstant,
-      options.minDecibels,
-      options.maxDecibels,
-    ],
-  );
+  const { fftSize, smoothingTimeConstant, minDecibels, maxDecibels } = options;
 
   useEffect(() => {
     if (!mediaStream) {
@@ -65,10 +57,12 @@ export function useAudioVolume(
       return;
     }
 
-    const { analyser, cleanup } = createAudioAnalyser(
-      mediaStream,
-      memoizedOptions,
-    );
+    const { analyser, cleanup } = createAudioAnalyser(mediaStream, {
+      fftSize,
+      smoothingTimeConstant,
+      minDecibels,
+      maxDecibels,
+    });
     const dataArray = new Uint8Array(analyser.frequencyBinCount);
     let lastUpdate = 0;
 
@@ -95,7 +89,7 @@ export function useAudioVolume(
       cleanup();
       if (frameId.current !== undefined) cancelAnimationFrame(frameId.current);
     };
-  }, [mediaStream, memoizedOptions]);
+  }, [mediaStream, fftSize, smoothingTimeConstant, minDecibels, maxDecibels]);
 
   return volume;
 }
@@ -108,14 +102,6 @@ export interface MultiBandVolumeOptions {
   analyserOptions?: AudioAnalyserOptions;
 }
 
-const multibandDefaults: MultiBandVolumeOptions = {
-  bands: 5,
-  loPass: 100,
-  hiPass: 600,
-  updateInterval: 32,
-  analyserOptions: { fftSize: 2048 },
-};
-
 const normalizeDb = (value: number) => {
   if (value === -Infinity) return 0;
   const db = 1 - (Math.max(-100, Math.min(-10, value)) * -1) / 100;
@@ -126,23 +112,15 @@ export function useMultibandVolume(
   mediaStream?: MediaStream | null,
   options: MultiBandVolumeOptions = {},
 ) {
-  const opts = useMemo(
-    () => ({ ...multibandDefaults, ...options }),
-    [
-      options.bands,
-      options.loPass,
-      options.hiPass,
-      options.updateInterval,
-      options.analyserOptions?.fftSize,
-      options.analyserOptions?.smoothingTimeConstant,
-      options.analyserOptions?.minDecibels,
-      options.analyserOptions?.maxDecibels,
-    ],
-  );
-  const bandCount = opts.bands ?? 5;
-  const loPass = opts.loPass ?? 100;
-  const hiPass = opts.hiPass ?? 600;
-  const updateInterval = opts.updateInterval ?? 32;
+  const bandCount = options.bands ?? 5;
+  const loPass = options.loPass ?? 100;
+  const hiPass = options.hiPass ?? 600;
+  const updateInterval = options.updateInterval ?? 32;
+  const analyserOptions = Object.hasOwn(options, "analyserOptions")
+    ? options.analyserOptions
+    : { fftSize: 2048 };
+  const { fftSize, smoothingTimeConstant, minDecibels, maxDecibels } =
+    analyserOptions ?? {};
   const [frequencyBands, setFrequencyBands] = useState<number[]>(() =>
     new Array<number>(bandCount).fill(0),
   );
@@ -157,10 +135,12 @@ export function useMultibandVolume(
       return;
     }
 
-    const { analyser, cleanup } = createAudioAnalyser(
-      mediaStream,
-      opts.analyserOptions,
-    );
+    const { analyser, cleanup } = createAudioAnalyser(mediaStream, {
+      fftSize,
+      smoothingTimeConstant,
+      minDecibels,
+      maxDecibels,
+    });
     const dataArray = new Float32Array(analyser.frequencyBinCount);
     const chunkSize = Math.ceil((hiPass - loPass) / bandCount);
     let lastUpdate = 0;
@@ -199,7 +179,17 @@ export function useMultibandVolume(
       cleanup();
       if (frameId.current !== undefined) cancelAnimationFrame(frameId.current);
     };
-  }, [mediaStream, opts, bandCount, loPass, hiPass, updateInterval]);
+  }, [
+    mediaStream,
+    bandCount,
+    loPass,
+    hiPass,
+    updateInterval,
+    fftSize,
+    smoothingTimeConstant,
+    minDecibels,
+    maxDecibels,
+  ]);
 
   return frequencyBands;
 }

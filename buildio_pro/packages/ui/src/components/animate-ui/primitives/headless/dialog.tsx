@@ -13,6 +13,7 @@ import {
   CloseButton,
   CloseButtonProps,
 } from '@headlessui/react';
+import type { PolymorphicProps } from '@workspace/ui/components/animate-ui/primitives/headless/polymorphic-props';
 import {
   motion,
   AnimatePresence,
@@ -20,6 +21,14 @@ import {
   type HTMLMotionProps,
 } from 'motion/react';
 import * as React from 'react';
+
+
+const AnimatedBackdrop = DialogBackdropPrimitive as React.ComponentType<
+  PolymorphicProps<DialogBackdropPrimitiveProps<typeof motion.div>>
+>;
+const AnimatedPanel = DialogPanelPrimitive as React.ComponentType<
+  PolymorphicProps<DialogPanelPrimitiveProps<typeof motion.div>>
+>;
 
 type DialogProps<TTag extends React.ElementType = 'div'> = Omit<
   DialogPrimitiveProps<TTag>,
@@ -60,13 +69,13 @@ function DialogBackdrop<TTag extends React.ElementType = typeof motion.div>(
     as = motion.div,
     transition = { duration: 0.2, ease: 'easeInOut' },
     ...rest
-  } = props;
+  } = props as PolymorphicProps<DialogBackdropProps>;
 
   return (
-    <DialogBackdropPrimitive
+    <AnimatedBackdrop
       key="dialog-backdrop"
       data-slot="dialog-backdrop"
-      as={as as React.ElementType}
+      as={as}
       initial={{ opacity: 0, filter: 'blur(4px)', transition }}
       animate={{ opacity: 1, filter: 'blur(0px)', transition }}
       exit={{ opacity: 0, filter: 'blur(4px)', transition }}
@@ -94,7 +103,7 @@ function DialogPanel<TTag extends React.ElementType = typeof motion.div>(
     from = 'top',
     transition = { type: 'spring', stiffness: 150, damping: 25 },
     ...rest
-  } = props;
+  } = props as PolymorphicProps<DialogPanelProps>;
 
   const initialRotation =
     from === 'bottom' || from === 'left' ? '20deg' : '-20deg';
@@ -102,10 +111,10 @@ function DialogPanel<TTag extends React.ElementType = typeof motion.div>(
   const rotateAxis = isVertical ? 'rotateX' : 'rotateY';
 
   return (
-    <DialogPanelPrimitive
+    <AnimatedPanel
       key="dialog-panel"
       data-slot="dialog-panel"
-      as={as as React.ElementType}
+      as={as}
       initial={{
         opacity: 0,
         filter: 'blur(4px)',
@@ -129,7 +138,7 @@ function DialogPanel<TTag extends React.ElementType = typeof motion.div>(
       {(bag) => (
         <>{typeof children === 'function' ? children(bag) : children}</>
       )}
-    </DialogPanelPrimitive>
+    </AnimatedPanel>
   );
 }
 

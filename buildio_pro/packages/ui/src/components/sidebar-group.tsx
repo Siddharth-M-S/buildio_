@@ -3,6 +3,7 @@
 import { useRender } from "@base-ui/react/use-render";
 import * as React from "react";
 
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
@@ -18,13 +19,13 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
 
 function SidebarGroupLabel({
   className,
-  asChild = false,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<"div"> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   const render =
     asChild && React.isValidElement(children) ? children : undefined;
 
@@ -47,13 +48,13 @@ function SidebarGroupLabel({
 
 function SidebarGroupAction({
   className,
-  asChild = false,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<"button"> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   const render =
     asChild && React.isValidElement(children) ? children : undefined;
 

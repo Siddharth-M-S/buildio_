@@ -107,18 +107,20 @@ export function DataTableFilterItem<TData>({
         onKeyDown={onItemKeyDown}
       >
         <Popover open={showFieldSelector} onOpenChange={setShowFieldSelector}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="rounded-none rounded-l-md border border-r-0 font-normal dark:bg-input/30"
-            >
-              {columnMeta?.icon && (
-                <columnMeta.icon className="text-muted-foreground" />
-              )}
-              {columnMeta?.label ?? column.id}
-            </Button>
-          </PopoverTrigger>
+          <PopoverTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-none rounded-l-md border border-r-0 font-normal dark:bg-input/30"
+              >
+                {columnMeta?.icon && (
+                  <columnMeta.icon className="text-muted-foreground" />
+                )}
+                {columnMeta?.label ?? column.id}
+              </Button>
+            }
+          />
           <PopoverContent align="start" className="w-48 p-0">
             <Command loop>
               <CommandInput placeholder="Search fields..." />

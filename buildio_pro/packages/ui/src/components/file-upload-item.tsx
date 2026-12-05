@@ -9,6 +9,7 @@ import {
   useFileUploadContext,
   useStore,
 } from "@workspace/ui/components/file-upload-context";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 interface FileUploadItemProps extends React.ComponentProps<"div"> {
@@ -18,7 +19,8 @@ interface FileUploadItemProps extends React.ComponentProps<"div"> {
 }
 
 function FileUploadItem(props: FileUploadItemProps) {
-  const { value, asChild, children, className, ...itemProps } = props;
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
+  const { value, children, className, ...itemProps } = propsWithoutAsChild;
 
   const id = React.useId();
   const statusId = `${id}-status`;

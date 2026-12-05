@@ -2,6 +2,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { ChevronRight, MoreHorizontal } from "lucide-react";
 import * as React from "react";
 
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 function Breadcrumb({ ...props }: React.ComponentProps<"nav">) {
@@ -32,22 +33,24 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 function BreadcrumbLink({
-  asChild,
+  render: renderProp,
   className,
   children,
-  ...props
-}: React.ComponentProps<"a"> & {
+  ...propsWithLegacy
+}: useRender.ComponentProps<"a"> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   const isSlot = asChild && React.isValidElement(children);
 
   return useRender({
-    render: isSlot ? children : <a data-slot="breadcrumb-link" />,
+    render: renderProp ?? (isSlot ? children : <a data-slot="breadcrumb-link" />),
     props: {
       "data-slot": "breadcrumb-link",
       className: cn("transition-colors hover:text-foreground", className),
-      ...(isSlot ? props : { ...props, children }),
+      ...props,
+      ...(isSlot || children === undefined ? {} : { children }),
     },
   });
 }

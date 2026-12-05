@@ -7,6 +7,7 @@ import {
   CLOSE_NAME,
   useActionBarContext,
 } from "@workspace/ui/components/action-bar-context";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 type CloseElement = React.ComponentRef<typeof ActionBarClose>;
@@ -17,7 +18,8 @@ interface ActionBarCloseProps extends React.ComponentProps<"button"> {
 }
 
 function ActionBarClose(props: ActionBarCloseProps) {
-  const { asChild, className, onClick, children, ...closeProps } = props;
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
+  const { className, onClick, children, ...closeProps } = propsWithoutAsChild;
 
   const { onOpenChange } = useActionBarContext(CLOSE_NAME);
 

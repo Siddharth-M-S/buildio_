@@ -92,27 +92,29 @@ export function MicSelector({
 
   return (
     <DropdownMenu onOpenChange={handleDropdownOpenChange}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className={cn(
-            "hover:bg-accent flex w-40 min-w-0 shrink cursor-pointer items-center gap-1.5 sm:w-48",
-            className,
-          )}
-          disabled={loading || disabled}
-        >
-          {isMuted ? (
-            <MicOff className="h-4 w-4 flex-shrink-0" />
-          ) : (
-            <Mic className="h-4 w-4 flex-shrink-0" />
-          )}
-          <span className="min-w-0 flex-1 truncate text-left text-xs sm:text-sm">
-            {currentDevice.label}
-          </span>
-          <ChevronsUpDown className="h-3 w-3 flex-shrink-0" />
-        </Button>
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn(
+              "hover:bg-accent flex w-40 min-w-0 shrink cursor-pointer items-center gap-1.5 sm:w-48",
+              className,
+            )}
+            disabled={loading || disabled}
+          >
+            {isMuted ? (
+              <MicOff className="h-4 w-4 flex-shrink-0" />
+            ) : (
+              <Mic className="h-4 w-4 flex-shrink-0" />
+            )}
+            <span className="min-w-0 flex-1 truncate text-left text-xs sm:text-sm">
+              {currentDevice.label}
+            </span>
+            <ChevronsUpDown className="h-3 w-3 flex-shrink-0" />
+          </Button>
+        }
+      />
       <DropdownMenuContent align="center" side="top" className="w-72">
         {loading ? (
           <DropdownMenuItem disabled>Loading devices...</DropdownMenuItem>

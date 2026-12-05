@@ -5,7 +5,6 @@ import {
   drawFadeEdges,
   getComputedBarColor,
   heightToStyle,
-  observeCanvasResize,
 } from "@workspace/ui/components/elevenlabs/waveform-canvas";
 import { useEffect, useRef } from "react";
 

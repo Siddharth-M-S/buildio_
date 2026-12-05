@@ -17,9 +17,10 @@ import {
   useSortableContext,
 } from "@workspace/ui/components/sortable-context";
 import { useComposedRefs } from "@workspace/ui/lib/compose-refs";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
-interface SortableItemProps extends React.ComponentProps<"div"> {
+interface SortableItemProps extends useRender.ComponentProps<"div"> {
   value: UniqueIdentifier;
   asHandle?: boolean;
   /** @deprecated Radix compat — Base UI uses `render`. */
@@ -28,17 +29,17 @@ interface SortableItemProps extends React.ComponentProps<"div"> {
 }
 
 function SortableItem(props: SortableItemProps) {
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
   const {
     value,
     style,
     asHandle,
-    asChild,
     disabled,
     className,
-    children,
+    children, render: renderProp,
     ref,
     ...itemProps
-  } = props;
+  } = propsWithoutAsChild;
 
   const inSortableContent = React.useContext(SortableContentContext);
   const inSortableOverlay = React.useContext(SortableOverlayContext);
@@ -94,7 +95,7 @@ function SortableItem(props: SortableItemProps) {
   const isSlot = asChild && React.isValidElement(children);
 
   const element = useRender({
-    render: isSlot ? children : <div data-slot="sortable-item" />,
+    render: renderProp ?? (isSlot ? children : <div data-slot="sortable-item" />),
     ref: composedRef,
     props: {
       id,
@@ -117,7 +118,7 @@ function SortableItem(props: SortableItemProps) {
         },
         className,
       ),
-      ...(isSlot ? {} : { children }),
+      ...(isSlot || children === undefined ? {} : { children }),
     },
   });
 

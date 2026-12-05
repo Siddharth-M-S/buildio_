@@ -66,7 +66,7 @@ export function DataTableFilterList<TData>({
       .withOptions({
         clearOnDefault: true,
         shallow,
-        throttleMs,
+        limitUrlUpdates: { method: "throttle", timeMs: throttleMs },
       }),
   );
   const debouncedSetFilters = useDebouncedCallback(setFilters, debounceMs);
@@ -179,13 +179,15 @@ export function DataTableFilterList<TData>({
       getItemValue={(item) => item.filterId}
     >
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <DataTableFilterListTrigger
-            filtersCount={filters.length}
-            onKeyDown={onTriggerKeyDown}
-            disabled={disabled}
-          />
-        </PopoverTrigger>
+        <PopoverTrigger
+          render={
+            <DataTableFilterListTrigger
+              filtersCount={filters.length}
+              onKeyDown={onTriggerKeyDown}
+              disabled={disabled}
+            />
+          }
+        />
         <PopoverContent
           aria-describedby={descriptionId}
           aria-labelledby={labelId}
@@ -198,26 +200,28 @@ export function DataTableFilterList<TData>({
             descriptionId={descriptionId}
           />
           {filters.length > 0 ? (
-            <SortableContent asChild>
-              <div
-                role="list"
-                className="flex max-h-[300px] flex-col gap-2 overflow-y-auto p-1"
-              >
-                {filters.map((filter, index) => (
-                  <DataTableFilterItem<TData>
-                    key={filter.filterId}
-                    filter={filter}
-                    index={index}
-                    filterItemId={`${id}-filter-${filter.filterId}`}
-                    joinOperator={joinOperator}
-                    setJoinOperator={setJoinOperator}
-                    columns={columns}
-                    onFilterUpdate={onFilterUpdate}
-                    onFilterRemove={onFilterRemove}
-                  />
-                ))}
-              </div>
-            </SortableContent>
+            <SortableContent
+              render={
+                <div
+                  role="list"
+                  className="flex max-h-[300px] flex-col gap-2 overflow-y-auto p-1"
+                >
+                  {filters.map((filter, index) => (
+                    <DataTableFilterItem<TData>
+                      key={filter.filterId}
+                      filter={filter}
+                      index={index}
+                      filterItemId={`${id}-filter-${filter.filterId}`}
+                      joinOperator={joinOperator}
+                      setJoinOperator={setJoinOperator}
+                      columns={columns}
+                      onFilterUpdate={onFilterUpdate}
+                      onFilterRemove={onFilterRemove}
+                    />
+                  ))}
+                </div>
+              }
+            />
           ) : null}
           <DataTableFilterListActions
             showReset={filters.length > 0}

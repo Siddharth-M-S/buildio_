@@ -80,20 +80,22 @@ export function DateTimePicker({
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          disabled={disabled}
-          className={cn(
-            "w-full pl-3 text-left font-normal",
-            !value && "text-muted-foreground",
-            className,
-          )}
-        >
-          {formatDisplay()}
-          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="outline"
+            disabled={disabled}
+            className={cn(
+              "w-full pl-3 text-left font-normal",
+              !value && "text-muted-foreground",
+              className,
+            )}
+          >
+            {formatDisplay()}
+            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+          </Button>
+        }
+      />
       <PopoverContent className="w-auto p-0">
         <div className="sm:flex">
           <Calendar

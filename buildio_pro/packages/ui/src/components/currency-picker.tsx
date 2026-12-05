@@ -144,38 +144,40 @@ export function CurrencyPicker({
 
     return (
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger className={triggerClasses} disabled={disabled} asChild>
-          <button type="button" id={id} name={name} aria-haspopup="listbox">
-            {selectedCurrency ? (
-              <div className="flex items-center flex-grow w-0 gap-2 overflow-hidden">
-                {showSymbol && (
-                  <span className="shrink-0 font-semibold text-muted-foreground">
-                    {selectedCurrency.symbol}
-                  </span>
-                )}
-                {!slim && (
-                  <span className="overflow-hidden text-ellipsis whitespace-nowrap">
-                    {selectedCurrency.code} - {selectedCurrency.name}
-                  </span>
-                )}
-                {slim && (
-                  <span className="overflow-hidden text-ellipsis whitespace-nowrap">
-                    {selectedCurrency.code}
-                  </span>
-                )}
-              </div>
-            ) : (
-              <span className="flex items-center gap-2">
-                {!slim ? (
-                  placeholder
-                ) : (
-                  <DollarSign size={16} className="text-muted-foreground" />
-                )}
-              </span>
-            )}
-            <ChevronDown size={16} className="shrink-0 opacity-50" />
-          </button>
-        </PopoverTrigger>
+        <PopoverTrigger className={triggerClasses} disabled={disabled}
+          render={
+            <button type="button" id={id} name={name} aria-haspopup="listbox">
+              {selectedCurrency ? (
+                <div className="flex items-center flex-grow w-0 gap-2 overflow-hidden">
+                  {showSymbol && (
+                    <span className="shrink-0 font-semibold text-muted-foreground">
+                      {selectedCurrency.symbol}
+                    </span>
+                  )}
+                  {!slim && (
+                    <span className="overflow-hidden text-ellipsis whitespace-nowrap">
+                      {selectedCurrency.code} - {selectedCurrency.name}
+                    </span>
+                  )}
+                  {slim && (
+                    <span className="overflow-hidden text-ellipsis whitespace-nowrap">
+                      {selectedCurrency.code}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <span className="flex items-center gap-2">
+                  {!slim ? (
+                    placeholder
+                  ) : (
+                    <DollarSign size={16} className="text-muted-foreground" />
+                  )}
+                </span>
+              )}
+              <ChevronDown size={16} className="shrink-0 opacity-50" />
+            </button>
+          }
+        />
         <PopoverContent
           collisionPadding={10}
           side="bottom"

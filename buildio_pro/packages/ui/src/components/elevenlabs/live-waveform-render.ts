@@ -260,5 +260,13 @@ export function useWaveformRenderer({
     fadeEdges,
     fadeWidth,
     mode,
+    analyserRef,
+    canvasRef,
+    gradientCacheRef,
+    historyRef,
+    lastActiveDataRef,
+    lastWidthRef,
+    needsRedrawRef,
+    staticBarsRef,
   ]);
 }

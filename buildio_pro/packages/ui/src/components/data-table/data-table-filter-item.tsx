@@ -95,118 +95,122 @@ export function DataTableFilterItem<TData>({
   if (!column) return null;
 
   return (
-    <SortableItem value={filter.filterId} asChild>
-      <div
-        role="listitem"
-        id={filterItemId}
-        tabIndex={-1}
-        className="flex items-center gap-2"
-        onKeyDown={onItemKeyDown}
-      >
-        <div className="min-w-[72px] text-center">
-          {index === 0 ? (
-            <span className="text-muted-foreground text-sm">Where</span>
-          ) : index === 1 ? (
-            <Select
-              value={joinOperator}
-              onValueChange={(value: JoinOperator) => setJoinOperator(value)}
-            >
-              <SelectTrigger
-                aria-label="Select join operator"
-                aria-controls={joinOperatorListboxId}
-                size="sm"
-                className="rounded lowercase"
-              >
-                <SelectValue placeholder={joinOperator} />
-              </SelectTrigger>
-              <SelectContent
-                id={joinOperatorListboxId}
-                position="popper"
-                className="min-w-(--anchor-width) lowercase"
-              >
-                {dataTableConfig.joinOperators.map((joinOperator) => (
-                  <SelectItem key={joinOperator} value={joinOperator}>
-                    {joinOperator}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : (
-            <span className="text-muted-foreground text-sm">
-              {joinOperator}
-            </span>
-          )}
-        </div>
-        <DataTableFilterField
-          open={showFieldSelector}
-          onOpenChange={setShowFieldSelector}
-          columns={columns}
-          filterId={filter.filterId}
-          selectedFieldId={filter.id}
-          fieldListboxId={fieldListboxId}
-          onFilterUpdate={onFilterUpdate}
-        />
-        <Select
-          open={showOperatorSelector}
-          onOpenChange={setShowOperatorSelector}
-          value={filter.operator}
-          onValueChange={(value: FilterOperator) =>
-            onFilterUpdate(filter.filterId, {
-              operator: value,
-              value:
-                value === "isEmpty" || value === "isNotEmpty"
-                  ? ""
-                  : filter.value,
-            })
-          }
+    <SortableItem value={filter.filterId}
+      render={
+        <div
+          role="listitem"
+          id={filterItemId}
+          tabIndex={-1}
+          className="flex items-center gap-2"
+          onKeyDown={onItemKeyDown}
         >
-          <SelectTrigger
-            aria-controls={operatorListboxId}
-            size="sm"
-            className="w-32 rounded lowercase"
+          <div className="min-w-[72px] text-center">
+            {index === 0 ? (
+              <span className="text-muted-foreground text-sm">Where</span>
+            ) : index === 1 ? (
+              <Select
+                value={joinOperator}
+                onValueChange={(value: JoinOperator) => setJoinOperator(value)}
+              >
+                <SelectTrigger
+                  aria-label="Select join operator"
+                  aria-controls={joinOperatorListboxId}
+                  size="sm"
+                  className="rounded lowercase"
+                >
+                  <SelectValue placeholder={joinOperator} />
+                </SelectTrigger>
+                <SelectContent
+                  id={joinOperatorListboxId}
+                  alignItemWithTrigger={false}
+                  className="min-w-(--anchor-width) lowercase data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1"
+                >
+                  {dataTableConfig.joinOperators.map((joinOperator) => (
+                    <SelectItem key={joinOperator} value={joinOperator}>
+                      {joinOperator}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <span className="text-muted-foreground text-sm">
+                {joinOperator}
+              </span>
+            )}
+          </div>
+          <DataTableFilterField
+            open={showFieldSelector}
+            onOpenChange={setShowFieldSelector}
+            columns={columns}
+            filterId={filter.filterId}
+            selectedFieldId={filter.id}
+            fieldListboxId={fieldListboxId}
+            onFilterUpdate={onFilterUpdate}
+          />
+          <Select
+            open={showOperatorSelector}
+            onOpenChange={setShowOperatorSelector}
+            value={filter.operator}
+            onValueChange={(value: FilterOperator) =>
+              onFilterUpdate(filter.filterId, {
+                operator: value,
+                value:
+                  value === "isEmpty" || value === "isNotEmpty"
+                    ? ""
+                    : filter.value,
+              })
+            }
           >
-            <div className="truncate">
-              <SelectValue placeholder={filter.operator} />
-            </div>
-          </SelectTrigger>
-          <SelectContent id={operatorListboxId}>
-            {filterOperators.map((operator) => (
-              <SelectItem
-                key={operator.value}
-                value={operator.value}
-                className="lowercase"
-              >
-                {operator.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <div className="min-w-36 max-w-60 flex-1">
-          {onFilterInputRender({
-            filter,
-            inputId,
-            column,
-            columnMeta,
-            onFilterUpdate,
-            showValueSelector,
-            setShowValueSelector,
-          })}
-        </div>
-        <Button
-          aria-controls={filterItemId}
-          variant="outline"
-          size="icon"
-          className="size-8 rounded"
-          onClick={() => onFilterRemove(filter.filterId)}
-        >
-          <Trash2 />
-        </Button>
-        <SortableItemHandle asChild>
-          <Button variant="outline" size="icon" className="size-8 rounded">
-            <GripVertical />
+            <SelectTrigger
+              aria-controls={operatorListboxId}
+              size="sm"
+              className="w-32 rounded lowercase"
+            >
+              <div className="truncate">
+                <SelectValue placeholder={filter.operator} />
+              </div>
+            </SelectTrigger>
+            <SelectContent id={operatorListboxId}>
+              {filterOperators.map((operator) => (
+                <SelectItem
+                  key={operator.value}
+                  value={operator.value}
+                  className="lowercase"
+                >
+                  {operator.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <div className="min-w-36 max-w-60 flex-1">
+            {onFilterInputRender({
+              filter,
+              inputId,
+              column,
+              columnMeta,
+              onFilterUpdate,
+              showValueSelector,
+              setShowValueSelector,
+            })}
+          </div>
+          <Button
+            aria-controls={filterItemId}
+            variant="outline"
+            size="icon"
+            className="size-8 rounded"
+            onClick={() => onFilterRemove(filter.filterId)}
+          >
+            <Trash2 />
           </Button>
-        </SortableItemHandle>
-      </div>
-    </SortableItem>
+          <SortableItemHandle
+            render={
+              <Button variant="outline" size="icon" className="size-8 rounded">
+                <GripVertical />
+              </Button>
+            }
+          />
+        </div>
+      }
+    />
   );
 }

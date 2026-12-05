@@ -215,26 +215,28 @@ export default function ColorPicker<
             </FormControl>
           ) : (
             <Popover open={open} onOpenChange={setOpen}>
-              <PopoverTrigger asChild>
-                <FormControl>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={disabled}
-                    className={cn(
-                      "w-full justify-start gap-2",
-                      !field.value && "text-muted-foreground",
-                    )}
-                  >
-                    <div
-                      className="h-5 w-5 rounded border border-gray-300 flex-shrink-0"
-                      style={{ backgroundColor: field.value || "#f3f4f6" }}
-                    />
-                    {field.value ? getColorName(field.value) : placeholder}
-                    <PaletteIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
-                  </Button>
-                </FormControl>
-              </PopoverTrigger>
+              <PopoverTrigger
+                render={
+                  <FormControl>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={disabled}
+                      className={cn(
+                        "w-full justify-start gap-2",
+                        !field.value && "text-muted-foreground",
+                      )}
+                    >
+                      <div
+                        className="h-5 w-5 rounded border border-gray-300 flex-shrink-0"
+                        style={{ backgroundColor: field.value || "#f3f4f6" }}
+                      />
+                      {field.value ? getColorName(field.value) : placeholder}
+                      <PaletteIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </FormControl>
+                }
+              />
               <PopoverContent className="w-auto p-3" align="start">
                 <div className="space-y-3">
                   <Compact

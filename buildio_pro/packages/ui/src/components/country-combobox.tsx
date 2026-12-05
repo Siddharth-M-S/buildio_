@@ -183,22 +183,24 @@ export default function CountryCombobox<
             {required && <span className="text-red-500 ml-1">*</span>}
           </FormLabel>
           <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-              <FormControl>
-                <Button
-                  variant="outline"
-                  aria-expanded={open}
-                  disabled={disabled}
-                  className={cn(
-                    "w-full justify-between",
-                    !field.value && "text-muted-foreground",
-                  )}
-                >
-                  {getDisplayValue(field.value)}
-                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                </Button>
-              </FormControl>
-            </PopoverTrigger>
+            <PopoverTrigger
+              render={
+                <FormControl>
+                  <Button
+                    variant="outline"
+                    aria-expanded={open}
+                    disabled={disabled}
+                    className={cn(
+                      "w-full justify-between",
+                      !field.value && "text-muted-foreground",
+                    )}
+                  >
+                    {getDisplayValue(field.value)}
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </FormControl>
+              }
+            />
             <PopoverContent
               className="p-0"
               align="start"

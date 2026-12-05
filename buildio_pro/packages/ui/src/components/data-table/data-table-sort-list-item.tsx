@@ -79,96 +79,98 @@ function DataTableSortItem({
   );
 
   return (
-    <SortableItem value={sort.id} asChild>
-      <div
-        role="listitem"
-        id={sortItemId}
-        tabIndex={-1}
-        className="flex items-center gap-2"
-        onKeyDown={onItemKeyDown}
-      >
-        <Popover open={showFieldSelector} onOpenChange={setShowFieldSelector}>
-          <PopoverTrigger asChild>
-            <Button
-              id={fieldTriggerId}
-              aria-controls={fieldListboxId}
-              variant="outline"
-              size="sm"
-              className="w-44 justify-between rounded font-normal"
+    <SortableItem value={sort.id}
+      render={
+        <div
+          role="listitem"
+          id={sortItemId}
+          tabIndex={-1}
+          className="flex items-center gap-2"
+          onKeyDown={onItemKeyDown}
+        >
+          <Popover open={showFieldSelector} onOpenChange={setShowFieldSelector}>
+            <PopoverTrigger
+              render={
+                <Button
+                  id={fieldTriggerId}
+                  aria-controls={fieldListboxId}
+                  variant="outline"
+                  size="sm"
+                  className="w-44 justify-between rounded font-normal"
+                >
+                  <span className="truncate">{columnLabels.get(sort.id)}</span>
+                  <ChevronsUpDown className="opacity-50" />
+                </Button>
+              }
+            />
+            <PopoverContent
+              id={fieldListboxId}
+              className="w-(--anchor-width) p-0"
             >
-              <span className="truncate">{columnLabels.get(sort.id)}</span>
-              <ChevronsUpDown className="opacity-50" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent
-            id={fieldListboxId}
-            className="w-(--anchor-width) p-0"
+              <Command>
+                <CommandInput placeholder="Search fields..." />
+                <CommandList>
+                  <CommandEmpty>No fields found.</CommandEmpty>
+                  <CommandGroup>
+                    {columns.map((column) => (
+                      <CommandItem
+                        key={column.id}
+                        value={column.id}
+                        onSelect={(value) => onSortUpdate(sort.id, { id: value })}
+                      >
+                        <span className="truncate">{column.label}</span>
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
+          <Select
+            open={showDirectionSelector}
+            onOpenChange={setShowDirectionSelector}
+            value={sort.desc ? "desc" : "asc"}
+            onValueChange={(value: SortDirection) =>
+              onSortUpdate(sort.id, { desc: value === "desc" })
+            }
           >
-            <Command>
-              <CommandInput placeholder="Search fields..." />
-              <CommandList>
-                <CommandEmpty>No fields found.</CommandEmpty>
-                <CommandGroup>
-                  {columns.map((column) => (
-                    <CommandItem
-                      key={column.id}
-                      value={column.id}
-                      onSelect={(value) => onSortUpdate(sort.id, { id: value })}
-                    >
-                      <span className="truncate">{column.label}</span>
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-              </CommandList>
-            </Command>
-          </PopoverContent>
-        </Popover>
-        <Select
-          open={showDirectionSelector}
-          onOpenChange={setShowDirectionSelector}
-          value={sort.desc ? "desc" : "asc"}
-          onValueChange={(value: SortDirection) =>
-            onSortUpdate(sort.id, { desc: value === "desc" })
-          }
-        >
-          <SelectTrigger
-            aria-controls={directionListboxId}
-            size="sm"
-            className="w-24 rounded"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent
-            id={directionListboxId}
-            className="min-w-(--anchor-width)"
-          >
-            {dataTableConfig.sortOrders.map((order) => (
-              <SelectItem key={order.value} value={order.value}>
-                {order.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button
-          aria-controls={sortItemId}
-          variant="outline"
-          size="icon"
-          className="size-8 shrink-0 rounded"
-          onClick={() => onSortRemove(sort.id)}
-        >
-          <Trash2 />
-        </Button>
-        <SortableItemHandle asChild>
+            <SelectTrigger
+              aria-controls={directionListboxId}
+              size="sm"
+              className="w-24 rounded"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent
+              id={directionListboxId}
+              className="min-w-(--anchor-width)"
+            >
+              {dataTableConfig.sortOrders.map((order) => (
+                <SelectItem key={order.value} value={order.value}>
+                  {order.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button
+            aria-controls={sortItemId}
             variant="outline"
             size="icon"
             className="size-8 shrink-0 rounded"
+            onClick={() => onSortRemove(sort.id)}
           >
-            <GripVertical />
+            <Trash2 />
           </Button>
-        </SortableItemHandle>
-      </div>
-    </SortableItem>
+          <SortableItemHandle
+            render={
+              <Button variant="outline" size="icon" className="size-8 shrink-0 rounded">
+                <GripVertical />
+              </Button>
+            }
+          />
+        </div>
+      }
+    />
   );
 }
 

@@ -29,7 +29,7 @@ type DialogProps<TTag extends React.ElementType = 'div'> =
 function Dialog<TTag extends React.ElementType = 'div'>(
   props: DialogProps<TTag>,
 ) {
-  return <DialogPrimitive {...props} />;
+  return <DialogPrimitive<TTag> {...props} />;
 }
 
 type DialogCloseProps<TTag extends React.ElementType = 'button'> =

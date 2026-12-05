@@ -23,7 +23,7 @@ export type LiveMicrophoneWaveformProps = Omit<
   onError?: (error: Error) => void;
   historySize?: number;
   updateRate?: number;
-  savedHistoryRef?: React.MutableRefObject<number[]>;
+  savedHistoryRef?: React.RefObject<number[]>;
   dragOffset?: number;
   setDragOffset?: (offset: number) => void;
   enableAudioPlayback?: boolean;

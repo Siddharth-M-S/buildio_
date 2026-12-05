@@ -1,7 +1,8 @@
 "use client";
 
-import { BUILDIO_APPS } from "@workspace/ui/apps";
 import { motion } from "motion/react";
+
+import { BUILDIO_APPS } from "@workspace/ui/apps";
 
 type MoreAppsProps = {
   /** Slug of the app rendering the strip; hides that app's own pill. */

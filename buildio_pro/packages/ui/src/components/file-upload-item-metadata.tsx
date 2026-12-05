@@ -9,6 +9,7 @@ import {
   useFileUploadItemContext,
 } from "@workspace/ui/components/file-upload-context";
 import { formatBytes } from "@workspace/ui/components/file-upload-utils";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 interface FileUploadItemMetadataProps extends React.ComponentProps<"div"> {
@@ -18,13 +19,13 @@ interface FileUploadItemMetadataProps extends React.ComponentProps<"div"> {
 }
 
 function FileUploadItemMetadata(props: FileUploadItemMetadataProps) {
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
   const {
-    asChild,
     size = "default",
     children,
     className,
     ...metadataProps
-  } = props;
+  } = propsWithoutAsChild;
 
   const context = useFileUploadContext(ITEM_METADATA_NAME);
   const itemContext = useFileUploadItemContext(ITEM_METADATA_NAME);

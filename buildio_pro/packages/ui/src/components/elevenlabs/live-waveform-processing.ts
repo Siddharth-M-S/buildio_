@@ -158,5 +158,16 @@ export function useProcessingTransition({
         fadeToIdle();
       }
     }
-  }, [processing, active, barWidth, barGap, mode]);
+  }, [
+    processing,
+    active,
+    barWidth,
+    barGap,
+    mode,
+    containerRef,
+    historyRef,
+    staticBarsRef,
+    lastActiveDataRef,
+    needsRedrawRef,
+  ]);
 }

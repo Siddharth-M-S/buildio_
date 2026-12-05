@@ -2,6 +2,7 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 const buttonVariants = cva(
@@ -42,14 +43,14 @@ function Button({
   className,
   variant = "default",
   size = "default",
-  asChild = false,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof ButtonPrimitive> &
   VariantProps<typeof buttonVariants> & {
     /** @deprecated Radix compat — Base UI uses `render`. */
     asChild?: boolean;
   }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   const buttonProps = {
     "data-slot": "button",
     "data-variant": variant,

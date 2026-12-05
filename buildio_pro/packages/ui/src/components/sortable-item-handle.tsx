@@ -9,16 +9,18 @@ import {
   useSortableItemContext,
 } from "@workspace/ui/components/sortable-context";
 import { useComposedRefs } from "@workspace/ui/lib/compose-refs";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
-interface SortableItemHandleProps extends React.ComponentProps<"button"> {
+interface SortableItemHandleProps extends useRender.ComponentProps<"button"> {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }
 
 function SortableItemHandle(props: SortableItemHandleProps) {
-  const { asChild, disabled, className, children, ref, ...itemHandleProps } =
-    props;
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
+  const { disabled, className, children, render: renderProp, ref, ...itemHandleProps } =
+    propsWithoutAsChild;
 
   const context = useSortableContext(ITEM_HANDLE_NAME);
   const itemContext = useSortableItemContext(ITEM_HANDLE_NAME);
@@ -33,7 +35,7 @@ function SortableItemHandle(props: SortableItemHandleProps) {
   const isSlot = asChild && React.isValidElement(children);
 
   return useRender({
-    render: isSlot ? children : <button data-slot="sortable-item-handle" />,
+    render: renderProp ?? (isSlot ? children : <button data-slot="sortable-item-handle" />),
     ref: composedRef,
     props: {
       type: "button",
@@ -52,7 +54,7 @@ function SortableItemHandle(props: SortableItemHandleProps) {
         className,
       ),
       disabled: isDisabled,
-      ...(isSlot ? {} : { children }),
+      ...(isSlot || children === undefined ? {} : { children }),
     },
   });
 }

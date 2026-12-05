@@ -2,7 +2,7 @@
 import React, { useCallback, useRef } from "react";
 
 export default function useDebouncedCallback<
-  T extends (...args: any[]) => void,
+  T extends (...args: never[]) => void,
 >(fn: T, timeout = 500): T {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 

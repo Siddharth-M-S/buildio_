@@ -8,14 +8,16 @@ import {
   useFileUploadContext,
 } from "@workspace/ui/components/file-upload-context";
 import { useAsRef } from "@workspace/ui/hooks/use-as-ref";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 
-interface FileUploadTriggerProps extends React.ComponentProps<"button"> {
+interface FileUploadTriggerProps extends useRender.ComponentProps<"button"> {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }
 
 function FileUploadTrigger(props: FileUploadTriggerProps) {
-  const { asChild, children, onClick: onClickProp, ...triggerProps } = props;
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
+  const { children, render: renderProp, onClick: onClickProp, ...triggerProps } = propsWithoutAsChild;
 
   const context = useFileUploadContext(TRIGGER_NAME);
 
@@ -37,14 +39,12 @@ function FileUploadTrigger(props: FileUploadTriggerProps) {
   const isChildRender = asChild && React.isValidElement(children);
 
   return useRender({
-    render: isChildRender
-      ? children
-      : <button data-slot="file-upload-trigger" />,
+    render: renderProp ?? (isChildRender ? children : <button data-slot="file-upload-trigger" />),
     props: {
       type: "button",
       "aria-controls": context.inputId,
       "data-disabled": context.disabled ? "" : undefined,
-      ...(isChildRender ? {} : { children }),
+      ...(isChildRender || children === undefined ? {} : { children }),
       ...triggerProps,
       disabled: context.disabled,
       onClick,

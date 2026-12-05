@@ -45,20 +45,22 @@ export function DataTableFilterField<TData>({
 }: DataTableFilterFieldProps<TData>) {
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>
-        <Button
-          aria-controls={fieldListboxId}
-          variant="outline"
-          size="sm"
-          className="w-32 justify-between rounded font-normal"
-        >
-          <span className="truncate">
-            {columns.find((column) => column.id === selectedFieldId)?.columnDef
-              .meta?.label ?? "Select field"}
-          </span>
-          <ChevronsUpDown className="opacity-50" />
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button
+            aria-controls={fieldListboxId}
+            variant="outline"
+            size="sm"
+            className="w-32 justify-between rounded font-normal"
+          >
+            <span className="truncate">
+              {columns.find((column) => column.id === selectedFieldId)?.columnDef
+                .meta?.label ?? "Select field"}
+            </span>
+            <ChevronsUpDown className="opacity-50" />
+          </Button>
+        }
+      />
       <PopoverContent id={fieldListboxId} align="start" className="w-40 p-0">
         <Command>
           <CommandInput placeholder="Search fields..." />

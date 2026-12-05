@@ -4,6 +4,7 @@ import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog
 import * as React from "react";
 
 import { Button } from "@workspace/ui/components/button";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 function AlertDialog({
@@ -13,13 +14,13 @@ function AlertDialog({
 }
 
 function AlertDialogTrigger({
-  asChild,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof AlertDialogPrimitive.Trigger> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   if (asChild && React.isValidElement(children)) {
     return <AlertDialogPrimitive.Trigger render={children} {...props} />;
   }
@@ -155,17 +156,17 @@ function AlertDialogMedia({
 }
 
 function AlertDialogAction({
-  asChild,
   children,
   className,
   variant = "default",
   size = "default",
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof AlertDialogPrimitive.Close> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size"> & {
     /** @deprecated Radix compat — Base UI uses `render`. */
     asChild?: boolean;
   }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   if (asChild && React.isValidElement(children)) {
     return (
       <AlertDialogPrimitive.Close
@@ -188,17 +189,17 @@ function AlertDialogAction({
 }
 
 function AlertDialogCancel({
-  asChild,
   children,
   className,
   variant = "outline",
   size = "default",
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof AlertDialogPrimitive.Close> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size"> & {
     /** @deprecated Radix compat — Base UI uses `render`. */
     asChild?: boolean;
   }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   if (asChild && React.isValidElement(children)) {
     return (
       <AlertDialogPrimitive.Close

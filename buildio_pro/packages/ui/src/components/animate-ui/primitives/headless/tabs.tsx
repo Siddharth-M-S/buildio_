@@ -12,6 +12,7 @@ import {
   type TabPanelsProps as TabPanelsPrimitiveProps,
   type TabPanelProps as TabPanelPrimitiveProps,
 } from '@headlessui/react';
+import type { PolymorphicProps } from '@workspace/ui/components/animate-ui/primitives/headless/polymorphic-props';
 import { getStrictContext } from '@workspace/ui/lib/get-strict-context';
 import { motion, type Transition } from 'motion/react';
 import * as React from 'react';
@@ -23,6 +24,18 @@ import {
   HighlightItemProps,
   HighlightProps,
 } from '@workspace/ui/components/animate-ui/primitives/effects/highlight';
+
+const TabButton = TabPrimitive as React.ComponentType<
+  PolymorphicProps<TabPrimitiveProps<'button'>> & { index: number }
+>;
+const AnimatedTabPanel = TabPanelPrimitive as React.ComponentType<
+  PolymorphicProps<Omit<TabPanelPrimitiveProps<typeof motion.div>, 'transition'>> & {
+    transition?: Transition;
+  }
+>;
+const AnimatedTabPanels = TabPanelsPrimitive as React.ComponentType<
+  PolymorphicProps<TabPanelsPrimitiveProps<typeof motion.div>>
+>;
 
 type TabsContextType = {
   selectedIndex: number;
@@ -94,12 +107,12 @@ type TabProps<TTag extends React.ElementType = 'button'> = Omit<
   };
 
 function Tab<TTag extends React.ElementType = 'button'>(props: TabProps<TTag>) {
-  const { index, as = 'button', ...rest } = props;
+  const { index, as = 'button', ...rest } = props as PolymorphicProps<TabProps>;
 
   return (
-    <TabPrimitive
+    <TabButton
       data-slot="tab"
-      as={as as React.ElementType}
+      as={as}
       index={index}
       {...rest}
     />
@@ -137,17 +150,17 @@ function TabPanel<TTag extends React.ElementType = typeof motion.div>(
     as = motion.div,
     transition = { duration: 0.5, ease: 'easeInOut' },
     ...rest
-  } = props;
+  } = props as PolymorphicProps<TabPanelProps>;
 
   return (
-    <TabPanelPrimitive
+    <AnimatedTabPanel
       data-slot="tab-panel"
       layout
       initial={{ opacity: 0, filter: 'blur(4px)' }}
       animate={{ opacity: 1, filter: 'blur(0px)' }}
       exit={{ opacity: 0, filter: 'blur(4px)' }}
       transition={transition}
-      as={as as React.ElementType}
+      as={as}
       {...rest}
     />
   );
@@ -164,6 +177,7 @@ type TabPanelsLayoutProps<TTag extends React.ElementType = typeof motion.div> =
   Omit<TabPanelsPrimitiveProps<TTag>, 'transition'> & {
     mode: 'layout';
     className?: string;
+    style?: React.ComponentProps<typeof motion.div>['style'];
     transition?: Transition;
   };
 
@@ -202,16 +216,16 @@ function TabPanels<TTag extends React.ElementType>(
       as = motion.div,
       style,
       ...rest
-    } = props;
+    } = props as PolymorphicProps<TabPanelsLayoutProps>;
 
     return (
-      <TabPanelsPrimitive
+      <AnimatedTabPanels
         data-slot="tab-panels"
         layout="size"
         layoutDependency={selectedIndex.toString()}
         style={{ overflow: 'hidden', ...style }}
         transition={{ layout: transition }}
-        as={as as React.ElementType}
+        as={as}
         {...rest}
       />
     );

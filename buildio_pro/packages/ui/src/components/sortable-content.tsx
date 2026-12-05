@@ -12,36 +12,36 @@ import {
   SortableContentContext,
   useSortableContext,
 } from "@workspace/ui/components/sortable-context";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 
-interface SortableContentProps extends React.ComponentProps<"div"> {
+interface SortableContentProps extends useRender.ComponentProps<"div"> {
   strategy?: SortableContextProps["strategy"];
-  children: React.ReactNode;
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
   withoutSlot?: boolean;
 }
 
 function SortableContent(props: SortableContentProps) {
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
   const {
     strategy: strategyProp,
-    asChild,
     withoutSlot,
-    children,
+    children, render: renderProp,
     ref,
     ...contentProps
-  } = props;
+  } = propsWithoutAsChild;
 
   const context = useSortableContext(CONTENT_NAME);
 
   const isSlot = asChild && React.isValidElement(children);
 
   const element = useRender({
-    render: isSlot ? children : <div data-slot="sortable-content" />,
+    render: renderProp ?? (isSlot ? children : <div data-slot="sortable-content" />),
     ref,
     props: {
       "data-slot": "sortable-content",
       ...contentProps,
-      ...(isSlot ? {} : { children }),
+      ...(isSlot || children === undefined ? {} : { children }),
     },
   });
 

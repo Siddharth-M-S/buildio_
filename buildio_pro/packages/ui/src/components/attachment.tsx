@@ -3,6 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { Button } from "@workspace/ui/components/button";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 const attachmentVariants = cva(
@@ -160,14 +161,14 @@ function AttachmentAction({
 
 function AttachmentTrigger({
   className,
-  asChild = false,
   type,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<"button"> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   const isChildRender = asChild && React.isValidElement(children);
 
   return useRender({

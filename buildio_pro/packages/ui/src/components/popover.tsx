@@ -3,6 +3,7 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import * as React from "react";
 
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 function Popover({
@@ -12,13 +13,13 @@ function Popover({
 }
 
 function PopoverTrigger({
-  asChild,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof PopoverPrimitive.Trigger> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   if (asChild && React.isValidElement(children)) {
     return <PopoverPrimitive.Trigger render={children} {...props} />;
   }

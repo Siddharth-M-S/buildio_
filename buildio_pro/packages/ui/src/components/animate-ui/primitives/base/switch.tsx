@@ -5,10 +5,7 @@ import { useControlledState } from '@workspace/ui/hooks/use-controlled-state';
 import { getStrictContext } from '@workspace/ui/lib/get-strict-context';
 import {
   motion,
-  type TargetAndTransition,
-  type VariantLabels,
   type HTMLMotionProps,
-  type LegacyAnimationControls,
 } from 'motion/react';
 import * as React from 'react';
 
@@ -84,11 +81,7 @@ type SwitchThumbProps = Omit<
   'render'
 > &
   HTMLMotionProps<'div'> & {
-    pressedAnimation?:
-      | TargetAndTransition
-      | VariantLabels
-      | boolean
-      | LegacyAnimationControls;
+    pressedAnimation?: HTMLMotionProps<"div">["animate"];
   };
 
 function SwitchThumb({

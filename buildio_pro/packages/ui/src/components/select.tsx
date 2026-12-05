@@ -6,6 +6,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import * as React from "react";
 
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 const AnimatedSelectContext = React.createContext(false);
@@ -107,13 +108,13 @@ function SelectTrigger({
 function SelectContent({
   className,
   children,
-  position = "item-aligned",
   alignItemWithTrigger,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof SelectPrimitive.Positioner> & {
   /** @deprecated Radix compat — Base UI uses `alignItemWithTrigger` on the positioner. */
   position?: "item-aligned" | "popper";
 }) {
+  const [position, props] = splitLegacyProp(propsWithLegacy, "position");
   const animated = React.use(AnimatedSelectContext);
   const Popup = animated ? AnimatedPrimitive.Popup : SelectPrimitive.Popup;
   return (

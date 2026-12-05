@@ -6,6 +6,7 @@ import { XIcon } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@workspace/ui/components/button";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 const AnimatedDialogContext = React.createContext(false);
@@ -23,13 +24,13 @@ function Dialog({
 }
 
 function DialogTrigger({
-  asChild,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof DialogPrimitive.Trigger> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   if (asChild && React.isValidElement(children)) {
     return <DialogPrimitive.Trigger render={children} {...props} />;
   }
@@ -50,13 +51,13 @@ function DialogPortal({
 }
 
 function DialogClose({
-  asChild,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<typeof DialogPrimitive.Close> & {
   /** @deprecated Radix compat — Base UI uses `render`. */
   asChild?: boolean;
 }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   if (asChild && React.isValidElement(children)) {
     return <DialogPrimitive.Close render={children} {...props} />;
   }

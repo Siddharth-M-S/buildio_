@@ -32,17 +32,19 @@ export function AudioPlayerSpeed({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant={variant}
-          size={size}
-          className={cn(className)}
-          aria-label="Playback speed"
-          {...props}
-        >
-          <Settings className="size-4" />
-        </Button>
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant={variant}
+            size={size}
+            className={cn(className)}
+            aria-label="Playback speed"
+            {...props}
+          >
+            <Settings className="size-4" />
+          </Button>
+        }
+      />
       <DropdownMenuContent align="end" className="min-w-[120px]">
         {speeds.map((speed) => (
           <DropdownMenuItem

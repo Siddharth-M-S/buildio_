@@ -2,6 +2,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 const badgeVariants = cva(
@@ -29,14 +30,14 @@ const badgeVariants = cva(
 function Badge({
   className,
   variant = "default",
-  asChild = false,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & {
     /** @deprecated Radix compat — Base UI uses `render`. */
     asChild?: boolean;
   }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   const isSlot = asChild && React.isValidElement(children);
 
   return useRender({

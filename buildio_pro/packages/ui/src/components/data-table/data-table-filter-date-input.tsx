@@ -55,22 +55,24 @@ export function DataTableFilterDateInput<TData>({
 
   return (
     <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
-      <PopoverTrigger asChild>
-        <Button
-          id={inputId}
-          aria-controls={inputListboxId}
-          aria-label={`${columnMeta?.label} date filter`}
-          variant="outline"
-          size="sm"
-          className={cn(
-            "w-full justify-start rounded text-left font-normal",
-            !filter.value && "text-muted-foreground",
-          )}
-        >
-          <CalendarIcon />
-          <span className="truncate">{displayValue}</span>
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button
+            id={inputId}
+            aria-controls={inputListboxId}
+            aria-label={`${columnMeta?.label} date filter`}
+            variant="outline"
+            size="sm"
+            className={cn(
+              "w-full justify-start rounded text-left font-normal",
+              !filter.value && "text-muted-foreground",
+            )}
+          >
+            <CalendarIcon />
+            <span className="truncate">{displayValue}</span>
+          </Button>
+        }
+      />
       <PopoverContent id={inputListboxId} align="start" className="w-auto p-0">
         {filter.operator === "isBetween" ? (
           <Calendar

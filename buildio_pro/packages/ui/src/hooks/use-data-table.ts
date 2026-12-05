@@ -94,7 +94,7 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
       history,
       scroll,
       shallow,
-      throttleMs,
+      limitUrlUpdates: { method: "throttle", timeMs: throttleMs },
       debounceMs,
       clearOnDefault,
       startTransition,

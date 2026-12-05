@@ -53,16 +53,18 @@ const Shine = ({
     }
   }, [isAlwaysOn, delay]);
 
-  React.useEffect(() => {
-    return () => {
-      if (hoverLoopTimeoutRef.current !== undefined) {
-        window.clearTimeout(hoverLoopTimeoutRef.current);
-      }
-      if (hoverLoopRafRef.current !== undefined) {
-        window.cancelAnimationFrame(hoverLoopRafRef.current);
-      }
-    };
+  const cancelScheduledShine = React.useCallback(() => {
+    if (hoverLoopTimeoutRef.current !== undefined) {
+      window.clearTimeout(hoverLoopTimeoutRef.current);
+      hoverLoopTimeoutRef.current = undefined;
+    }
+    if (hoverLoopRafRef.current !== undefined) {
+      window.cancelAnimationFrame(hoverLoopRafRef.current);
+      hoverLoopRafRef.current = undefined;
+    }
   }, []);
+
+  React.useEffect(() => cancelScheduledShine, [cancelScheduledShine]);
 
   const handlePointerDown = React.useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -90,27 +92,13 @@ const Shine = ({
       onMouseLeave?.(e);
       if (!enable || !enableOnHover || isAlwaysOn) return;
       setIsHovered(false);
-      if (hoverLoopTimeoutRef.current !== undefined) {
-        window.clearTimeout(hoverLoopTimeoutRef.current);
-        hoverLoopTimeoutRef.current = undefined;
-      }
-      if (hoverLoopRafRef.current !== undefined) {
-        window.cancelAnimationFrame(hoverLoopRafRef.current);
-        hoverLoopRafRef.current = undefined;
-      }
+      cancelScheduledShine();
     },
-    [enable, enableOnHover, isAlwaysOn, onMouseLeave],
+    [enable, enableOnHover, isAlwaysOn, onMouseLeave, cancelScheduledShine],
   );
 
   const scheduleNextShine = React.useCallback((delayMs: number) => {
-    if (hoverLoopTimeoutRef.current !== undefined) {
-      window.clearTimeout(hoverLoopTimeoutRef.current);
-      hoverLoopTimeoutRef.current = undefined;
-    }
-    if (hoverLoopRafRef.current !== undefined) {
-      window.cancelAnimationFrame(hoverLoopRafRef.current);
-      hoverLoopRafRef.current = undefined;
-    }
+    cancelScheduledShine();
     if (delayMs > 0) {
       hoverLoopTimeoutRef.current = window.setTimeout(() => {
         setAnimateState('shine');
@@ -124,7 +112,7 @@ const Shine = ({
         });
       });
     }
-  }, []);
+  }, [cancelScheduledShine]);
 
   const handleAnimationComplete = React.useCallback(() => {
     if (animateState !== 'shine') return;

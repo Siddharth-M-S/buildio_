@@ -7,10 +7,7 @@ import {
 import { getStrictContext } from '@workspace/ui/lib/get-strict-context';
 import {
   motion,
-  type TargetAndTransition,
-  type VariantLabels,
   type HTMLMotionProps,
-  type LegacyAnimationControls,
 } from 'motion/react';
 import * as React from 'react';
 
@@ -58,11 +55,7 @@ function Switch<TTag extends React.ElementType = typeof motion.button>(
 type SwitchThumbProps<TTag extends React.ElementType = typeof motion.div> =
   HTMLMotionProps<'div'> & {
     as?: TTag;
-    pressedAnimation?:
-      | TargetAndTransition
-      | VariantLabels
-      | boolean
-      | LegacyAnimationControls;
+    pressedAnimation?: HTMLMotionProps<"div">["animate"];
   };
 
 function SwitchThumb<TTag extends React.ElementType = typeof motion.div>(

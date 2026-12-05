@@ -1,11 +1,7 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import {
-  type ComponentPropsWithoutRef,
-  type MouseEvent as ReactMouseEvent,
-  type ReactNode,
-} from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -50,7 +46,9 @@ function TranscriptViewerPlayPauseButton({
   const { isPlaying, play, pause } = useTranscriptViewerContext();
   const Icon = isPlaying ? Pause : Play;
 
-  const handleClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+  const handleClick: NonNullable<
+    TranscriptViewerPlayPauseButtonProps["onClick"]
+  > = (event) => {
     if (isPlaying) pause();
     else play();
     onClick?.(event);

@@ -9,6 +9,7 @@ import {
   useStore,
   useStoreContext,
 } from "@workspace/ui/components/file-upload-context";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 
 interface FileUploadClearProps extends React.ComponentProps<"button"> {
   forceMount?: boolean;
@@ -17,14 +18,14 @@ interface FileUploadClearProps extends React.ComponentProps<"button"> {
 }
 
 function FileUploadClear(props: FileUploadClearProps) {
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
   const {
-    asChild,
     forceMount,
     disabled,
     children,
     onClick: onClickProp,
     ...clearProps
-  } = props;
+  } = propsWithoutAsChild;
 
   const context = useFileUploadContext(CLEAR_NAME);
   const store = useStoreContext(CLEAR_NAME);

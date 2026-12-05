@@ -10,13 +10,15 @@ import {
 export function OpenInNewTabBtn({ fileUrl }: Readonly<{ fileUrl: string }>) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <a href={fileUrl} target="_blank" rel="noreferrer">
-          <Button size={"icon"} className="cursor-pointer" variant={"default"}>
-            <ExternalLink />
-          </Button>
-        </a>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <a href={fileUrl} target="_blank" rel="noreferrer">
+            <Button size={"icon"} className="cursor-pointer" variant={"default"}>
+              <ExternalLink />
+            </Button>
+          </a>
+        }
+      />
       <TooltipContent>
         <p>Open in new tab</p>
       </TooltipContent>

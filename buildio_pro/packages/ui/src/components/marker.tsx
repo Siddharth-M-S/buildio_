@@ -2,6 +2,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 const markerVariants = cva(
@@ -21,14 +22,14 @@ const markerVariants = cva(
 function Marker({
   className,
   variant = "default",
-  asChild = false,
   children,
-  ...props
+  ...propsWithLegacy
 }: React.ComponentProps<"div"> &
   VariantProps<typeof markerVariants> & {
     /** @deprecated Radix compat — Base UI uses `render`. */
     asChild?: boolean;
   }) {
+  const [asChild, props] = splitLegacyProp(propsWithLegacy, "asChild");
   const isChildRender = asChild && React.isValidElement(children);
 
   return useRender({

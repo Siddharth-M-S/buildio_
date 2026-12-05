@@ -102,6 +102,7 @@ export function useMicrophoneStream({
     active,
     deviceId,
     fftSize,
+    historyRef,
     smoothingTimeConstant,
     onError,
     onStreamReady,

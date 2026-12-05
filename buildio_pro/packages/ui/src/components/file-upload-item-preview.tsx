@@ -9,6 +9,7 @@ import {
   useFileUploadItemContext,
 } from "@workspace/ui/components/file-upload-context";
 import { getFileIcon } from "@workspace/ui/components/file-upload-utils";
+import { splitLegacyProp } from "@workspace/ui/lib/split-legacy-prop";
 import { cn } from "@workspace/ui/lib/utils";
 
 interface FileUploadItemPreviewProps extends React.ComponentProps<"div"> {
@@ -18,7 +19,8 @@ interface FileUploadItemPreviewProps extends React.ComponentProps<"div"> {
 }
 
 function FileUploadItemPreview(props: FileUploadItemPreviewProps) {
-  const { render, asChild, children, className, ...previewProps } = props;
+  const [asChild, propsWithoutAsChild] = splitLegacyProp(props, "asChild");
+  const { render, children, className, ...previewProps } = propsWithoutAsChild;
 
   const itemContext = useFileUploadItemContext(ITEM_PREVIEW_NAME);
   const context = useFileUploadContext(ITEM_PREVIEW_NAME);
