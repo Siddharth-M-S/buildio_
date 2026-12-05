@@ -37,16 +37,16 @@ export const agentFeedback = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    agentIdx: index("agent_feedback_agent_idx").on(table.agentId),
-    ratingCheck: check(
+  (table) => [
+    index("agent_feedback_agent_idx").on(table.agentId),
+    check(
       "agent_feedback_rating_check",
       sql`${table.rating} >= 1 AND ${table.rating} <= 5`,
     ),
-    agentUserIdx: uniqueIndex("agent_feedback_agent_user_idx")
+    uniqueIndex("agent_feedback_agent_user_idx")
       .on(table.agentId, table.userId)
       .where(sql`${table.deletedAt} IS NULL`),
-  }),
+  ],
 );
 
 export const chatMessageFeedback = pgTable(
@@ -77,10 +77,10 @@ export const chatMessageFeedback = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    messageIdx: uniqueIndex("chat_message_feedback_message_idx").on(
+  (table) => [
+    uniqueIndex("chat_message_feedback_message_idx").on(
       table.messageId,
     ),
-    agentIdx: index("chat_message_feedback_agent_idx").on(table.agentId),
-  }),
+    index("chat_message_feedback_agent_idx").on(table.agentId),
+  ],
 );

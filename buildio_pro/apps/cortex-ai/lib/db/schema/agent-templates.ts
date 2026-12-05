@@ -34,12 +34,12 @@ export const agentInstructionTemplates = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    workspaceIdx: index("agent_instruction_templates_workspace_idx").on(
+  (table) => [
+    index("agent_instruction_templates_workspace_idx").on(
       table.workspaceId,
     ),
-    nameIdx: uniqueIndex("agent_instruction_templates_workspace_name_idx")
+    uniqueIndex("agent_instruction_templates_workspace_name_idx")
       .on(table.workspaceId, table.name)
       .where(sql`${table.deletedAt} IS NULL`),
-  }),
+  ],
 );

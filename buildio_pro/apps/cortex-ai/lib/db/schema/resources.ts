@@ -28,8 +28,8 @@ export const resources = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    workspaceIdx: index("resources_workspace_idx").on(table.workspaceId),
-    documentIdx: index("resources_document_idx").on(table.documentId),
-  }),
+  (table) => [
+    index("resources_workspace_idx").on(table.workspaceId),
+    index("resources_document_idx").on(table.documentId),
+  ],
 );

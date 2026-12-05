@@ -45,16 +45,16 @@ export const documentAuditLogs = pgTable(
       .default(sql`now()`)
       .notNull(),
   },
-  (table) => ({
-    userIdx: index("document_audit_logs_user_idx").on(table.userId),
-    workspaceIdx: index("document_audit_logs_workspace_idx").on(
+  (table) => [
+    index("document_audit_logs_user_idx").on(table.userId),
+    index("document_audit_logs_workspace_idx").on(
       table.workspaceId,
     ),
-    extractionIdx: index("document_audit_logs_extraction_idx").on(
+    index("document_audit_logs_extraction_idx").on(
       table.extractionId,
     ),
-    createdAtIdx: index("document_audit_logs_created_at_idx").on(
+    index("document_audit_logs_created_at_idx").on(
       table.createdAt,
     ),
-  }),
+  ],
 );

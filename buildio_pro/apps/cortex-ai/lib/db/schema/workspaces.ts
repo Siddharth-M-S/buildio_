@@ -26,7 +26,7 @@ export const workspaces = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    createdByIdx: index("workspaces_created_by_idx").on(table.createdBy),
-  }),
+  (table) => [
+    index("workspaces_created_by_idx").on(table.createdBy),
+  ],
 );

@@ -49,10 +49,10 @@ export const connections = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    workspaceIdx: index("connections_workspace_idx").on(table.workspaceId),
-    nameIdx: uniqueIndex("connections_workspace_name_idx")
+  (table) => [
+    index("connections_workspace_idx").on(table.workspaceId),
+    uniqueIndex("connections_workspace_name_idx")
       .on(table.workspaceId, table.name)
       .where(sql`${table.deletedAt} IS NULL`),
-  }),
+  ],
 );

@@ -42,13 +42,13 @@ export const folders = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    workspaceIdx: index("folders_workspace_idx").on(table.workspaceId),
-    topicIdx: index("folders_topic_idx").on(table.topicId),
-    parentIdx: index("folders_parent_idx").on(table.parentFolderId),
-    depthCheck: check(
+  (table) => [
+    index("folders_workspace_idx").on(table.workspaceId),
+    index("folders_topic_idx").on(table.topicId),
+    index("folders_parent_idx").on(table.parentFolderId),
+    check(
       "folders_depth_check",
       sql`${table.depth} BETWEEN 0 AND 5`,
     ),
-  }),
+  ],
 );

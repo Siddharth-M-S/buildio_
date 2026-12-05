@@ -41,12 +41,12 @@ export const agents = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    workspaceIdx: index("agents_workspace_idx").on(table.workspaceId),
-    nameIdx: uniqueIndex("agents_workspace_name_idx")
+  (table) => [
+    index("agents_workspace_idx").on(table.workspaceId),
+    uniqueIndex("agents_workspace_name_idx")
       .on(table.workspaceId, table.name)
       .where(sql`${table.deletedAt} IS NULL`),
-  }),
+  ],
 );
 
 export const agentTopics = pgTable(
@@ -69,14 +69,14 @@ export const agentTopics = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    agentIdx: index("agent_topics_agent_idx").on(table.agentId),
-    topicIdx: index("agent_topics_topic_idx").on(table.topicId),
-    agentTopicIdx: uniqueIndex("agent_topics_agent_topic_idx").on(
+  (table) => [
+    index("agent_topics_agent_idx").on(table.agentId),
+    index("agent_topics_topic_idx").on(table.topicId),
+    uniqueIndex("agent_topics_agent_topic_idx").on(
       table.agentId,
       table.topicId,
     ),
-  }),
+  ],
 );
 
 export const agentTools = pgTable(
@@ -100,18 +100,18 @@ export const agentTools = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    agentIdx: index("agent_tools_agent_idx").on(table.agentId),
-    toolboxIdx: index("agent_tools_toolbox_idx").on(table.toolboxId),
-    toolOrToolboxCheck: check(
+  (table) => [
+    index("agent_tools_agent_idx").on(table.agentId),
+    index("agent_tools_toolbox_idx").on(table.toolboxId),
+    check(
       "agent_tools_tool_or_toolbox_check",
       sql`(${table.toolKey} IS NOT NULL AND ${table.toolboxId} IS NULL) OR (${table.toolKey} IS NULL AND ${table.toolboxId} IS NOT NULL)`,
     ),
-    agentToolKeyIdx: uniqueIndex("agent_tools_agent_tool_key_idx")
+    uniqueIndex("agent_tools_agent_tool_key_idx")
       .on(table.agentId, table.toolKey)
       .where(sql`${table.toolKey} IS NOT NULL`),
-    agentToolboxIdx: uniqueIndex("agent_tools_agent_toolbox_idx")
+    uniqueIndex("agent_tools_agent_toolbox_idx")
       .on(table.agentId, table.toolboxId)
       .where(sql`${table.toolboxId} IS NOT NULL`),
-  }),
+  ],
 );

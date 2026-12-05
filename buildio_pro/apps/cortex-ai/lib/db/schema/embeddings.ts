@@ -22,12 +22,12 @@ export const embeddings = pgTable(
     /** Cascade batch tag: set when deleted with its resource/document */
     deletedBatchId: text("deleted_batch_id"),
   },
-  (table) => ({
-    workspaceIdx: index("embeddings_workspace_idx").on(table.workspaceId),
-    resourceIdx: index("embeddings_resource_idx").on(table.resourceId),
-    hnswIndex: index("embeddings_hnsw_idx").using(
+  (table) => [
+    index("embeddings_workspace_idx").on(table.workspaceId),
+    index("embeddings_resource_idx").on(table.resourceId),
+    index("embeddings_hnsw_idx").using(
       "hnsw",
       table.embedding.op("vector_cosine_ops"),
     ),
-  }),
+  ],
 );

@@ -28,11 +28,11 @@ export const chatMessages = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    threadIdx: index("chat_messages_thread_idx").on(table.threadId),
-    threadCreatedAtIdx: index("chat_messages_thread_created_at_idx").on(
+  (table) => [
+    index("chat_messages_thread_idx").on(table.threadId),
+    index("chat_messages_thread_created_at_idx").on(
       table.threadId,
       table.createdAt,
     ),
-  }),
+  ],
 );

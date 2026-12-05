@@ -33,16 +33,16 @@ export const chatThreads = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    userIdx: index("chat_threads_user_idx").on(table.userId),
-    workspaceIdx: index("chat_threads_workspace_idx").on(table.workspaceId),
-    agentIdx: index("chat_threads_agent_idx").on(table.agentId),
-    userWorkspaceUpdatedAtIdx: index(
+  (table) => [
+    index("chat_threads_user_idx").on(table.userId),
+    index("chat_threads_workspace_idx").on(table.workspaceId),
+    index("chat_threads_agent_idx").on(table.agentId),
+    index(
       "chat_threads_user_workspace_updated_at_idx",
     ).on(table.userId, table.workspaceId, table.updatedAt),
-    userUpdatedAtIdx: index("chat_threads_user_updated_at_idx").on(
+    index("chat_threads_user_updated_at_idx").on(
       table.userId,
       table.updatedAt,
     ),
-  }),
+  ],
 );

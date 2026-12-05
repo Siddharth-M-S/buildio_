@@ -52,17 +52,17 @@ export const connectorSchemaSyncs = pgTable(
       onDelete: "set null",
     }),
   },
-  (table) => ({
+  (table) => [
     // Per-connector sync lock: at most one running refresh at a time.
-    runningLockIdx: uniqueIndex("connector_schema_syncs_running_idx")
+    uniqueIndex("connector_schema_syncs_running_idx")
       .on(table.connectionId)
       .where(sql`${table.status} = 'running'`),
-    historyIdx: index("connector_schema_syncs_history_idx").on(
+    index("connector_schema_syncs_history_idx").on(
       table.workspaceId,
       table.connectionId,
       table.startedAt,
     ),
-  }),
+  ],
 );
 
 /**
@@ -107,23 +107,23 @@ export const connectorTables = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
+  (table) => [
     // Active-only identities so historical/removed rows never block name
     // reuse or replacement objects within the same epoch.
-    nameIdentityIdx: uniqueIndex("connector_tables_name_identity_idx")
+    uniqueIndex("connector_tables_name_identity_idx")
       .on(table.connectionId, table.sourceEpoch, table.schemaName, table.tableName)
       .where(sql`${table.status} = 'active'`),
-    nativeIdentityIdx: uniqueIndex("connector_tables_native_identity_idx")
+    uniqueIndex("connector_tables_native_identity_idx")
       .on(table.connectionId, table.sourceEpoch, table.sourceObjectId)
       .where(
         sql`${table.status} = 'active' AND ${table.sourceObjectId} IS NOT NULL`,
       ),
-    listingIdx: index("connector_tables_listing_idx").on(
+    index("connector_tables_listing_idx").on(
       table.workspaceId,
       table.connectionId,
       table.status,
     ),
-  }),
+  ],
 );
 
 /**
@@ -157,10 +157,10 @@ export const connectorTableContexts = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    listingIdx: index("connector_table_contexts_listing_idx").on(
+  (table) => [
+    index("connector_table_contexts_listing_idx").on(
       table.workspaceId,
       table.connectionId,
     ),
-  }),
+  ],
 );

@@ -26,9 +26,9 @@ export const extractionVersions = pgTable(
       .default(sql`now()`)
       .notNull(),
   },
-  (table) => ({
-    extractionIdx: index("extraction_versions_extraction_idx").on(
+  (table) => [
+    index("extraction_versions_extraction_idx").on(
       table.extractionId,
     ),
-  }),
+  ],
 );

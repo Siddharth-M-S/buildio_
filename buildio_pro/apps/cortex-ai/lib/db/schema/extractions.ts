@@ -51,9 +51,9 @@ export const extractions = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    documentIdx: index("extractions_document_idx").on(table.documentId),
-    templateIdx: index("extractions_template_idx").on(table.templateId),
-    statusIdx: index("extractions_status_idx").on(table.status),
-  }),
+  (table) => [
+    index("extractions_document_idx").on(table.documentId),
+    index("extractions_template_idx").on(table.templateId),
+    index("extractions_status_idx").on(table.status),
+  ],
 );

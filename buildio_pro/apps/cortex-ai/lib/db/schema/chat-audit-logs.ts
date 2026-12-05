@@ -73,10 +73,10 @@ export const chatAuditLogs = pgTable(
       .default(sql`now()`)
       .notNull(),
   },
-  (table) => ({
-    userIdx: index("chat_audit_logs_user_idx").on(table.userId),
-    workspaceIdx: index("chat_audit_logs_workspace_idx").on(table.workspaceId),
-    threadIdx: index("chat_audit_logs_thread_idx").on(table.threadId),
-    createdAtIdx: index("chat_audit_logs_created_at_idx").on(table.createdAt),
-  }),
+  (table) => [
+    index("chat_audit_logs_user_idx").on(table.userId),
+    index("chat_audit_logs_workspace_idx").on(table.workspaceId),
+    index("chat_audit_logs_thread_idx").on(table.threadId),
+    index("chat_audit_logs_created_at_idx").on(table.createdAt),
+  ],
 );

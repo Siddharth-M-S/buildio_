@@ -38,14 +38,14 @@ export const workspaceMembers = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    userIdx: index("workspace_members_user_idx").on(table.userId),
-    workspaceIdx: index("workspace_members_workspace_idx").on(
+  (table) => [
+    index("workspace_members_user_idx").on(table.userId),
+    index("workspace_members_workspace_idx").on(
       table.workspaceId,
     ),
-    userWorkspaceUq: uniqueIndex("workspace_members_user_workspace_uq").on(
+    uniqueIndex("workspace_members_user_workspace_uq").on(
       table.userId,
       table.workspaceId,
     ),
-  }),
+  ],
 );

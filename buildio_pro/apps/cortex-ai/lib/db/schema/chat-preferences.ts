@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
 import { pgTable, real, text, timestamp } from "drizzle-orm/pg-core";
 
-import { user } from "./auth";
 import { getDefaultChatModelId } from "../../chat/models";
+import { user } from "./auth";
 
 /**
  * Per-user chat settings. One row per user, created lazily with the app

@@ -29,12 +29,12 @@ export const toolboxes = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    workspaceIdx: index("toolboxes_workspace_idx").on(table.workspaceId),
-    nameIdx: uniqueIndex("toolboxes_workspace_name_idx")
+  (table) => [
+    index("toolboxes_workspace_idx").on(table.workspaceId),
+    uniqueIndex("toolboxes_workspace_name_idx")
       .on(table.workspaceId, table.name)
       .where(sql`${table.deletedAt} IS NULL`),
-  }),
+  ],
 );
 
 export const toolboxTools = pgTable(
@@ -55,11 +55,11 @@ export const toolboxTools = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    toolboxIdx: index("toolbox_tools_toolbox_idx").on(table.toolboxId),
-    toolboxToolKeyIdx: uniqueIndex("toolbox_tools_toolbox_key_idx").on(
+  (table) => [
+    index("toolbox_tools_toolbox_idx").on(table.toolboxId),
+    uniqueIndex("toolbox_tools_toolbox_key_idx").on(
       table.toolboxId,
       table.toolKey,
     ),
-  }),
+  ],
 );

@@ -34,10 +34,10 @@ export const topics = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    workspaceIdx: index("topics_workspace_idx").on(table.workspaceId),
-    slugIdx: uniqueIndex("topics_slug_idx")
+  (table) => [
+    index("topics_workspace_idx").on(table.workspaceId),
+    uniqueIndex("topics_slug_idx")
       .on(table.workspaceId, table.slug)
       .where(sql`${table.deletedAt} IS NULL`),
-  }),
+  ],
 );

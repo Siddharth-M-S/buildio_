@@ -37,12 +37,12 @@ export const extractionTemplates = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    workspaceIdx: index("extraction_templates_workspace_idx").on(
+  (table) => [
+    index("extraction_templates_workspace_idx").on(
       table.workspaceId,
     ),
-    nameIdx: uniqueIndex("extraction_templates_workspace_name_idx")
+    uniqueIndex("extraction_templates_workspace_name_idx")
       .on(table.workspaceId, table.name)
       .where(sql`${table.deletedAt} IS NULL`),
-  }),
+  ],
 );

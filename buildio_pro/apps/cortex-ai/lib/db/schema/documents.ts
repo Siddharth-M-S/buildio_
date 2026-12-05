@@ -37,9 +37,9 @@ export const documents = pgTable(
       .notNull()
       .$onUpdateFn(() => sql`now()`),
   },
-  (table) => ({
-    workspaceIdx: index("documents_workspace_idx").on(table.workspaceId),
-    topicIdx: index("documents_topic_idx").on(table.topicId),
-    folderIdx: index("documents_folder_idx").on(table.folderId),
-  }),
+  (table) => [
+    index("documents_workspace_idx").on(table.workspaceId),
+    index("documents_topic_idx").on(table.topicId),
+    index("documents_folder_idx").on(table.folderId),
+  ],
 );
