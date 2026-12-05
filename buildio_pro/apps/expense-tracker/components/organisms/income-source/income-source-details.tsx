@@ -82,11 +82,13 @@ export function IncomeSourceDetails({ sourceId }: IncomeSourceDetailsProps) {
 
   return (
     <Dialog>
-      <DialogTrigger disabled={!source} asChild>
-        <Button variant="default" size="sm">
-          <Eye className="h-4 w-4" />
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger disabled={!source}
+        render={
+          <Button variant="default" size="sm">
+            <Eye className="h-4 w-4" />
+          </Button>
+        }
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Income Source</DialogTitle>
@@ -96,9 +98,7 @@ export function IncomeSourceDetails({ sourceId }: IncomeSourceDetailsProps) {
         {renderContent()}
 
         <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline">Close</Button>
-          </DialogClose>
+          <DialogClose render={<Button variant="outline">Close</Button>} />
         </DialogFooter>
       </DialogContent>
     </Dialog>

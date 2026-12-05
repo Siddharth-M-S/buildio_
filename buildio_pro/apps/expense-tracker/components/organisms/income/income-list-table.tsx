@@ -164,11 +164,13 @@ function TableActionBar({ table }: { table: Table<IncomeRecord> }) {
       <p className="text-sm">Delete {rows.length} selected items</p>
 
       <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="destructive" size="sm" disabled={rows.length === 0}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </AlertDialogTrigger>
+        <AlertDialogTrigger
+          render={
+            <Button variant="destructive" size="sm" disabled={rows.length === 0}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          }
+        />
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -178,25 +180,29 @@ function TableActionBar({ table }: { table: Table<IncomeRecord> }) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel asChild>
-              <Button variant="outline" size="sm">
-                Cancel
-              </Button>
-            </AlertDialogCancel>
-            <AlertDialogAction asChild>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => {
-                  deleteIncomes.mutate({
-                    incomeIds: rows.map((item) => item.original.id),
-                  });
-                }}
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                Delete {rows.length} items
-              </Button>
-            </AlertDialogAction>
+            <AlertDialogCancel
+              render={
+                <Button variant="outline" size="sm">
+                  Cancel
+                </Button>
+              }
+            />
+            <AlertDialogAction
+              render={
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    deleteIncomes.mutate({
+                      incomeIds: rows.map((item) => item.original.id),
+                    });
+                  }}
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete {rows.length} items
+                </Button>
+              }
+            />
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

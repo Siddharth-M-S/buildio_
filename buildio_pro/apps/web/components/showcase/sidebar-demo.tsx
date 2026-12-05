@@ -110,14 +110,14 @@ export function SidebarDemo() {
                       <CollapsibleContent>
                         <SidebarMenuSub>
                           <SidebarMenuSubItem>
-                            <SidebarMenuSubButton asChild>
-                              <a href="#design-system">Design system</a>
-                            </SidebarMenuSubButton>
+                            <SidebarMenuSubButton
+                              render={
+                                <a href="#design-system">Design system</a>
+                              }
+                            />
                           </SidebarMenuSubItem>
                           <SidebarMenuSubItem>
-                            <SidebarMenuSubButton asChild>
-                              <a href="#mobile-app">Mobile app</a>
-                            </SidebarMenuSubButton>
+                            <SidebarMenuSubButton render={<a href="#mobile-app">Mobile app</a>} />
                           </SidebarMenuSubItem>
                         </SidebarMenuSub>
                       </CollapsibleContent>

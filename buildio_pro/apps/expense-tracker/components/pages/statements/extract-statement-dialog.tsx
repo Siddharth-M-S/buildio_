@@ -157,11 +157,13 @@ export function ExtractStatementDialog({
           )}
         </div>
         <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline" disabled={processMutation.isPending}>
-              Cancel
-            </Button>
-          </DialogClose>
+          <DialogClose
+            render={
+              <Button variant="outline" disabled={processMutation.isPending}>
+                Cancel
+              </Button>
+            }
+          />
           <Button
             disabled={!canStart || processMutation.isPending}
             onClick={() =>

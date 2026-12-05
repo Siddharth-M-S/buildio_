@@ -24,9 +24,7 @@ export const TransactionDeleteDialog = ({
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <DeleteBtn iconOnly onClick={(e) => e.stopPropagation()} />
-      </AlertDialogTrigger>
+      <AlertDialogTrigger render={<DeleteBtn iconOnly onClick={(e) => e.stopPropagation()} />} />
       <AlertDialogContent onClick={(e) => e.stopPropagation()}>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete Transaction</AlertDialogTitle>

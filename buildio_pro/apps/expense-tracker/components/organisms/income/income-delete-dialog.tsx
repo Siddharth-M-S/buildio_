@@ -22,9 +22,7 @@ export const IncomeDeleteDialog = ({ incomeId }: { incomeId: string }) => {
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <DeleteBtn iconOnly />
-      </AlertDialogTrigger>
+      <AlertDialogTrigger render={<DeleteBtn iconOnly />} />
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete Income Record</AlertDialogTitle>
@@ -35,11 +33,13 @@ export const IncomeDeleteDialog = ({ incomeId }: { incomeId: string }) => {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction asChild>
-            <Button variant={"destructive"} onClick={handleDelete}>
-              Confirm
-            </Button>
-          </AlertDialogAction>
+          <AlertDialogAction
+            render={
+              <Button variant={"destructive"} onClick={handleDelete}>
+                Confirm
+              </Button>
+            }
+          />
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

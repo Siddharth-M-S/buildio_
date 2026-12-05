@@ -21,9 +21,9 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Pie,
   PieChart,
+  Sector,
   XAxis,
   YAxis,
 } from "recharts";
@@ -175,14 +175,10 @@ export function ExpenseListComponent() {
                     nameKey="name"
                     innerRadius={60}
                     strokeWidth={5}
-                  >
-                    {analyticsData.categoryBreakdown.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={COLORS[index % COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
+                    shape={(props) => (
+                      <Sector {...props} fill={COLORS[props.index % COLORS.length]} />
+                    )}
+                  />
                   <ChartLegend content={<ChartLegendContent />} />
                 </PieChart>
               </ChartContainer>

@@ -1,5 +1,5 @@
-import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
 import { Button } from "@workspace/ui/components/button";
+import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
 import { Toaster } from "@workspace/ui/components/sonner";
 import { ExternalLink, House } from "lucide-react";
 import type { Metadata, Viewport } from "next";
@@ -58,17 +58,21 @@ export default function RootLayout({
               aria-label="Main navigation"
               className="flex items-center gap-2"
             >
-              <Button asChild variant="ghost" size="sm">
-                <Link href="/" aria-label="Billezy home">
-                  <House aria-hidden="true" /> Billezy
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="sm">
-                <a href="/" target="_blank" rel="noopener noreferrer">
-                  New split <ExternalLink aria-hidden="true" />
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </Button>
+              <Button variant="ghost" size="sm" nativeButton={false}
+                render={
+                  <Link href="/" aria-label="Billezy home">
+                    <House aria-hidden="true" /> Billezy
+                  </Link>
+                }
+              />
+              <Button variant="outline" size="sm" nativeButton={false}
+                render={
+                  <a href="/" target="_blank" rel="noopener noreferrer">
+                    New split <ExternalLink aria-hidden="true" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                }
+              />
             </nav>
             <ThemeToggle />
           </header>

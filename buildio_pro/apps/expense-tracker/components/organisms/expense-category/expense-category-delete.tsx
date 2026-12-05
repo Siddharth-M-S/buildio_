@@ -27,9 +27,7 @@ export const ExpenseCategoryDelete = ({
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <DeleteBtn iconOnly />
-      </AlertDialogTrigger>
+      <AlertDialogTrigger render={<DeleteBtn iconOnly />} />
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>

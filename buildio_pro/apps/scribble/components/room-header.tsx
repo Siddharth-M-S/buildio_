@@ -68,16 +68,18 @@ export function MobileRoomMenu(props: RoomHeaderProps) {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-11 shrink-0 lg:hidden"
-          aria-label="Room options"
-        >
-          <Ellipsis className="size-5" />
-        </Button>
-      </SheetTrigger>
+      <SheetTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-11 shrink-0 lg:hidden"
+            aria-label="Room options"
+          >
+            <Ellipsis className="size-5" />
+          </Button>
+        }
+      />
       <SheetContent side="bottom" className="max-h-[80dvh] gap-0 rounded-t-xl">
         <SheetHeader className="shrink-0 border-b pr-12">
           <SheetTitle className="wrap-break-word">{roomName}</SheetTitle>
@@ -93,9 +95,11 @@ export function MobileRoomMenu(props: RoomHeaderProps) {
             <UserCard roomNoun="Scribble room" />
             <ModeToggle />
             <LogoutBtn />
-            <Button asChild variant="outline" size="sm">
-              <Link href="/rooms">Back to rooms</Link>
-            </Button>
+            <Button variant="outline" size="sm" nativeButton={false}
+              render={
+                <Link href="/rooms">Back to rooms</Link>
+              }
+            />
           </div>
         </div>
       </SheetContent>
@@ -167,11 +171,13 @@ function RoomActions({
                 }
               }}
             >
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" size="sm">
-                  Stop game
-                </Button>
-              </AlertDialogTrigger>
+              <AlertDialogTrigger
+                render={
+                  <Button variant="outline" size="sm">
+                    Stop game
+                  </Button>
+                }
+              />
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Stop this game?</AlertDialogTitle>

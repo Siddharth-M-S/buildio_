@@ -15,7 +15,7 @@ import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { useMutation, useQuery } from "convex/react";
-import { useEffect, useState } from "react";
+import { isValidElement, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { getGameError } from "@/lib/game-error";
@@ -125,7 +125,11 @@ export function GameSettingsDialog({
         if (!pending) setOpen(nextOpen);
       }}
     >
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      {isValidElement(children) ? (
+        <DialogTrigger render={children} />
+      ) : (
+        <DialogTrigger>{children}</DialogTrigger>
+      )}
       <DialogContent className="flex max-h-[90dvh] max-w-md flex-col">
         <DialogHeader>
           <DialogTitle>Game Settings</DialogTitle>

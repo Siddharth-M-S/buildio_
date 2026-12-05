@@ -241,10 +241,8 @@ export function SettlementCard({
           </DialogHeader>
           {pending && <p className="font-medium">{describe(pending)}</p>}
           <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline" disabled={isSaving}>
-                Cancel
-              </Button>
+            <DialogClose render={<Button variant="outline" disabled={isSaving} />}>
+              Cancel
             </DialogClose>
             <Button onClick={savePayment} disabled={isSaving}>
               Confirm payment record

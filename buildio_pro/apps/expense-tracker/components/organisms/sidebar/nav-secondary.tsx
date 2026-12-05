@@ -36,20 +36,20 @@ export function NavSecondary({
             return (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton
-                  asChild
                   size="sm"
                   className={cn(
                     isActive
                       ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium shadow-sm"
                       : "",
                   )}
-                >
-                  <Link href={item.url} prefetch={false}>
-                    <item.icon />
-                    <span className="flex-1">{item.title}</span>
-                    <LinkStatus />
-                  </Link>
-                </SidebarMenuButton>
+                  render={
+                    <Link href={item.url} prefetch={false}>
+                      <item.icon />
+                      <span className="flex-1">{item.title}</span>
+                      <LinkStatus />
+                    </Link>
+                  }
+                />
               </SidebarMenuItem>
             );
           })}

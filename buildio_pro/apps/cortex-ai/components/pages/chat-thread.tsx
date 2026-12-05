@@ -193,9 +193,11 @@ export function ChatThreadPage({ threadId }: { threadId: string }) {
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button asChild>
-              <Link href="/dashboard/chat">Start a new chat</Link>
-            </Button>
+            <Button nativeButton={false}
+              render={
+                <Link href="/dashboard/chat">Start a new chat</Link>
+              }
+            />
           </EmptyContent>
         </Empty>
       </>

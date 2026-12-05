@@ -33,9 +33,7 @@ export default function NotesPage() {
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink asChild>
-                    <a href="/home">Home</a>
-                  </BreadcrumbLink>
+                  <BreadcrumbLink render={<a href="/home">Home</a>} />
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden md:block" />
                 <BreadcrumbItem>

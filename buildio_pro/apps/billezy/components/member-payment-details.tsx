@@ -80,18 +80,20 @@ export function MemberPaymentDetails({
         setOpen(nextOpen);
       }}
     >
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className="cursor-pointer text-muted-foreground hover:text-foreground"
-          aria-label={label}
-          title={label}
-        >
-          <QrCode aria-hidden="true" />
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="cursor-pointer text-muted-foreground hover:text-foreground"
+            aria-label={label}
+            title={label}
+          >
+            <QrCode aria-hidden="true" />
+          </Button>
+        }
+      />
       <PopoverContent aria-label={label} className="space-y-3">
         <PopoverTitle className="break-words text-sm">{label}</PopoverTitle>
         {details && !editing ? (

@@ -11,7 +11,7 @@ import { formatCurrency } from "@workspace/ui/lib/currency.utils";
 import { cn } from "@workspace/ui/lib/utils";
 import { Loader2 } from "lucide-react";
 import React from "react";
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { Pie, PieChart, ResponsiveContainer, Sector, Tooltip } from "recharts";
 
 interface CategoryData {
   name: string;
@@ -71,15 +71,10 @@ export function TopCategories({
                   outerRadius={80}
                   paddingAngle={5}
                   dataKey="totalSpent"
-                >
-                  {activeData.map((_entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
-                      strokeWidth={0}
-                    />
-                  ))}
-                </Pie>
+                  shape={(props) => (
+                    <Sector {...props} fill={COLORS[props.index % COLORS.length]} strokeWidth={0} />
+                  )}
+                />
                 <Tooltip
                   formatter={(value) => formatCurrency(value as number)}
                   contentStyle={{

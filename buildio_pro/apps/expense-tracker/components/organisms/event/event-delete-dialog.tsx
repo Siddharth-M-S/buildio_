@@ -19,9 +19,7 @@ export const EventDeleteDialog = ({ eventId }: { eventId: string }) => {
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <DeleteBtn iconOnly />
-      </AlertDialogTrigger>
+      <AlertDialogTrigger render={<DeleteBtn iconOnly />} />
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete Event</AlertDialogTitle>

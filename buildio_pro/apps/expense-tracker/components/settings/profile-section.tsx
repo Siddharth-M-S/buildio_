@@ -6,8 +6,8 @@ import React from "react";
 
 import { useSession } from "@/lib/auth-client";
 
-import { MainCard } from "./main-card";
 import { UserProfileFormComponent } from "../organisms/user";
+import { MainCard } from "./main-card";
 
 export default function ProfileSection() {
   const session = useSession();

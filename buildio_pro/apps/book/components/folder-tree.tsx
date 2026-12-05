@@ -66,17 +66,17 @@ function FolderTrigger({
     return (
       <div className="flex min-w-0 items-center pr-8 group-data-[collapsible=icon]:pr-0">
         <SidebarMenuButton
-          asChild
           isActive={pathname === href}
           tooltip={node.name}
           className="min-w-0 flex-1"
-        >
-          <Link href={href}>
-            <Icon />
-            <span className="truncate">{node.name}</span>
-            {favoriteMark}
-          </Link>
-        </SidebarMenuButton>
+          render={
+            <Link href={href}>
+              <Icon />
+              <span className="truncate">{node.name}</span>
+              {favoriteMark}
+            </Link>
+          }
+        />
         {disclosure}
       </div>
     );
@@ -86,17 +86,19 @@ function FolderTrigger({
       {/* Disclosure chevron leads the row; leaves keep an invisible spacer
           so folder icons stay aligned at every depth. */}
       {disclosure ?? <span className="size-6 shrink-0" aria-hidden />}
-      <SidebarMenuSubButton asChild isActive={pathname === href}>
-        <Link
-          href={href}
-          // Reserve room for the hover action so it never covers the label.
-          className="min-w-0 flex-1 gap-2 pr-7 text-left"
-        >
-          <Icon />
-          <span className="truncate">{node.name}</span>
-          {favoriteMark}
-        </Link>
-      </SidebarMenuSubButton>
+      <SidebarMenuSubButton isActive={pathname === href}
+        render={
+          <Link
+            href={href}
+            // Reserve room for the hover action so it never covers the label.
+            className="min-w-0 flex-1 gap-2 pr-7 text-left"
+          >
+            <Icon />
+            <span className="truncate">{node.name}</span>
+            {favoriteMark}
+          </Link>
+        }
+      />
     </div>
   );
 }

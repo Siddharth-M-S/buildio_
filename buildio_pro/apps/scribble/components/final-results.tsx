@@ -107,11 +107,13 @@ export function FinalResults({
             if (!next) setShowEntrance(false);
           }}
         >
-          <DialogTrigger asChild>
-            <Button variant="outline" size="sm" className="min-h-11 lg:min-h-0">
-              View results
-            </Button>
-          </DialogTrigger>
+          <DialogTrigger
+            render={
+              <Button variant="outline" size="sm" className="min-h-11 lg:min-h-0">
+                View results
+              </Button>
+            }
+          />
           <DialogContent
             className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-lg"
             showCloseButton={false}
@@ -203,11 +205,13 @@ export function FinalResults({
               </ul>
             </div>
             <DialogFooter className="shrink-0 flex-wrap items-stretch border-t px-4 py-3 sm:items-start">
-              <DialogClose asChild>
-                <Button variant="outline" className="min-h-11">
-                  Back to room
-                </Button>
-              </DialogClose>
+              <DialogClose
+                render={
+                  <Button variant="outline" className="min-h-11">
+                    Back to room
+                  </Button>
+                }
+              />
               <StartGameAction {...startGame} />
             </DialogFooter>
           </DialogContent>

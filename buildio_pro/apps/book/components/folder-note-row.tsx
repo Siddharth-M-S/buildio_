@@ -19,15 +19,17 @@ export function FolderNoteRow({
   const href = `/home/notes/${note.id}`;
   return (
     <SidebarMenuSubItem>
-      <SidebarMenuSubButton asChild isActive={pathname === href}>
-        <Link href={href} className="flex w-full items-center gap-2 text-left">
-          <FileTextIcon className="size-4 shrink-0" />
-          <span className="truncate">{note.title}</span>
-          {note.isFavorite ? (
-            <StarIcon className="size-3.5 shrink-0 fill-current text-amber-500" />
-          ) : null}
-        </Link>
-      </SidebarMenuSubButton>
+      <SidebarMenuSubButton isActive={pathname === href}
+        render={
+          <Link href={href} className="flex w-full items-center gap-2 text-left">
+            <FileTextIcon className="size-4 shrink-0" />
+            <span className="truncate">{note.title}</span>
+            {note.isFavorite ? (
+              <StarIcon className="size-3.5 shrink-0 fill-current text-amber-500" />
+            ) : null}
+          </Link>
+        }
+      />
     </SidebarMenuSubItem>
   );
 }

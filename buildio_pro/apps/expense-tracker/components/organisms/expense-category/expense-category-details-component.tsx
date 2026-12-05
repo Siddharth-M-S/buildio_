@@ -55,11 +55,13 @@ export function ExpenseCategoryDetailsDialog({
 
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="default" size="sm">
-          <Eye className="h-4 w-4" />
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          <Button variant="default" size="sm">
+            <Eye className="h-4 w-4" />
+          </Button>
+        }
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{category.name}</DialogTitle>

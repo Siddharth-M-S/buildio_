@@ -58,9 +58,7 @@ export function GroupView({ groupId }: { groupId: string }) {
         <p className="text-muted-foreground">
           This calculation does not exist (anymore).
         </p>
-        <Button asChild>
-          <Link href="/">Start a new calculation</Link>
-        </Button>
+        <Button nativeButton={false} render={<Link href="/">Start a new calculation</Link>} />
       </div>
     );
   }

@@ -25,17 +25,19 @@ export function ActionButton({
 }: ActionButtonProps) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant={variant}
-          size="icon-sm"
-          aria-label={label}
-          onClick={onClick}
-          disabled={disabled}
-        >
-          <Icon />
-        </Button>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <Button
+            variant={variant}
+            size="icon-sm"
+            aria-label={label}
+            onClick={onClick}
+            disabled={disabled}
+          >
+            <Icon />
+          </Button>
+        }
+      />
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   );

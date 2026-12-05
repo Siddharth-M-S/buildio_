@@ -47,11 +47,13 @@ export function EventDetails({ eventId }: EventDetailsProps) {
 
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="default" size="sm">
-          <Eye className="h-4 w-4" />
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          <Button variant="default" size="sm">
+            <Eye className="h-4 w-4" />
+          </Button>
+        }
+      />
       <DialogContent className="w-full min-w-6xl">
         <DialogTitle>{event.name}</DialogTitle>
         <DialogDescription>
@@ -178,9 +180,7 @@ export function EventDetails({ eventId }: EventDetailsProps) {
         </Tabs>
 
         <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline">Close</Button>
-          </DialogClose>
+          <DialogClose render={<Button variant="outline">Close</Button>} />
         </DialogFooter>
       </DialogContent>
     </Dialog>

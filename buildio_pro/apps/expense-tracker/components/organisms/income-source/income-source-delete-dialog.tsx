@@ -20,9 +20,7 @@ export function IncomeSourceDeleteDialog({ sourceId }: { sourceId: string }) {
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <DeleteBtn iconOnly />
-      </AlertDialogTrigger>
+      <AlertDialogTrigger render={<DeleteBtn iconOnly />} />
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -34,15 +32,17 @@ export function IncomeSourceDeleteDialog({ sourceId }: { sourceId: string }) {
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
 
-          <AlertDialogAction asChild>
-            <Button
-              onClick={() => deleteMutation.mutate({ sourceId })}
-              disabled={deleteMutation.isPending}
-              variant="destructive"
-            >
-              Confirm
-            </Button>
-          </AlertDialogAction>
+          <AlertDialogAction
+            render={
+              <Button
+                onClick={() => deleteMutation.mutate({ sourceId })}
+                disabled={deleteMutation.isPending}
+                variant="destructive"
+              >
+                Confirm
+              </Button>
+            }
+          />
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

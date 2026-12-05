@@ -33,11 +33,13 @@ export function AgentDetailPage({ agentId }: { agentId: string }) {
         actions={
           agent ? (
             <>
-              <Button asChild>
-                <Link href={`/dashboard/agent/${agent.id}/playground`}>
-                  Open playground
-                </Link>
-              </Button>
+              <Button nativeButton={false}
+                render={
+                  <Link href={`/dashboard/agent/${agent.id}/playground`}>
+                    Open playground
+                  </Link>
+                }
+              />
               {agent.status === "deployed" ? (
                 <Button
                   variant="outline"

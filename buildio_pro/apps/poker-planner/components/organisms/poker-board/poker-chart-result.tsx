@@ -5,7 +5,7 @@ import {
   ChartTooltipContent,
 } from "@workspace/ui/components/chart";
 import type { ComponentProps } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, XAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Rectangle, XAxis } from "recharts";
 
 const chartConfig = {
   value: {
@@ -53,14 +53,16 @@ export function PokerResultChart({
             />
           }
         />
-        <Bar dataKey="value" radius={8}>
-          {chartData.map(({ name, value }) => (
-            <Cell
-              key={name}
-              fill={value === maxVotes ? "var(--primary)" : "var(--secondary)"}
+        <Bar
+          dataKey="value"
+          radius={8}
+          shape={(props) => (
+            <Rectangle
+              {...props}
+              fill={props.value === maxVotes ? "var(--primary)" : "var(--secondary)"}
             />
-          ))}
-        </Bar>
+          )}
+        />
       </BarChart>
     </ChartContainer>
   );

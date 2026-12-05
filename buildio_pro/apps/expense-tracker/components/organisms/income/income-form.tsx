@@ -103,13 +103,15 @@ export function IncomeForm({ mode, incomeId, initialValues }: IncomeFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {mode === "create" ? (
-          <Button size={"sm"}>+ Add Income</Button>
-        ) : (
-          <EditBtn iconOnly />
-        )}
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          mode === "create" ? (
+            <Button size={"sm"}>+ Add Income</Button>
+          ) : (
+            <EditBtn iconOnly />
+          )
+        }
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>

@@ -51,17 +51,19 @@ export function TransactionsFilterPopover({
 }: TransactionsFilterPopoverProps) {
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5">
-          <SlidersHorizontal className="size-3.5" />
-          Filters
-          {advancedFilterCount > 0 && (
-            <span className="inline-flex size-4.5 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
-              {advancedFilterCount}
-            </span>
-          )}
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button variant="outline" size="sm" className="gap-1.5">
+            <SlidersHorizontal className="size-3.5" />
+            Filters
+            {advancedFilterCount > 0 && (
+              <span className="inline-flex size-4.5 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                {advancedFilterCount}
+              </span>
+            )}
+          </Button>
+        }
+      />
       <PopoverContent align="end" className="w-96 p-4">
         <div className="grid grid-cols-2 gap-x-3 gap-y-3">
           <FilterSelect

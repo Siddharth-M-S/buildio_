@@ -38,12 +38,14 @@ export const EventExpenseLinkForm = ({ eventId }: { eventId: string }) => {
 
   return (
     <Dialog open={addExpenseDialogOpen} onOpenChange={setAddExpenseDialogOpen}>
-      <DialogTrigger asChild>
-        <Button size={"sm"}>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Expenses
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          <Button size={"sm"}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add Expenses
+          </Button>
+        }
+      />
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Add Expenses to Event</DialogTitle>

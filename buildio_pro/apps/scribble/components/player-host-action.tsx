@@ -58,16 +58,18 @@ export function PlayerHostAction({
         }
       }}
     >
-      <AlertDialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className="shrink-0"
-          aria-label={`Make ${guest.name} host`}
-        >
-          Make host
-        </Button>
-      </AlertDialogTrigger>
+      <AlertDialogTrigger
+        render={
+          <Button
+            size="sm"
+            variant="outline"
+            className="shrink-0"
+            aria-label={`Make ${guest.name} host`}
+          >
+            Make host
+          </Button>
+        }
+      />
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Make {guest.name} the host?</AlertDialogTitle>

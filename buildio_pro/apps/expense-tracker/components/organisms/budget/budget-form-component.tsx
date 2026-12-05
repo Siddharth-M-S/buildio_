@@ -104,10 +104,7 @@ export function BudgetFormComponent({
     validators: {
       onSubmit: ({ value }) => {
         const result = budgetFormSchema.safeParse(value);
-        if (!result.success) {
-          return result.error.format();
-        }
-        return undefined;
+        return result.success ? undefined : z.treeifyError(result.error);
       },
     },
     onSubmit: async ({ value }) => {

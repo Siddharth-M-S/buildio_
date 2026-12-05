@@ -75,9 +75,7 @@ export function OverlaysMenusSection() {
     >
       <Example title="DropdownMenu" description="Items, checkbox items, shortcuts and groups.">
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">Open menu</Button>
-          </DropdownMenuTrigger>
+          <DropdownMenuTrigger render={<Button variant="outline">Open menu</Button>} />
           <DropdownMenuContent className="w-56">
             <DropdownMenuLabel>Appearance</DropdownMenuLabel>
             <DropdownMenuCheckboxItem

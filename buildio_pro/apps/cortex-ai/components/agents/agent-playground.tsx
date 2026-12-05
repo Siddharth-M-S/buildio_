@@ -130,9 +130,11 @@ export function AgentPlayground({
           <span className="text-sm font-medium">
             {agentName} · playground
           </span>
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/dashboard/agent/${agentId}`}>Back to agent</Link>
-          </Button>
+          <Button variant="ghost" size="sm" nativeButton={false}
+            render={
+              <Link href={`/dashboard/agent/${agentId}`}>Back to agent</Link>
+            }
+          />
         </div>
         <MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
           <MessageScroller className="min-h-0 flex-1">

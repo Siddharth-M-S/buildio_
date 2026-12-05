@@ -13,9 +13,7 @@ export default function Page() {
       <main className="flex flex-1 flex-col items-center justify-center px-4 text-center">
         <h1 className="mb-4 text-5xl font-extrabold tracking-tight">Book</h1>
         <p className="mb-6 text-lg text-muted-foreground">Track what you read.</p>
-        <Button asChild size="lg">
-          <Link href="/home">Open my library</Link>
-        </Button>
+        <Button size="lg" nativeButton={false} render={<Link href="/home">Open my library</Link>} />
       </main>
       <MoreAppsFooter current="book" />
       <footer className="border-t border-border p-4 text-center text-sm text-muted-foreground">

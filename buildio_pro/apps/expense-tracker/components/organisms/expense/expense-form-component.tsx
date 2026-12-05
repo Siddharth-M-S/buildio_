@@ -91,10 +91,7 @@ export function ExpenseFormComponent({
     validators: {
       onSubmit: ({ value }) => {
         const result = expenseFormSchema.safeParse(value);
-        if (!result.success) {
-          return result.error.format();
-        }
-        return undefined;
+        return result.success ? undefined : z.treeifyError(result.error);
       },
     },
     onSubmit: async ({ value }) => {
@@ -137,13 +134,15 @@ export function ExpenseFormComponent({
 
   return (
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-      <DialogTrigger asChild>
-        {mode === "create" ? (
-          <Button size={"sm"}>+ Add Expense</Button>
-        ) : (
-          <EditBtn iconOnly />
-        )}
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          mode === "create" ? (
+            <Button size={"sm"}>+ Add Expense</Button>
+          ) : (
+            <EditBtn iconOnly />
+          )
+        }
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
@@ -199,11 +198,13 @@ export function ExpenseFormComponent({
         </form>
 
         <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="outline">
-              Cancel
-            </Button>
-          </DialogClose>
+          <DialogClose
+            render={
+              <Button type="button" variant="outline">
+                Cancel
+              </Button>
+            }
+          />
 
           <Button
             type="submit"

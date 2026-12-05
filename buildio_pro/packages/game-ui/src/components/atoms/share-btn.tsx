@@ -24,12 +24,14 @@ export function ShareBtn({ children, ...props }: Readonly<ShareBtnProps>) {
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button onClick={handleCopyLink} className="cursor-pointer" {...props}>
-          <Share2 />
-          {children}
-        </Button>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <Button onClick={handleCopyLink} className="cursor-pointer" {...props}>
+            <Share2 />
+            {children}
+          </Button>
+        }
+      />
       <TooltipContent>
         <p>Click to share</p>
       </TooltipContent>

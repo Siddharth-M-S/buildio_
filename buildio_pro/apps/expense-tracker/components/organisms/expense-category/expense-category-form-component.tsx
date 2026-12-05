@@ -66,10 +66,7 @@ export function ExpenseCategoryFormComponent({
     validators: {
       onSubmit: ({ value }) => {
         const result = categoryFormSchema.safeParse(value);
-        if (!result.success) {
-          return result.error.format();
-        }
-        return undefined;
+        return result.success ? undefined : z.treeifyError(result.error);
       },
     },
     onSubmit: async ({ value }) => {
@@ -132,13 +129,15 @@ export function ExpenseCategoryFormDialog(props: ExpenseCategoryFormProps) {
   const { mode } = props;
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        {mode === "create" ? (
-          <Button variant="default">Create Category</Button>
-        ) : (
-          <EditBtn iconOnly />
-        )}
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          mode === "create" ? (
+            <Button variant="default">Create Category</Button>
+          ) : (
+            <EditBtn iconOnly />
+          )
+        }
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>

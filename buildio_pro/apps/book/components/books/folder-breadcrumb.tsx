@@ -54,23 +54,21 @@ export function FolderBreadcrumb({
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem className="hidden md:block">
-          <BreadcrumbLink asChild>
-            <Link href="/home">Home</Link>
-          </BreadcrumbLink>
+          <BreadcrumbLink render={<Link href="/home">Home</Link>} />
         </BreadcrumbItem>
         <BreadcrumbSeparator className="hidden md:block" />
         <BreadcrumbItem>
-          <BreadcrumbLink asChild>
-            <Link href="/home/notes">Notes</Link>
-          </BreadcrumbLink>
+          <BreadcrumbLink render={<Link href="/home/notes">Notes</Link>} />
         </BreadcrumbItem>
         {chain.map((folder) => (
           <span key={folder.id} className="contents">
             <BreadcrumbSeparator className="hidden md:block" />
             <BreadcrumbItem className="hidden md:block">
-              <BreadcrumbLink asChild>
-                <Link href={`/home/notes/f/${folder.id}`}>{folder.name}</Link>
-              </BreadcrumbLink>
+              <BreadcrumbLink
+                render={
+                  <Link href={`/home/notes/f/${folder.id}`}>{folder.name}</Link>
+                }
+              />
             </BreadcrumbItem>
           </span>
         ))}

@@ -70,9 +70,7 @@ export function OverlaysSection() {
     >
       <Example title="Dialog">
         <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline">Open dialog</Button>
-          </DialogTrigger>
+          <DialogTrigger render={<Button variant="outline">Open dialog</Button>} />
           <DialogContent className="max-w-sm">
             <DialogHeader>
               <DialogTitle>Edit profile</DialogTitle>
@@ -81,12 +79,8 @@ export function OverlaysSection() {
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="outline">Cancel</Button>
-              </DialogClose>
-              <DialogClose asChild>
-                <Button>Save changes</Button>
-              </DialogClose>
+              <DialogClose render={<Button variant="outline">Cancel</Button>} />
+              <DialogClose render={<Button>Save changes</Button>} />
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -94,9 +88,7 @@ export function OverlaysSection() {
 
       <Example title="AlertDialog" description="Interruptive confirmation modal.">
         <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="destructive">Delete workspace</Button>
-          </AlertDialogTrigger>
+          <AlertDialogTrigger render={<Button variant="destructive">Delete workspace</Button>} />
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -105,12 +97,8 @@ export function OverlaysSection() {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel asChild>
-                <Button variant="outline">Cancel</Button>
-              </AlertDialogCancel>
-              <AlertDialogAction asChild>
-                <Button variant="destructive">Delete</Button>
-              </AlertDialogAction>
+              <AlertDialogCancel render={<Button variant="outline">Cancel</Button>} />
+              <AlertDialogAction render={<Button variant="destructive">Delete</Button>} />
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
@@ -118,9 +106,7 @@ export function OverlaysSection() {
 
       <Example title="Sheet" description={'Side panel — side="right" shown here.'}>
         <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="outline">Open sheet</Button>
-          </SheetTrigger>
+          <SheetTrigger render={<Button variant="outline">Open sheet</Button>} />
           <SheetContent side="right">
             <SheetHeader>
               <SheetTitle>Settings</SheetTitle>
@@ -151,9 +137,7 @@ export function OverlaysSection() {
 
       <Example title="Popover">
         <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline">Open popover</Button>
-          </PopoverTrigger>
+          <PopoverTrigger render={<Button variant="outline">Open popover</Button>} />
           <PopoverContent className="w-64">
             <div className="space-y-2 text-sm">
               <p className="font-medium">Dimensions</p>
@@ -169,17 +153,17 @@ export function OverlaysSection() {
         <TooltipProvider>
           <div className="flex gap-2">
             <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline">Hover me</Button>
-              </TooltipTrigger>
+              <TooltipTrigger render={<Button variant="outline">Hover me</Button>} />
               <TooltipContent>Default tooltip</TooltipContent>
             </Tooltip>
             <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" aria-label="Warnings">
-                  <CircleAlertIcon />
-                </Button>
-              </TooltipTrigger>
+              <TooltipTrigger
+                render={
+                  <Button variant="ghost" aria-label="Warnings">
+                    <CircleAlertIcon />
+                  </Button>
+                }
+              />
               <TooltipContent side="bottom">Icon-only button</TooltipContent>
             </Tooltip>
           </div>

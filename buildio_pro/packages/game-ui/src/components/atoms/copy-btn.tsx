@@ -44,7 +44,7 @@ export function CopyBtn({
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      <TooltipTrigger render={button} />
       <TooltipContent>
         <p>{tooltipText ?? "Click to copy"}</p>
       </TooltipContent>

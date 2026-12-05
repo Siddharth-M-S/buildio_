@@ -88,13 +88,15 @@ export function IncomeSourceForm({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {mode === "create" ? (
-          <Button size={"sm"}>+ Add Income Source</Button>
-        ) : (
-          <EditBtn iconOnly />
-        )}
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          mode === "create" ? (
+            <Button size={"sm"}>+ Add Income Source</Button>
+          ) : (
+            <EditBtn iconOnly />
+          )
+        }
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>

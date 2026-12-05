@@ -163,13 +163,15 @@ export function EventForm({ mode, eventId, initialValues }: EventFormProps) {
 
   return (
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-      <DialogTrigger asChild>
-        {mode === "create" ? (
-          <Button size={"sm"}>Create Event</Button>
-        ) : (
-          <EditBtn iconOnly />
-        )}
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          mode === "create" ? (
+            <Button size={"sm"}>Create Event</Button>
+          ) : (
+            <EditBtn iconOnly />
+          )
+        }
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
@@ -248,11 +250,13 @@ export function EventForm({ mode, eventId, initialValues }: EventFormProps) {
           </FieldGroup>
         </form>
         <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline" disabled={isSubmitDisabled}>
-              Close
-            </Button>
-          </DialogClose>
+          <DialogClose
+            render={
+              <Button variant="outline" disabled={isSubmitDisabled}>
+                Close
+              </Button>
+            }
+          />
           <SubmitBtn
             loading={isSubmitting}
             disabled={isSubmitDisabled}

@@ -67,17 +67,19 @@ export function WishItemRow({
         {onRemove && (
           <TooltipProvider>
             <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => onRemove(item._id)}
-                  className="cursor-pointer shrink-0 hover:text-destructive"
-                  aria-label="Delete item"
-                >
-                  <Trash2 />
-                </Button>
-              </TooltipTrigger>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => onRemove(item._id)}
+                    className="cursor-pointer shrink-0 hover:text-destructive"
+                    aria-label="Delete item"
+                  >
+                    <Trash2 />
+                  </Button>
+                }
+              />
               <TooltipContent side="top">Delete</TooltipContent>
             </Tooltip>
           </TooltipProvider>

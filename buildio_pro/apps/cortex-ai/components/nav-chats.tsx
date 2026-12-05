@@ -109,16 +109,16 @@ export function NavChats() {
                     </SidebarMenuButton>
                   ) : (
                     <SidebarMenuButton
-                      asChild
                       isActive={thread.id === activeId}
-                    >
-                      <Link href={`/dashboard/chat/${thread.id}`}>
-                        <MessageSquareIcon />
-                        <span className="truncate">
-                          {thread.title ?? "New chat"}
-                        </span>
-                      </Link>
-                    </SidebarMenuButton>
+                      render={
+                        <Link href={`/dashboard/chat/${thread.id}`}>
+                          <MessageSquareIcon />
+                          <span className="truncate">
+                            {thread.title ?? "New chat"}
+                          </span>
+                        </Link>
+                      }
+                    />
                   )}
 
                   {showDeleted ? (
@@ -132,15 +132,17 @@ export function NavChats() {
                     </SidebarMenuAction>
                   ) : (
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <SidebarMenuAction
-                          showOnHover
-                          className="data-popup-open:bg-muted"
-                        >
-                          <MoreHorizontalIcon />
-                          <span className="sr-only">More</span>
-                        </SidebarMenuAction>
-                      </DropdownMenuTrigger>
+                      <DropdownMenuTrigger
+                        render={
+                          <SidebarMenuAction
+                            showOnHover
+                            className="data-popup-open:bg-muted"
+                          >
+                            <MoreHorizontalIcon />
+                            <span className="sr-only">More</span>
+                          </SidebarMenuAction>
+                        }
+                      />
                       <DropdownMenuContent align="start" className="w-fit">
                         <DropdownMenuItem
                           variant="destructive"

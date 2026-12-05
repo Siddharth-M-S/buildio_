@@ -51,18 +51,22 @@ export function LogoutBtn() {
   return (
     <Tooltip>
       <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              className={buttonClassName}
-              style={buttonStyle}
-            >
-              <Power />
-            </Button>
-          </TooltipTrigger>
-        </AlertDialogTrigger>
+        <AlertDialogTrigger
+          render={
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className={buttonClassName}
+                  style={buttonStyle}
+                >
+                  <Power />
+                </Button>
+              }
+            />
+          }
+        />
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>

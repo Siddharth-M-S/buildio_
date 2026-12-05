@@ -194,17 +194,19 @@ export function ExtractionReviewDialog({
         <DialogFooter className="shrink-0 items-center gap-2 border-t bg-background px-6 py-4 sm:justify-between">
           <div className="flex items-center gap-2">
             <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-destructive"
-                  disabled={deleteExtraction.isPending}
-                >
-                  <Trash2 data-icon="inline-start" />
-                  Delete
-                </Button>
-              </AlertDialogTrigger>
+              <AlertDialogTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-destructive"
+                    disabled={deleteExtraction.isPending}
+                  >
+                    <Trash2 data-icon="inline-start" />
+                    Delete
+                  </Button>
+                }
+              />
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete extraction?</AlertDialogTitle>

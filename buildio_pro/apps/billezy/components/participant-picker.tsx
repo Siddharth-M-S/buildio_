@@ -43,18 +43,20 @@ export function ParticipantPicker({
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={disabled}
-          className="h-9 shrink-0 cursor-pointer gap-1.5"
-        >
-          <Users className="size-4" />
-          <span className="text-xs">{label}</span>
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            className="h-9 shrink-0 cursor-pointer gap-1.5"
+          >
+            <Users className="size-4" />
+            <span className="text-xs">{label}</span>
+          </Button>
+        }
+      />
       <PopoverContent align="end" className="w-52 p-2">
         <div className="space-y-1">
           {members.map((member) => (

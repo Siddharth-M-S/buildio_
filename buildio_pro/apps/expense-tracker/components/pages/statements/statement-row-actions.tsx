@@ -75,15 +75,17 @@ export function StatementRowActions({
       {typeof statement.supersededTransactionsCount === "number" &&
         statement.supersededTransactionsCount > 0 && (
           <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                title="Delete superseded transactions from older extractions"
-              >
-                <ArchiveX className="size-4" />
-              </Button>
-            </AlertDialogTrigger>
+            <AlertDialogTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="icon"
+                  title="Delete superseded transactions from older extractions"
+                >
+                  <ArchiveX className="size-4" />
+                </Button>
+              }
+            />
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>
@@ -127,11 +129,13 @@ export function StatementRowActions({
       </Button>
 
       <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="outline" size="icon">
-            <Trash2 className="size-4" />
-          </Button>
-        </AlertDialogTrigger>
+        <AlertDialogTrigger
+          render={
+            <Button variant="outline" size="icon">
+              <Trash2 className="size-4" />
+            </Button>
+          }
+        />
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>

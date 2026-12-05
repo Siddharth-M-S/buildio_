@@ -81,11 +81,13 @@ export function FormsPickersSection() {
             <div className="flex flex-col items-center gap-2 text-center">
               <UploadIcon className="size-5 text-muted-foreground" />
               <p className="text-sm font-medium">Drag & drop files here</p>
-              <FileUploadTrigger asChild>
-                <Button variant="outline" size="sm">
-                  Browse files
-                </Button>
-              </FileUploadTrigger>
+              <FileUploadTrigger
+                render={
+                  <Button variant="outline" size="sm">
+                    Browse files
+                  </Button>
+                }
+              />
               <p className="text-xs text-muted-foreground">
                 Up to 3 files · images and PDF
               </p>
@@ -96,11 +98,13 @@ export function FormsPickersSection() {
               <FileUploadItem key={file.name} value={file} className="gap-3 rounded-md border p-2">
                 <FileUploadItemPreview className="size-9" />
                 <FileUploadItemMetadata size="sm" />
-                <FileUploadItemDelete asChild>
-                  <Button variant="ghost" size="icon-xs" aria-label={`Delete ${file.name}`}>
-                    ×
-                  </Button>
-                </FileUploadItemDelete>
+                <FileUploadItemDelete
+                  render={
+                    <Button variant="ghost" size="icon-xs" aria-label={`Delete ${file.name}`}>
+                      ×
+                    </Button>
+                  }
+                />
               </FileUploadItem>
             ))}
           </FileUploadList>

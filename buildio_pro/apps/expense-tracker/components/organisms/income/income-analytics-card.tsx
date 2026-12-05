@@ -21,9 +21,9 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Pie,
   PieChart,
+  Sector,
   XAxis,
   YAxis,
 } from "recharts";
@@ -162,14 +162,10 @@ export const IncomeAnalyticsCard = () => {
                     nameKey="source"
                     innerRadius={60}
                     strokeWidth={5}
-                  >
-                    {analyticsData.sourceBreakdown.map((entry, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={COLORS[index % COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
+                    shape={(props) => (
+                      <Sector {...props} fill={COLORS[props.index % COLORS.length]} />
+                    )}
+                  />
                   <ChartLegend content={<ChartLegendContent />} />
                 </PieChart>
               </ChartContainer>

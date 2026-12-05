@@ -1,7 +1,5 @@
 "use client";
 
-/* eslint-disable @typescript-eslint/no-deprecated -- SidebarMenuButton exposes link composition through asChild. */
-
 import { PageTransition } from "@workspace/ui/components/animate-ui/components/page-transition";
 import {
   Avatar,
@@ -83,14 +81,18 @@ function WorkspaceSidebar({
       <SidebarHeader className="px-3 pt-4 pb-5">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild size="lg" tooltip="E2E PMS">
-              <Link href="/dashboard" onClick={closeMobileMenu}>
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <Layers3 className="size-4" />
-                </span>
-                <span className="truncate font-semibold">E2E PMS</span>
-              </Link>
-            </SidebarMenuButton>
+            <SidebarMenuButton
+              size="lg"
+              tooltip="E2E PMS"
+              render={
+                <Link href="/dashboard" onClick={closeMobileMenu}>
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                    <Layers3 className="size-4" />
+                  </span>
+                  <span className="truncate font-semibold">E2E PMS</span>
+                </Link>
+              }
+            />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
@@ -107,20 +109,20 @@ function WorkspaceSidebar({
               return (
                 <SidebarMenuItem key={href}>
                   <SidebarMenuButton
-                    asChild
                     isActive={index === activeIndex}
                     tooltip={label}
                     className="pms-nav-link data-[active=true]:bg-transparent"
-                  >
-                    <Link
-                      href={href}
-                      aria-current={pathname === href ? "page" : undefined}
-                      onClick={closeMobileMenu}
-                    >
-                      <Icon />
-                      <span>{label}</span>
-                    </Link>
-                  </SidebarMenuButton>
+                    render={
+                      <Link
+                        href={href}
+                        aria-current={pathname === href ? "page" : undefined}
+                        onClick={closeMobileMenu}
+                      >
+                        <Icon />
+                        <span>{label}</span>
+                      </Link>
+                    }
+                  />
                 </SidebarMenuItem>
               );
             })}

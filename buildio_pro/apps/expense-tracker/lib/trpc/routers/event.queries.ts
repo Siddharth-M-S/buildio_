@@ -3,14 +3,14 @@ import { and, asc, count, desc, eq } from "drizzle-orm";
 
 import { protectedProcedure } from "../init";
 import {
+  calculatePagination,
+  createPaginationMeta,
+} from "../schemas/pagination.schema";
+import {
   eventIdInput,
   listEventsInput,
   numericToNumber,
 } from "./event.schemas";
-import {
-  calculatePagination,
-  createPaginationMeta,
-} from "../schemas/pagination.schema";
 
 export const listStatuses = protectedProcedure.query(async ({ ctx }) => {
   return ctx.db.query.eventStatus.findMany({

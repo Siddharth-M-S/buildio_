@@ -38,15 +38,17 @@ export function DocumentIngestErrorBadge({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Badge
-          variant="outline"
-          className="cursor-pointer gap-1 border-destructive/40 text-xs text-destructive"
-        >
-          <AlertTriangle className="size-3" />
-          Ingest failed
-        </Badge>
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          <Badge
+            variant="outline"
+            className="cursor-pointer gap-1 border-destructive/40 text-xs text-destructive"
+          >
+            <AlertTriangle className="size-3" />
+            Ingest failed
+          </Badge>
+        }
+      />
       <PopoverContent align="start" className="w-80">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-1.5 text-sm font-medium">

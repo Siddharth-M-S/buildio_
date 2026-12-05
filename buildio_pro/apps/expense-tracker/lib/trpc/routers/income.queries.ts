@@ -3,15 +3,15 @@ import { and, count, desc, eq } from "drizzle-orm";
 
 import { protectedProcedure } from "../init";
 import {
+  calculatePagination,
+  createPaginationMeta,
+} from "../schemas/pagination.schema";
+import {
   incomeIdInput,
   listIncomesInput,
   numericToNumber,
   toIncomeDto,
 } from "./income.schemas";
-import {
-  calculatePagination,
-  createPaginationMeta,
-} from "../schemas/pagination.schema";
 
 export const listIncomes = protectedProcedure
   .input(listIncomesInput)

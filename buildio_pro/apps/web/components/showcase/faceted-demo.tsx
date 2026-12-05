@@ -43,14 +43,16 @@ export function FacetedSingleDemo() {
 
   return (
     <Faceted value={status} onValueChange={(value) => setStatus(value)}>
-      <FacetedTrigger asChild>
-        <Button variant="outline" className="w-full font-normal">
-          <FacetedBadgeList
-            options={statusOptions}
-            placeholder="Select status..."
-          />
-        </Button>
-      </FacetedTrigger>
+      <FacetedTrigger
+        render={
+          <Button variant="outline" className="w-full font-normal">
+            <FacetedBadgeList
+              options={statusOptions}
+              placeholder="Select status..."
+            />
+          </Button>
+        }
+      />
       <FacetedContent>
         <FacetedInput placeholder="Search statuses..." />
         <FacetedList>
@@ -77,14 +79,16 @@ export function FacetedMultipleDemo() {
       value={tech}
       onValueChange={(value) => setTech(value ?? [])}
     >
-      <FacetedTrigger asChild>
-        <Button variant="outline" className="w-full font-normal">
-          <FacetedBadgeList
-            options={techOptions}
-            placeholder="Select technologies..."
-          />
-        </Button>
-      </FacetedTrigger>
+      <FacetedTrigger
+        render={
+          <Button variant="outline" className="w-full font-normal">
+            <FacetedBadgeList
+              options={techOptions}
+              placeholder="Select technologies..."
+            />
+          </Button>
+        }
+      />
       <FacetedContent>
         <FacetedInput placeholder="Search technologies..." />
         <FacetedList>

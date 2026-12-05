@@ -13,18 +13,16 @@ import { ConfettiSideCannons } from "./reaction-collection";
 export function ReactionsMenu() {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm">
-          <EllipsisVertical />
-        </Button>
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger
+        render={
+          <Button variant="ghost" size="icon-sm">
+            <EllipsisVertical />
+          </Button>
+        }
+      />
       <DropdownMenuContent className="flex flex-col gap-1">
-        <DropdownMenuItem asChild>
-          <ConfettiSideCannons />
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Fireworks />
-        </DropdownMenuItem>
+        <DropdownMenuItem render={<ConfettiSideCannons />} />
+        <DropdownMenuItem render={<Fireworks />} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -54,21 +54,21 @@ export function NavMain({
               render={
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    asChild
                     tooltip={item.title}
                     className={cn(
                       isActive &&
                         "bg-sidebar-accent text-sidebar-accent-foreground font-medium shadow-sm",
                     )}
-                  >
-                    <Link href={item.url}>
-                      <item.icon
-                        className={cn("font-semibold", isActive && "")}
-                      />
-                      <span className="flex-1">{item.title}</span>
-                      <LinkStatus />
-                    </Link>
-                  </SidebarMenuButton>
+                    render={
+                      <Link href={item.url}>
+                        <item.icon
+                          className={cn("font-semibold", isActive && "")}
+                        />
+                        <span className="flex-1">{item.title}</span>
+                        <LinkStatus />
+                      </Link>
+                    }
+                  />
                   {item.items?.length ? (
                     <>
                       <CollapsibleTrigger
@@ -83,11 +83,13 @@ export function NavMain({
                         <SidebarMenuSub>
                           {item.items?.map((subItem) => (
                             <SidebarMenuSubItem key={subItem.title}>
-                              <SidebarMenuSubButton asChild>
-                                <a href={subItem.url}>
-                                  <span>{subItem.title}</span>
-                                </a>
-                              </SidebarMenuSubButton>
+                              <SidebarMenuSubButton
+                                render={
+                                  <a href={subItem.url}>
+                                    <span>{subItem.title}</span>
+                                  </a>
+                                }
+                              />
                             </SidebarMenuSubItem>
                           ))}
                         </SidebarMenuSub>

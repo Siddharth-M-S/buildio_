@@ -84,7 +84,7 @@ export function PromptInputDemo() {
                 <PromptInputActionMenuContent>
                   <PromptInputActionAddAttachments />
                   <PromptInputActionMenuItem
-                    onSelect={() =>
+                    onClick={() =>
                       toast("Command palette is not wired in this demo")
                     }
                   >

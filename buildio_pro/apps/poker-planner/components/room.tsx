@@ -40,7 +40,8 @@ function RoomList() {
     return null;
   }
 
-  const joinedRoomsList = joinedRooms?.rooms ?? [];
+  // Convex returns joined rooms oldest first, so reverse them for this recent-first list.
+  const joinedRoomsList = [...(joinedRooms?.rooms ?? [])].reverse();
   const createdRoomsList = createdRooms?.rooms ?? [];
 
   return (

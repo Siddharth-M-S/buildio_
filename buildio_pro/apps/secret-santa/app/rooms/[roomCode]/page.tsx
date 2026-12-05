@@ -67,9 +67,11 @@ function RoomEntryStatus({
           </Button>
         )}
         {exitHref === "/rooms" && (
-          <Button asChild variant="outline">
-            <Link href="/rooms">Back to rooms</Link>
-          </Button>
+          <Button variant="outline" nativeButton={false}
+            render={
+              <Link href="/rooms">Back to rooms</Link>
+            }
+          />
         )}
       </div>
     </div>

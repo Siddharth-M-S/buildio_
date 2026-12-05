@@ -46,17 +46,17 @@ export function PokerBoardHeader({ roomName }: { roomName?: string }) {
         style={{ animationDelay: "70ms", animationFillMode: "backwards" }}
       >
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon-sm" aria-label="Room actions">
-              <Menu />
-            </Button>
-          </DropdownMenuTrigger>
+          <DropdownMenuTrigger
+            render={
+              <Button variant="outline" size="icon-sm" aria-label="Room actions">
+                <Menu />
+              </Button>
+            }
+          />
           <DropdownMenuContent align="end">
-            <DropdownMenuItem asChild>
-              <Link href="/room">Leave Room</Link>
-            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/room">Leave Room</Link>} />
             <DropdownMenuItem
-              onSelect={async () => {
+              onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(roomCode as string);
                   toast.success("Copied to clipboard");
@@ -69,7 +69,7 @@ export function PokerBoardHeader({ roomName }: { roomName?: string }) {
               Copy Room Code
             </DropdownMenuItem>
             <DropdownMenuItem
-              onSelect={async () => {
+              onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(window.location.href);
                   toast.success("Share link copied");

@@ -116,11 +116,13 @@ export function GroupHeader({
                 disabled={isRenaming}
               />
               <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="outline" type="button">
-                    Cancel
-                  </Button>
-                </DialogClose>
+                <DialogClose
+                  render={
+                    <Button variant="outline" type="button">
+                      Cancel
+                    </Button>
+                  }
+                />
                 <Button type="submit" disabled={isRenaming || !newName.trim()}>
                   Save
                 </Button>
@@ -137,15 +139,17 @@ export function GroupHeader({
           <Share2 /> Share
         </Button>
         <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-          <DialogTrigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="cursor-pointer text-destructive hover:text-destructive"
-            >
-              Delete
-            </Button>
-          </DialogTrigger>
+          <DialogTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="cursor-pointer text-destructive hover:text-destructive"
+              >
+                Delete
+              </Button>
+            }
+          />
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Delete this group?</DialogTitle>
@@ -155,9 +159,7 @@ export function GroupHeader({
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="outline">Cancel</Button>
-              </DialogClose>
+              <DialogClose render={<Button variant="outline">Cancel</Button>} />
               <Button
                 variant="destructive"
                 onClick={handleDelete}
