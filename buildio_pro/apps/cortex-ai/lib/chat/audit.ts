@@ -83,8 +83,8 @@ export async function recordChatAudit(input: ChatAuditInput): Promise<void> {
     toolCalls: event.toolCalls ?? null,
     toolResults: event.toolResults ?? null,
     warnings: event.warnings ?? null,
-    rawRequest: event.request ?? null,
-    rawResponse: event.response ?? null,
+    rawRequest: event.finalStep.request ?? null,
+    rawResponse: event.finalStep.response ?? null,
     ...guardrailColumns(input.guardrail),
   });
 }

@@ -1,4 +1,4 @@
-import { generateObject, type FilePart, type TextPart } from "ai";
+import { generateText, Output, type FilePart, type TextPart } from "ai";
 import { z } from "zod";
 
 import {
@@ -105,10 +105,10 @@ export async function suggestTemplateFromDocument({
   const parts = capSampleText(
     buildDocumentParts(classifyDocumentFile(filename, bytes)),
   );
-  const { object } = await generateObject({
+  const { output: object } = await generateText({
     model,
-    schema: suggestionSchema,
-    system: SYSTEM_PROMPT,
+    output: Output.object({ schema: suggestionSchema }),
+    instructions: SYSTEM_PROMPT,
     messages: [
       {
         role: "user",

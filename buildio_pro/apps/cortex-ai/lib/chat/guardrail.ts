@@ -1,4 +1,4 @@
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { z } from "zod";
 
 /** Ordered risk levels reported by the guardrail. */
@@ -130,10 +130,10 @@ export async function scanUserQuery(query: string): Promise<GuardrailResult> {
   }
 
   try {
-    const { object } = await generateObject({
+    const { output: object } = await generateText({
       model,
-      schema: guardrailSchema,
-      system: GUARDRAIL_SYSTEM,
+      output: Output.object({ schema: guardrailSchema }),
+      instructions: GUARDRAIL_SYSTEM,
       prompt: trimmed,
     });
 

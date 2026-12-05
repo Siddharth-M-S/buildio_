@@ -1,4 +1,4 @@
-import { generateObject, zodSchema } from "ai";
+import { generateText, Output, zodSchema } from "ai";
 import "server-only";
 
 import { gateway } from "./gateway";
@@ -255,13 +255,15 @@ export async function extractStatement({
   documentType,
   modelId,
 }: ExtractStatementInput): Promise<StatementExtraction> {
-  const result = await generateObject({
+  const result = await generateText({
     model: gateway.languageModel(modelId),
-    schemaName: "statement_extraction",
-    schemaDescription:
-      "Normalized transactions and account metadata extracted from a bank/credit card statement.",
-    schema: zodSchema(statementExtractionSchema),
-    system: systemPromptFor(documentType),
+    output: Output.object({
+      name: "statement_extraction",
+      description:
+        "Normalized transactions and account metadata extracted from a bank/credit card statement.",
+      schema: zodSchema(statementExtractionSchema),
+    }),
+    instructions: systemPromptFor(documentType),
     messages: [
       {
         role: "user",
@@ -281,5 +283,5 @@ export async function extractStatement({
     ],
   });
 
-  return result.object;
+  return result.output;
 }

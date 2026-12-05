@@ -23,7 +23,7 @@ const uploadFileSchema = z.object({
 
 const uploadSchema = z
   .object({
-    threadId: z.string().uuid(),
+    threadId: z.uuid(),
     files: z.array(uploadFileSchema).min(1).max(MAX_CHAT_ATTACHMENTS),
   })
   .refine(
@@ -33,7 +33,7 @@ const uploadSchema = z
   );
 
 const cleanupSchema = z.object({
-  threadId: z.string().uuid(),
+  threadId: z.uuid(),
   keys: z.array(z.string().min(1)).max(3),
 });
 

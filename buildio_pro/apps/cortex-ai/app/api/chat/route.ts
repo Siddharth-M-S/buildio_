@@ -206,7 +206,7 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: resolvedModel,
-    system: agentContext
+    instructions: agentContext
       ? `You are ${agentContext.name}, an AI agent. Follow these instructions:\n${agentContext.instructions}`
       : SYSTEM_PROMPT,
     messages: modelMessages,
