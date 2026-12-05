@@ -1,0 +1,47 @@
+import { v } from "convex/values";
+
+export const guestProfileFields = {
+  emoji: v.optional(
+    v.union(
+      v.literal("😊"),
+      v.literal("😃"),
+      v.literal("😎"),
+      v.literal("🤓"),
+      v.literal("😇"),
+      v.literal("🤖"),
+      v.literal("👻"),
+      v.literal("🐶"),
+      v.literal("🐱"),
+      v.literal("🐰"),
+      v.literal("🥳"),
+      v.literal("🤩"),
+      v.literal("🥰"),
+      v.literal("😈"),
+      v.literal("🥸"),
+      v.literal("🤠"),
+      v.literal("👽"),
+      v.literal("💩"),
+      v.literal("🐸"),
+      v.literal("🦊"),
+      v.literal("🐼"),
+      v.literal("🐵"),
+      v.literal("🦄"),
+      v.literal("🐻"),
+      v.literal("🐯"),
+      v.literal("🦁"),
+      v.literal("🐨"),
+      v.literal("🐷"),
+      v.literal("🐙"),
+      v.literal("🦋"),
+    ),
+  ),
+  role: v.optional(
+    v.union(
+      v.literal("frontend"),
+      v.literal("backend"),
+      v.literal("mobile"),
+      v.literal("qa"),
+      v.literal("ba"),
+    ),
+  ),
+};

@@ -1,55 +1,18 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+import { guestProfileFields } from "./lib/guestProfile.schema";
+import { pokerTables } from "./lib/poker.schema";
+import { santaTables } from "./lib/santa.schema";
+import { scribbleTables } from "./lib/scribble.schema";
+
 export default defineSchema({
   users: defineTable({
     username: v.string(),
     user_token: v.string(),
     created_at: v.number(),
     last_active: v.optional(v.number()),
-    emoji: v.optional(
-      v.union(
-        v.literal("😊"),
-        v.literal("😃"),
-        v.literal("😎"),
-        v.literal("🤓"),
-        v.literal("😇"),
-        v.literal("🤖"),
-        v.literal("👻"),
-        v.literal("🐶"),
-        v.literal("🐱"),
-        v.literal("🐰"),
-        v.literal("🥳"),
-        v.literal("🤩"),
-        v.literal("🥰"),
-        v.literal("😈"),
-        v.literal("🥸"),
-        v.literal("🤠"),
-        v.literal("👽"),
-        v.literal("💩"),
-        v.literal("🐸"),
-        v.literal("🦊"),
-        v.literal("🐼"),
-        v.literal("🐵"),
-        v.literal("🦄"),
-        v.literal("🐻"),
-        v.literal("🐯"),
-        v.literal("🦁"),
-        v.literal("🐨"),
-        v.literal("🐷"),
-        v.literal("🐙"),
-        v.literal("🦋"),
-      ),
-    ),
-    role: v.optional(
-      v.union(
-        v.literal("frontend"),
-        v.literal("backend"),
-        v.literal("mobile"),
-        v.literal("qa"),
-        v.literal("ba"),
-      ),
-    ),
+    ...guestProfileFields,
   }).index("by_user_token", ["user_token"]),
 
   rooms: defineTable({
@@ -78,6 +41,8 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_room_and_scribble_seen_at", ["roomId", "scribbleSeenAt"])
     .index("by_room_and_user", ["roomId", "userId"]),
+
+  ...pokerTables,
 
   team_reactions: defineTable({
     roomId: v.id("rooms"),
@@ -126,6 +91,8 @@ export default defineSchema({
       "created_at",
     ])
     .index("by_created_at", ["created_at"]),
+
+  ...scribbleTables,
 
   // One document per stroke. Concurrent drawers upsert their own strokes by
   // id, so nobody's save can clobber another player's drawing.
@@ -213,6 +180,8 @@ export default defineSchema({
     created_at: v.number(),
     voided_at: v.optional(v.number()),
   }).index("by_group", ["groupId"]),
+
+  ...santaTables,
 
   // Secret Santa game (one doc per room)
   santa_games: defineTable({
