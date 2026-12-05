@@ -7,6 +7,6 @@ module.exports = defineConfig([
   expoConfig,
   maxLinesConfig,
   {
-    ignores: ['dist/*'],
+    ignores: ['dist/*', 'convex/_generated/**'],
   },
 ]);

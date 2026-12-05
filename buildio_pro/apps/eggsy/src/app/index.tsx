@@ -1,8 +1,6 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useQuery } from "convex/react";
 import * as Haptics from "expo-haptics";
 import { Stack } from "expo-router";
-import { useEffect, useRef, useState } from "react";
 import {
 	FlatList,
 	StyleSheet,
@@ -15,73 +13,20 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { api } from "../../convex/_generated/api";
-
-const STORAGE_KEY = "egg_tracker_data";
-
-type EggItem = {
-	id: number;
-	crossed: boolean;
-};
-
-type StoredData = {
-	count: number;
-	eggs: EggItem[];
-};
+import {
+	type EggItem,
+	useEggTrackerStorage,
+} from "../hooks/useEggTrackerStorage";
 
 export default function App() {
 	const tasks = useQuery(api.tasks.get);
 	const theme = useColorScheme();
 	const isDark = theme === "dark";
-	const [count, setCount] = useState("");
-	const [eggs, setEggs] = useState<EggItem[]>([]);
+	const { count, setCount, eggs, setEggs } = useEggTrackerStorage();
 
 	const { width } = useWindowDimensions();
 
 	const numColumns = Math.max(3, Math.floor((width - 32) / 80));
-
-	useEffect(() => {
-		loadData();
-	}, []);
-
-	const initialized = useRef(false);
-
-	useEffect(() => {
-		if (!initialized.current) {
-			initialized.current = true;
-			return;
-		}
-
-		saveData();
-	}, [eggs]);
-
-	const loadData = async () => {
-		try {
-			const stored = await AsyncStorage.getItem(STORAGE_KEY);
-
-			if (!stored) return;
-
-			const parsed: StoredData = JSON.parse(stored);
-
-			setEggs(parsed.eggs);
-			setCount(String(parsed.count ?? ""));
-		} catch (error) {
-			console.error(error);
-		}
-	};
-
-	const saveData = async () => {
-		try {
-			await AsyncStorage.setItem(
-				STORAGE_KEY,
-				JSON.stringify({
-					count: eggs.length,
-					eggs,
-				}),
-			);
-		} catch (error) {
-			console.error(error);
-		}
-	};
 
 	const toggleEgg = async (id: number) => {
 		await Haptics.selectionAsync();
