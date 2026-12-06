@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import { transcribeVoice } from "@/api/voice/api";
-import { toVoiceWav, voiceClipSeconds } from "@/lib/voice-wav";
+import {
+  draftVoiceClipSeconds,
+  toVoiceWav,
+  voiceClipSeconds,
+} from "@/lib/voice-wav";
 
 export type VoiceRecordingResult =
   | { phase: "idle" | "starting" | "transcribing" }
@@ -34,7 +38,12 @@ function supportsSharedCapture() {
   return !/\bAndroid\b/.test(userAgent) && (chrome >= 135 || firefox >= 160);
 }
 
-export function useVoiceRecording(onTranscriptionSettled: () => void) {
+export function useVoiceRecording(
+  onTranscriptionSettled?: () => void,
+  purpose?: "rfq-draft",
+) {
+  const clipSeconds =
+    purpose === "rfq-draft" ? draftVoiceClipSeconds : voiceClipSeconds;
   const [result, setResult] = useState<VoiceRecordingResult>({ phase: "idle" });
   const active = useRef<Capture | null>(null);
 
@@ -115,7 +124,7 @@ export function useVoiceRecording(onTranscriptionSettled: () => void) {
     async function upload(audio: Blob) {
       let wav: Blob | null;
       try {
-        wav = await toVoiceWav(audio);
+        wav = await toVoiceWav(audio, clipSeconds);
       } catch {
         fail("Could not prepare the microphone recording. Try again.");
         return;
@@ -129,8 +138,9 @@ export function useVoiceRecording(onTranscriptionSettled: () => void) {
         const { text, modelLabel } = await transcribeVoice(
           wav,
           request.signal,
+          purpose,
         ).finally(() => {
-          if (active.current === capture) onTranscriptionSettled();
+          if (active.current === capture) onTranscriptionSettled?.();
         });
         if (active.current !== capture) return;
         active.current = null;
@@ -166,7 +176,7 @@ export function useVoiceRecording(onTranscriptionSettled: () => void) {
           };
           recorder.start();
           sharedCapture?.onStream(mic);
-          timer = window.setTimeout(stop, voiceClipSeconds * 1000);
+          timer = window.setTimeout(stop, clipSeconds * 1000);
           setResult({ phase: "recording", mediaStream: mic });
         } catch {
           fail("Could not start microphone recording. Try Live transcript.");

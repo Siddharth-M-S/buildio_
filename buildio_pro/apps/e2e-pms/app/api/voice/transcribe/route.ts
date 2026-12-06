@@ -6,7 +6,12 @@ import { getSession } from "@/lib/session";
 import { getVoiceModel } from "@/lib/voice-model-catalog";
 import { isCrossOrigin, readBoundedBody } from "@/lib/voice-request";
 import { getVoiceSettings } from "@/lib/voice-settings-cookie";
-import { isVoiceWav, voiceClipSeconds, voiceWavDuration } from "@/lib/voice-wav";
+import {
+  draftVoiceClipSeconds,
+  isVoiceWav,
+  voiceClipSeconds,
+  voiceWavDuration,
+} from "@/lib/voice-wav";
 
 export const runtime = "nodejs";
 
@@ -90,9 +95,12 @@ export async function POST(request: Request) {
     );
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (!isVoiceWav(bytes)) {
+  const purpose = form.get("purpose");
+  const clipSeconds =
+    purpose === "rfq-draft" ? draftVoiceClipSeconds : voiceClipSeconds;
+  if (!isVoiceWav(bytes, clipSeconds)) {
     return errorResponse(
-      `The recording must be 16 kHz mono PCM WAV and at most ${voiceClipSeconds} seconds.`,
+      `The recording must be 16 kHz mono PCM WAV and at most ${clipSeconds} seconds.`,
       400,
     );
   }

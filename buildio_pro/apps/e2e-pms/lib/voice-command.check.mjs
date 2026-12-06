@@ -17,6 +17,7 @@ const { defaultVoiceSettings, parseVoiceSettings } = await import("./voice-setti
 const pages = getVoicePages();
 
 test("voice preferences accept the browser mode and Gateway model IDs", () => {
+  assert.equal(defaultVoiceSettings.command, "alibaba/qwen3.7-flash");
   const saved = {
     browser: "on-device",
     transcription: "openai/gpt-4o-mini-transcribe",
@@ -27,6 +28,12 @@ test("voice preferences accept the browser mode and Gateway model IDs", () => {
     defaultVoiceSettings,
   );
   assert.deepEqual(parseVoiceSettings(JSON.parse(JSON.stringify(saved))), saved);
+  const luna = { ...saved, command: "openai/gpt-6-luna" };
+  assert.deepEqual(parseVoiceSettings(luna), luna);
+  assert.deepEqual(
+    parseVoiceSettings({ ...saved, command: "reflection/beam-free" }),
+    { ...saved, command: defaultVoiceSettings.command },
+  );
   assert.equal(parseVoiceSettings({ ...saved, command: "arbitrary-id" }), undefined);
   assert.equal(parseVoiceSettings({ ...saved, browser: "remote-model" }), undefined);
 });

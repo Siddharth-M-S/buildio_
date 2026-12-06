@@ -1,16 +1,20 @@
 export const voiceClipSeconds = 5;
+export const draftVoiceClipSeconds = 30;
 export const voiceSampleRate = 16_000;
 const wavHeaderBytes = 44;
 const silenceFrameSamples = voiceSampleRate / 50;
 const silenceRmsThreshold = 0.002;
 
-export async function toVoiceWav(recording: Blob) {
+export async function toVoiceWav(
+  recording: Blob,
+  clipSeconds = voiceClipSeconds,
+) {
   const decoder = new OfflineAudioContext(1, 1, voiceSampleRate);
   const audio = await decoder.decodeAudioData(await recording.arrayBuffer());
   const channels = Array.from({ length: audio.numberOfChannels }, (_, index) =>
     audio.getChannelData(index),
   );
-  const samples = Math.min(audio.length, voiceSampleRate * voiceClipSeconds);
+  const samples = Math.min(audio.length, voiceSampleRate * clipSeconds);
   const pcmBytes = samples * 2;
   const wav = new DataView(new ArrayBuffer(wavHeaderBytes + pcmBytes));
 
@@ -56,12 +60,12 @@ export async function toVoiceWav(recording: Blob) {
   return new Blob([wav.buffer], { type: "audio/wav" });
 }
 
-export function isVoiceWav(bytes: Uint8Array) {
+export function isVoiceWav(bytes: Uint8Array, clipSeconds = voiceClipSeconds) {
   const pcmBytes = bytes.byteLength - wavHeaderBytes;
   if (
     pcmBytes <= 0 ||
     pcmBytes % 2 ||
-    pcmBytes > voiceSampleRate * voiceClipSeconds * 2
+    pcmBytes > voiceSampleRate * clipSeconds * 2
   )
     return false;
 

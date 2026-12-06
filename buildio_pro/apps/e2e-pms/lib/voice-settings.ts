@@ -29,11 +29,16 @@ export const voiceSettingsOptions = {
   ],
   command: [
     {
-      value: "reflection/beam-free",
-      label: "Beam 1.0 (Free)",
-      free: true,
+      value: "alibaba/qwen3.7-flash",
+      label: "Qwen 3.7 Flash",
       description:
-        "Uses the free Gateway promotion for commands that require a model.",
+        "Default model for interpreting voice requests. Gateway charges may apply.",
+    },
+    {
+      value: "openai/gpt-6-luna",
+      label: "GPT-6 Luna",
+      description:
+        "Uses OpenAI to interpret commands that require a model. Gateway charges may apply.",
     },
     {
       value: "openai/gpt-5-mini",
@@ -91,7 +96,10 @@ export function parseVoiceSettings(input: unknown): VoiceSettings | undefined {
     return {
       browser: input.browser,
       transcription: input.transcription,
-      command: input.command,
+      command:
+        input.command === "reflection/beam-free"
+          ? defaultVoiceSettings.command
+          : input.command,
     };
   }
 }

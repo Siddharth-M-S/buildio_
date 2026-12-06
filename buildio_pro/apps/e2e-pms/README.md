@@ -62,8 +62,9 @@ review. After a recording error, select **Try again** or press **Alt+Shift+R**. 
 commands open Dashboard, RFQs, Suppliers, or Contracts and use the same filter
 definitions as the list pages. Try “Show
 open RFQs for Chennai” or “Show high-risk suppliers.” Simple page navigation
-and standard RFQ commands run locally. Other commands use `reflection/beam-free`
-by default while the Vercel AI Gateway promotion lasts. In **Settings**, use
+and standard RFQ commands run locally. Cloud voice actions and RFQ draft edits
+use Qwen 3.7 Flash through Vercel AI Gateway by default. Gateway charges may
+apply. In **Settings**, use
 **Browser transcript**, **AI transcript**, and **Voice actions** to choose a
 speech engine and models. Preferences are saved for your account in this
 browser. The full Gateway catalog is cached in SQLite and refreshed on the
@@ -90,3 +91,18 @@ On **RFQs**, select multiple plants, set a due-date range, or enter a maximum
 number of responding suppliers. Apply the filters and use **Copy link** to share
 the view with anyone signed in to this demo. Voice commands can apply the same
 filters. Saved views use SQLite locally and Netlify Blobs in the hosted demo.
+
+## RFQ drafts
+
+On **RFQs** or **RFQ drafts**, select **New RFQ**. Use **Fill by voice** to
+record a briefing, stop, and select **Apply to draft**. You can edit the
+transcript or type a request. The help icon opens one-shot and multi-shot
+examples on hover or click. The browser reads replies aloud unless muted.
+AI recordings allow up to 30 seconds. Both transcription modes use
+`AI_GATEWAY_API_KEY` to interpret the request. Manual editing works without it.
+
+Edits autosave. **Version history** shows field changes, submitted transcripts,
+and replies. Restoring a version saves it as a new revision. In **RFQ drafts**,
+review and approve one draft, selected drafts, or all ready drafts. Approval
+signs off on the reviewed version internally. Drafts are stored in SQLite
+locally and Netlify Blobs in the hosted demo.

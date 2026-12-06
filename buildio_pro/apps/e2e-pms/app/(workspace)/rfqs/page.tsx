@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { RfqFilterForm } from "@/components/molecules/rfq-filter-form";
@@ -47,9 +47,18 @@ export default async function RfqsPage({
     <>
       <header className="page-heading">
         <h1 className="max-sm:text-2xl">Requests for quotes</h1>
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {total} {total === 1 ? "RFQ" : "RFQs"}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {total} {total === 1 ? "RFQ" : "RFQs"}
+          </span>
+          <Link
+            href="/drafts/new"
+            prefetch={false}
+            className="workspace-button"
+          >
+            <Plus className="size-4" aria-hidden="true" /> New RFQ
+          </Link>
+        </div>
       </header>
       <section className="data-panel rfq-listing">
         <RfqFilterForm

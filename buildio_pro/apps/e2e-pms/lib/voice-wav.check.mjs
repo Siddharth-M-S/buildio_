@@ -2,12 +2,18 @@ import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { test } from "node:test";
 
-import { isVoiceWav, toVoiceWav, voiceClipSeconds } from "./voice-wav.ts";
+import {
+  draftVoiceClipSeconds,
+  isVoiceWav,
+  toVoiceWav,
+  voiceClipSeconds,
+  voiceWavDuration,
+} from "./voice-wav.ts";
 
 test("encodes browser audio as capped 16 kHz mono PCM WAV", async () => {
   const sampleRate = 16_000;
   const samples = voiceClipSeconds * sampleRate;
-  const channel = new Float32Array(samples + 1);
+  const channel = new Float32Array(draftVoiceClipSeconds * sampleRate + 1);
   channel.set([-1, 0, 1]);
   globalThis.OfflineAudioContext = class {
     constructor(_channels, _length, rate) {
@@ -46,6 +52,12 @@ test("encodes browser audio as capped 16 kHz mono PCM WAV", async () => {
   assert.equal(isVoiceWav(overLimit), false);
   bytes.writeUInt32LE(8_000, 24);
   assert.equal(isVoiceWav(bytes), false);
+
+  const draftWav = await toVoiceWav(new Blob(), draftVoiceClipSeconds);
+  const draftBytes = new Uint8Array(await draftWav.arrayBuffer());
+  assert.equal(voiceWavDuration(draftBytes), 30);
+  assert.ok(isVoiceWav(draftBytes, draftVoiceClipSeconds));
+  assert.equal(isVoiceWav(draftBytes), false);
 });
 
 test("rejects silence and near-silent background but keeps quiet brief audio", async () => {

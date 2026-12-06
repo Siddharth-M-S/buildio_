@@ -8,9 +8,11 @@ import type { VoiceSource } from "@/lib/voice-command";
 export async function transcribeVoice(
   audio: Blob,
   signal: AbortSignal,
+  purpose?: "rfq-draft",
 ): Promise<VoiceTranscription> {
   const body = new FormData();
   body.append("audio", audio, "recording.wav");
+  if (purpose) body.append("purpose", purpose);
 
   try {
     const { data } = await e2ePmsClient.post<VoiceTranscription>(

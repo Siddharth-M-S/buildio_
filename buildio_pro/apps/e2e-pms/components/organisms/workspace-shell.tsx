@@ -32,6 +32,7 @@ import {
 } from "@workspace/ui/components/sidebar";
 import {
   FileText,
+  FilePenLine,
   History,
   Layers3,
   LayoutDashboard,
@@ -52,6 +53,7 @@ import type { VoiceSettings } from "@/lib/voice-settings";
 const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/rfqs", label: "RFQs", icon: ClipboardList },
+  { href: "/drafts", label: "RFQ drafts", icon: FilePenLine },
   { href: "/suppliers", label: "Suppliers", icon: UsersRound },
   { href: "/contracts", label: "Contracts", icon: FileText },
   { href: "/ai-audit", label: "AI audit", icon: ListChecks },
@@ -149,11 +151,7 @@ function WorkspaceSidebar({
               <Avatar>
                 {avatarSrc && <AvatarImage src={avatarSrc} alt="" />}
                 <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground">
-                  {name
-                    .split(" ")
-                    .map((part) => part[0])
-                    .slice(0, 2)
-                    .join("")}
+                  {name.split(" ", 2).map((part) => part[0]).join("")}
                 </AvatarFallback>
               </Avatar>
               <span className="truncate font-medium group-data-[collapsible=icon]:sr-only">
@@ -240,14 +238,15 @@ export function WorkspaceShell({
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          {(showVoiceCommand || showFloatingVoice) && (
-            <FloatingVoiceTranscript
-              gatewayEnabled={gatewayEnabled}
-              browserSpeech={browserSpeech}
-              showHeader={showVoiceCommand}
-              showFloating={showFloatingVoice}
-            />
-          )}
+          {(showVoiceCommand || showFloatingVoice) &&
+            !pathname.startsWith("/drafts/") && (
+              <FloatingVoiceTranscript
+                gatewayEnabled={gatewayEnabled}
+                browserSpeech={browserSpeech}
+                showHeader={showVoiceCommand}
+                showFloating={showFloatingVoice}
+              />
+            )}
         </header>
         <PageTransition
           ref={page}
