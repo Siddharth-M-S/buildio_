@@ -162,6 +162,34 @@
       "when": 1792948387777,
       "tag": "0022_cuddly_redwing",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796531109781,
+      "tag": "0023_playground-reply-evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796539094334,
+      "tag": "0024_connector-tool-revisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796539258600,
+      "tag": "0025_preserve-revisions-on-connector-delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796539543689,
+      "tag": "0026_tested-connector-tool-revisions",
+      "breakpoints": true
     }
   ]
 }

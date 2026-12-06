@@ -1,0 +1,1 @@
+ALTER TABLE "connector_tool_revisions" ADD COLUMN "tested_at" timestamp with time zone;

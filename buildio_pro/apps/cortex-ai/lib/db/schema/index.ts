@@ -20,3 +20,4 @@ export * as agents from "./agents";
 export * as toolboxes from "./toolboxes";
 export * as agentInstructionTemplates from "./agent-templates";
 export * as feedback from "./feedback";
+export * as connectorTools from "./connector-tools";

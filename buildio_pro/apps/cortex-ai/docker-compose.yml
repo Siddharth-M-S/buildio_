@@ -76,9 +76,10 @@ services:
       - "5434:5432"
     volumes:
       - connector_postgres_data:/var/lib/postgresql/data
-      # Sample data for testing the connector feature (runs on a fresh volume
-      # only; see docker/connector-postgres-init.sql for a manual apply)
+      # Sample data for testing the connector feature (runs on a fresh volume;
+      # the semantic-context seed can also be applied to an existing database).
       - ./docker/connector-postgres-init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+      - ./docker/connector-postgres-semantic-context.sql:/docker-entrypoint-initdb.d/20-semantic-context.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${CONNECTOR_POSTGRES_USER:-connector_test} -d ${CONNECTOR_POSTGRES_DB:-connector_test}"]
       interval: 5s

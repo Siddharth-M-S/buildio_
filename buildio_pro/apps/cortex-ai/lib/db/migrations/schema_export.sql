@@ -211,6 +211,23 @@ CREATE TABLE "connector_tables" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE "connector_tool_revisions" (
+	"id" text PRIMARY KEY NOT NULL,
+	"tool_id" text NOT NULL,
+	"definition" jsonb NOT NULL,
+	"bindings" jsonb NOT NULL,
+	"target_hash" text NOT NULL,
+	"tested_at" timestamp with time zone,
+	"created_by" text,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE "connector_tools" (
+	"id" text PRIMARY KEY NOT NULL,
+	"connection_id" text,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE "document_audit_logs" (
 	"id" text PRIMARY KEY NOT NULL,
 	"user_id" text,
@@ -348,7 +365,9 @@ CREATE TABLE "chat_messages" (
 	"thread_id" text NOT NULL,
 	"role" text NOT NULL,
 	"content" text NOT NULL,
+	"agent_config_hash" text,
 	"attachments" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"sources" jsonb,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -455,6 +474,9 @@ ALTER TABLE "connector_table_contexts" ADD CONSTRAINT "connector_table_contexts_
 ALTER TABLE "connector_tables" ADD CONSTRAINT "connector_tables_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "connector_tables" ADD CONSTRAINT "connector_tables_connection_id_connections_id_fk" FOREIGN KEY ("connection_id") REFERENCES "public"."connections"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "connector_tables" ADD CONSTRAINT "connector_tables_last_seen_sync_id_connector_schema_syncs_id_fk" FOREIGN KEY ("last_seen_sync_id") REFERENCES "public"."connector_schema_syncs"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "connector_tool_revisions" ADD CONSTRAINT "connector_tool_revisions_tool_id_connector_tools_id_fk" FOREIGN KEY ("tool_id") REFERENCES "public"."connector_tools"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "connector_tool_revisions" ADD CONSTRAINT "connector_tool_revisions_created_by_user_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "connector_tools" ADD CONSTRAINT "connector_tools_connection_id_connections_id_fk" FOREIGN KEY ("connection_id") REFERENCES "public"."connections"("id") ON DELETE set null ON UPDATE no action;
 ALTER TABLE "document_audit_logs" ADD CONSTRAINT "document_audit_logs_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;
 ALTER TABLE "document_audit_logs" ADD CONSTRAINT "document_audit_logs_extraction_id_extractions_id_fk" FOREIGN KEY ("extraction_id") REFERENCES "public"."extractions"("id") ON DELETE set null ON UPDATE no action;
 ALTER TABLE "documents" ADD CONSTRAINT "documents_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;
@@ -513,6 +535,8 @@ CREATE INDEX "connector_table_contexts_listing_idx" ON "connector_table_contexts
 CREATE UNIQUE INDEX "connector_tables_name_identity_idx" ON "connector_tables" USING btree ("connection_id","source_epoch","schema_name","table_name") WHERE "connector_tables"."status" = 'active';
 CREATE UNIQUE INDEX "connector_tables_native_identity_idx" ON "connector_tables" USING btree ("connection_id","source_epoch","source_object_id") WHERE "connector_tables"."status" = 'active' AND "connector_tables"."source_object_id" IS NOT NULL;
 CREATE INDEX "connector_tables_listing_idx" ON "connector_tables" USING btree ("workspace_id","connection_id","status");
+CREATE INDEX "connector_tool_revisions_tool_idx" ON "connector_tool_revisions" USING btree ("tool_id","created_at");
+CREATE INDEX "connector_tools_connection_idx" ON "connector_tools" USING btree ("connection_id");
 CREATE INDEX "document_audit_logs_user_idx" ON "document_audit_logs" USING btree ("user_id");
 CREATE INDEX "document_audit_logs_workspace_idx" ON "document_audit_logs" USING btree ("workspace_id");
 CREATE INDEX "document_audit_logs_extraction_idx" ON "document_audit_logs" USING btree ("extraction_id");

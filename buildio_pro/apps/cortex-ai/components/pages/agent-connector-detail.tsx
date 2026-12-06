@@ -16,6 +16,7 @@ import { CONNECTOR_DESCRIPTION_MAX_LENGTH } from "@/api/connections/schema-contr
 import { AppBreadcrumb } from "@/components/app-breadcrumb";
 import { CharCount } from "@/components/char-count";
 import { StatusBadge } from "@/components/connections/connection-columns";
+import { ConnectorToolsPanel } from "@/components/connector-tools/connector-tools-panel";
 import { ConnectorDescriptionDialog } from "@/components/pages/connector-description-dialog";
 import { useConnectorSchemaFilters } from "@/components/pages/connector-schema-filters";
 import { ConnectorSchemaRefresh } from "@/components/pages/connector-schema-refresh";
@@ -158,6 +159,10 @@ export function AgentConnectorDetailPage({
             </Button>
           </div>
         </section>
+        {connection.type === "postgres" &&
+          connection.status === "connected" && (
+            <ConnectorToolsPanel connectionId={connectionId} />
+          )}
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-medium">{heading}</h2>
           {schema.isLoading ? (

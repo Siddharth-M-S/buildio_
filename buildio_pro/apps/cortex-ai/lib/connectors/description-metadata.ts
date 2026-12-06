@@ -4,6 +4,7 @@ import { Client } from "pg";
 import { decryptSecret } from "@/lib/connectors/crypto";
 import { isLikelySensitiveColumn } from "@/lib/connectors/description-safety";
 import { isBlockedHost, type ServerProbeConfig } from "@/lib/connectors/probe";
+import { buildTargetDescriptorHash } from "@/lib/connectors/schema-sync/identity";
 import { db } from "@/lib/db";
 import { connections } from "@/lib/db/schema/connections";
 
@@ -39,7 +40,8 @@ export type ConnectorMetadata = {
 export async function getPostgresConnector(
   connectionId: string,
   workspaceId: string,
-): Promise<ServerProbeConfig> {  const [row] = await db
+): Promise<ServerProbeConfig & { sourceEpoch: number; targetHash: string }> {
+  const [row] = await db
     .select()
     .from(connections)
     .where(
@@ -58,6 +60,8 @@ export async function getPostgresConnector(
 
   return {
     type: "postgres",
+    sourceEpoch: row.sourceEpoch,
+    targetHash: buildTargetDescriptorHash(row),
     host: row.host ?? "",
     port: row.port ?? 5432,
     database: row.database ?? "",

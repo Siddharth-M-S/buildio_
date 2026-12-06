@@ -16,6 +16,12 @@ export type ChatAttachment = {
   size: number;
 };
 
+export type ChatDocumentSource = {
+  documentId: string;
+  filename: string;
+  number: number;
+};
+
 /** Response from GET /api/chat/models */
 export type ChatModelsResponse = {
   models: ChatModelOption[];

@@ -66,6 +66,10 @@ export const endpoints = {
     restore: (id: string) => `/agent-templates/${id}/restore`,
     permanent: (id: string) => `/agent-templates/${id}/permanent`,
   },
+  connectorTools: {
+    list: (id: string) => `/connections/${id}/tools`,
+    schema: (id: string) => `/connections/${id}/tools/schema`,
+  },
   connections: {
     list: "/connections",
     test: "/connections/test",

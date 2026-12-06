@@ -1,6 +1,6 @@
 ---
 model: gpt-6.2-sol
-last-updated: 29-11-2026
+last-updated: 06-12-2026
 user: varunteja
 ---
 
@@ -20,14 +20,109 @@ can understand and query reliably. The feature must combine discovered database
 metadata with human-authored business context while preventing the model from
 issuing arbitrary SQL or reading unapproved data.
 
-The first usable release should let a workspace member:
+## First release: internal chat with saved database tools
 
-1. Refresh a connector's schema.
-2. Review tables, columns, keys, and relationships.
-3. Add table and column descriptions and synonyms.
-4. Choose exactly which tables and columns an agent may use.
-5. Attach one approved connector to a chat thread.
-6. Ask questions that are answered through constrained, audited read tools.
+A workspace owner connects PostgreSQL, describes what staff need to look up,
+reviews the tool in a form, tests it, and attaches it to an agent. Signed-in
+members of that back-office workspace open the published agent and ask
+questions in their own chat threads. The broader architecture below remains the
+roadmap for a general-purpose connector query service.
+
+### 1. Validate and run a saved tool
+
+- [x] Reuse the existing schema browser and persisted connector metadata. Show
+  discovered foreign keys as suggested joins. Require the owner to confirm
+  mappings, including explicit column pairs when the schema lacks a foreign key.
+- [x] Store a workspace-scoped tool definition and immutable revisions. Each
+  definition includes one connector, a name and description, typed inputs,
+  approved columns and joins, fixed filters and sort order, bounded result
+  sections, and optional guidance for interpreting results. Mark which columns
+  are used for lookups or joins and which values may be returned to the model.
+- [x] Compile approved mappings to parameterized PostgreSQL reads. Recheck the
+  connector, referenced schema objects, and allowed operations at runtime.
+  Validate arguments, enforce read-only transactions and row, byte, and time
+  limits, and return fresh JSON. Tool arguments supply input values only.
+- [x] Use named result sections for customer recommendations and recent orders.
+  Select the 10 newest distinct orders before expanding line items. Return order
+  status and the available recommendation, click, and purchase timestamps.
+- [x] Generate and apply the Drizzle migration to the development app database.
+  Extend the existing connector fixture with deterministic recommendations,
+  click events, and more than 10 orders for one synthetic customer.
+
+The first runner supports ordinary PostgreSQL tables with primary keys and
+supported scalar columns. Each named result section can follow an earlier
+section through owner-approved column pairs. The runner resolves tables from
+persisted connector metadata and verifies column identities against PostgreSQL.
+Lookup and join keys can stay out of the returned fields. Email is supported as
+a lookup input. Saved revisions remain immutable when edited or when the
+connector is permanently deleted.
+
+Migrations `0024_connector-tool-revisions.sql` and
+`0025_preserve-revisions-on-connector-delete.sql` are applied to the local
+development database. The server integration test uses two disposable local
+databases. Migrate a database named `cortex_tool_test*` and seed a PostgreSQL
+database named `connector_tool_test*` using both connector SQL fixture files.
+Set `DATABASE_URL`, `ENCRYPTION_KEY`, and `CONNECTOR_TOOL_TEST_SOURCE_URL` for
+the test. Set `CONNECTOR_TOOL_TEST_READER_URL` to exercise a dedicated read-only
+database login.
+
+```bash
+pnpm --filter=cortex-ai exec tsx --test lib/connectors/query/saved-tools.integration.test.ts
+```
+
+### 2. Build one editor with two starting points
+
+- [x] Add **Create tool** to the connector detail page. Offer **Describe with AI**
+  and **Start manually**. Both open the same form for input fields, table and
+  column mappings, relationships, results, and interpretation guidance.
+- [x] Generate a structured draft from the owner's description and selected
+  schema metadata. Show unresolved mappings for the owner to complete. Validate
+  AI and manual drafts against the same server-side contract.
+- [x] Test with sample input through the production executor. Show the returned
+  fields, row counts, truncation, and errors before the owner confirms a revision.
+  Store the definition, and keep preview data out of the tool configuration.
+
+Owners can open **Database tools → Create tool** on a connected PostgreSQL
+connector after refreshing its schema. Both setup modes use the same mapping
+form. AI drafting sends only the selected schema metadata. Preview results stay
+in the current dialog. Saving reruns the production executor and records the
+test timestamp on the new immutable revision. Migration
+`0026_tested-connector-tool-revisions.sql` is applied to the local development
+database.
+
+The integration test covers manual and AI-drafted mappings with a mocked model
+and live PostgreSQL fixture. To check the configured gateway, run the same
+`tsx` test file directly with `--live-ai` and a valid `AI_GATEWAY_API_KEY`.
+
+### 3. Attach and publish inside the workspace
+
+- [ ] Attach tested revisions in Agent Builder and reuse the Playground and
+  deploy checks. Include tool revisions in deployment readiness. Let a tested
+  database tool satisfy the knowledge-source requirement for a tool-only agent.
+- [ ] Add a **Published agents** entry point to start an authenticated chat
+  with a deployed agent. Resolve pinned revisions server-side and keep draft
+  execution in the Playground. Edits require a new test and deploy to reach
+  published chats. Undeploy, access revocation, or an invalid connector blocks
+  tool execution in existing threads too.
+- [ ] Use existing workspace roles. Owners configure and publish. Authenticated
+  members can run published tools within their workspace. Centralize per-call
+  authorization around the caller, agent, revision, and connector so
+  customer-level rules can be added later. Audit execution status, duration, and
+  result size without storing raw rows or input values in tool audit logs.
+
+### Release checks
+
+- [ ] Create equivalent tools through AI and manual setup, test both, attach a
+  revision, and run the published agent as a workspace member.
+- [ ] Check matching purchases, purchases before the recommendation, missing
+  click evidence, canceled orders, and multiple line items per order. Report
+  observed matches and documented attribution, with uncertainty where evidence
+  is missing.
+- [ ] Reject cross-workspace access, unauthorized draft calls, disabled schema
+  objects, unexpected inputs, and oversized results. Verify an edited revision
+  cannot change the behavior of a published agent until redeployed.
+- [ ] Run focused typecheck, lint, and build. Verify the complete flow against
+  the local PostgreSQL fixture.
 
 ## Current baseline
 
