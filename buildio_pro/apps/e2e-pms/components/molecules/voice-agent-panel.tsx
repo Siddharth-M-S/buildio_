@@ -1,7 +1,7 @@
 import { AutoHeight } from "@workspace/ui/components/animate-ui/primitives/effects/auto-height";
 import { Button } from "@workspace/ui/components/button";
 import { BarVisualizer } from "@workspace/ui/components/elevenlabs/bar-visualizer";
-import { Mic } from "lucide-react";
+import { Mic, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { VoiceCommandExamples } from "@/components/molecules/voice-command-examples";
@@ -15,6 +15,7 @@ export function VoiceAgentPanel({
   onRetry,
   onStart,
   idleMessage,
+  title = "Voice agent",
 }: {
   children: ReactNode;
   modeControl: ReactNode;
@@ -24,14 +25,16 @@ export function VoiceAgentPanel({
   onRetry?: () => void;
   onStart?: () => void;
   idleMessage?: string;
+  title?: string;
 }) {
   return (
     <AutoHeight
       initial={false}
       className={`max-w-full shrink-0 rounded-2xl border bg-popover text-popover-foreground ${wide ? "w-[34rem]" : "w-80"}`}
     >
-      <h2 className="bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">
-        Voice agent
+      <h2 className="flex items-center gap-2 rounded-t-2xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">
+        <Sparkles aria-hidden="true" className="size-4" />
+        {title}
       </h2>
       <div className="grid gap-3 p-3">
         {modeControl}

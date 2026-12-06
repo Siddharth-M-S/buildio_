@@ -24,6 +24,7 @@ export function VoiceTranscriptTrigger({
   label,
   mode,
   disabled,
+  draft = false,
   onClick,
 }: {
   ref: Ref<HTMLButtonElement>;
@@ -32,6 +33,7 @@ export function VoiceTranscriptTrigger({
   label: string;
   mode: TranscriptMode;
   disabled?: boolean;
+  draft?: boolean;
   onClick: () => void;
 }) {
   const [helpOpen, setHelpOpen] = useState(false);
@@ -48,12 +50,12 @@ export function VoiceTranscriptTrigger({
           ref={ref}
           type="button"
           disabled={disabled}
-          aria-label={recording ? `Recording voice command. ${label}` : label}
+          aria-label={recording ? `Recording. ${label}` : label}
           aria-controls={open ? "workspace-voice-panel" : undefined}
           aria-expanded={open}
           data-recording={recording}
           aria-keyshortcuts={open ? "Escape" : "Alt+Shift+V"}
-          title={open ? `${label} (Esc)` : undefined}
+          title={open ? `${label} (Esc)` : `${label} (Alt+Shift+V)`}
           onClick={() => {
             setHelpOpen(false);
             onClick();
@@ -68,13 +70,15 @@ export function VoiceTranscriptTrigger({
             <span>{label}</span>
           ) : (
             <>
-              <span className="max-[380px]:hidden sm:hidden">Start</span>
+              <span className="max-[380px]:hidden sm:hidden">
+                {draft ? "Fill" : "Start"}
+              </span>
               <span className="hidden sm:inline">{label}</span>
             </>
           )}
         </Button>
       </HoverCardTrigger>
-      {!open && <VoiceTranscriptHelp mode={mode} retry />}
+      {!open && <VoiceTranscriptHelp mode={mode} retry draft={draft} />}
     </HoverCard>
   );
 }
@@ -85,12 +89,14 @@ export function VoiceTranscriptHelp({
   note,
   side = "bottom",
   align = "end",
+  draft = false,
 }: {
   mode: TranscriptMode;
   retry?: boolean;
   note?: string;
   side?: "top" | "bottom";
   align?: "start" | "end";
+  draft?: boolean;
 }) {
   return (
     <HoverCardContent
@@ -99,10 +105,14 @@ export function VoiceTranscriptHelp({
       sideOffset={12}
       className="w-72 max-w-[calc(100vw-2rem)] rounded-lg p-3 text-left text-sm"
     >
-      <p className="mb-3">{descriptions[mode]}</p>
+      <p className="mb-3">
+        {draft
+          ? "Record or type a request for this RFQ draft."
+          : descriptions[mode]}
+      </p>
       {note && <p className="mb-3 text-muted-foreground">{note}</p>}
       <dl className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">
-        <dt>Start</dt>
+        <dt>{draft ? "Open" : "Start"}</dt>
         <dd>
           <Kbd>Alt + Shift + V</Kbd>
         </dd>
@@ -110,7 +120,7 @@ export function VoiceTranscriptHelp({
         <dd>
           <Kbd>Esc</Kbd>
         </dd>
-        <dt>Stop / Run</dt>
+        <dt>{draft ? "Stop / Apply" : "Stop / Run"}</dt>
         <dd className="flex flex-wrap items-center gap-1">
           <Kbd>Ctrl + Enter</Kbd>
           <span>or</span>

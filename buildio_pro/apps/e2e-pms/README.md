@@ -94,11 +94,16 @@ filters. Saved views use SQLite locally and Netlify Blobs in the hosted demo.
 
 ## RFQ drafts
 
-On **RFQs** or **RFQ drafts**, select **New RFQ**. Use **Fill by voice** to
-record a briefing, stop, and select **Apply to draft**. You can edit the
-transcript or type a request. The help icon opens one-shot and multi-shot
-examples on hover or click. The browser reads replies aloud unless muted.
-AI recordings allow up to 30 seconds. Both transcription modes use
+On **RFQs** or **RFQ drafts**, select **New RFQ**. Open **Fill by voice** from
+the header, floating launcher, or **Alt+Shift+V**. Recording starts after two
+seconds. Type a request during that delay to cancel automatic recording, or
+select **Record** to start immediately. Stop and edit the transcript, then
+use **Apply to draft** to submit.
+**Ctrl+Enter** or **⌘+Enter** stops recording or applies the current request,
+and **Esc** closes the panel. Hover over or activate **Examples** to see sample
+requests in a card beside the button. Press **Esc** to close the card. The
+browser reads replies aloud unless muted. AI recordings allow up to 30 seconds.
+Both transcription modes use
 `AI_GATEWAY_API_KEY` to interpret the request. Manual editing works without it.
 
 Edits autosave. **Version history** shows field changes, submitted transcripts,

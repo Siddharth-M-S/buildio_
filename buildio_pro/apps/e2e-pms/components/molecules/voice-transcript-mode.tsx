@@ -22,18 +22,21 @@ export function VoiceTranscriptMode({
   onChange,
   disabled,
   className,
+  allowCompare = true,
 }: {
   mode: TranscriptMode;
   onChange: (mode: TranscriptMode) => void;
   disabled?: boolean;
   className?: string;
+  allowCompare?: boolean;
 }) {
   const selected = modeItems.find((item) => item.value === mode);
+  const items = allowCompare ? modeItems : modeItems.slice(0, 2);
 
   return (
     <Select
       animated
-      items={modeItems}
+      items={items}
       value={mode}
       onValueChange={onChange}
       disabled={disabled}
@@ -57,7 +60,7 @@ export function VoiceTranscriptMode({
         alignItemWithTrigger={false}
         className="min-w-(--anchor-width)"
       >
-        {modeItems.map(({ value, label }) => (
+        {items.map(({ value, label }) => (
           <SelectItem key={value} value={value}>
             {label}
           </SelectItem>

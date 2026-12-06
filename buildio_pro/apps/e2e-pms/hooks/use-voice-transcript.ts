@@ -10,6 +10,7 @@ import type { VoiceSettings } from "@/lib/voice-settings";
 export function useVoiceTranscript(
   gatewayEnabled: boolean,
   browserSpeech: VoiceSettings["browser"],
+  purpose?: "rfq-draft",
 ) {
   const router = useRouter();
   const {
@@ -24,7 +25,7 @@ export function useVoiceTranscript(
   } = useSpeechCommand(browserSpeech);
   const voice = useVoiceRecording(() => {
     if (window.location.pathname === "/ai-audit") router.refresh();
-  });
+  }, purpose);
   const [mode, setMode] = useState<TranscriptMode>(
     gatewayEnabled ? "ai" : "browser",
   );
@@ -79,7 +80,11 @@ export function useVoiceTranscript(
         text: voice.result.text,
       });
     }
-    if (confirmed || (comparing && reviewing && transcript)) {
+    if (
+      confirmed ||
+      (comparing && reviewing && transcript) ||
+      (purpose === "rfq-draft" && !modelMode && transcript)
+    ) {
       options.push({
         source: comparing ? "compare-browser" : "browser",
         label: "Browser",
@@ -108,6 +113,11 @@ export function useVoiceTranscript(
     reset,
     confirm,
     reviewing,
+    capturing: modelMode
+      ? voicePhase === "starting" ||
+        voicePhase === "recording" ||
+        voicePhase === "transcribing"
+      : recording,
     canRetry: modelMode
       ? voice.result.phase === "review" && Boolean(voice.result.error)
       : !recording && Boolean(speechMessage),

@@ -30,6 +30,8 @@ export function VoiceCornerLauncher({
   recording,
   mode,
   showHeader,
+  draft = false,
+  disabled,
   onToggle,
 }: {
   children: ReactNode;
@@ -38,6 +40,8 @@ export function VoiceCornerLauncher({
   recording: boolean;
   mode: TranscriptMode;
   showHeader: boolean;
+  draft?: boolean;
+  disabled?: boolean;
   onToggle: () => void;
 }) {
   const [corner, setCorner] = useState<Corner>("bottom-right");
@@ -96,7 +100,9 @@ export function VoiceCornerLauncher({
 
   return (
     <section
-      aria-label="Floating voice commands"
+      aria-label={
+        draft ? "Floating RFQ voice controls" : "Floating voice commands"
+      }
       className={`fixed z-40 ${top ? "top-4" : "bottom-4"} ${left ? "left-4" : "right-4"}`}
     >
       <HoverCard
@@ -111,18 +117,25 @@ export function VoiceCornerLauncher({
             ref={launcherRef}
             type="button"
             size="icon"
+            disabled={disabled}
             aria-label={
               open
                 ? "Close floating voice controls"
-                : "Open floating voice controls"
+                : draft
+                  ? "Fill RFQ draft by voice"
+                  : "Open floating voice controls"
             }
             aria-expanded={open}
             aria-controls={open ? "floating-voice-panel" : undefined}
-            aria-keyshortcuts={open ? "Escape" : undefined}
+            aria-keyshortcuts={
+              open ? "Escape" : showHeader ? undefined : "Alt+Shift+V"
+            }
             title={
               open
                 ? "Close voice controls (Esc)"
-                : "AI voice commands · Drag to move"
+                : draft
+                  ? "Fill RFQ draft by voice · Drag to move"
+                  : "AI voice commands · Drag to move"
             }
             data-recording={recording}
             className="pms-voice-trigger pms-voice-launcher relative z-10 size-14 touch-none cursor-grab select-none rounded-2xl shadow-lg transition-colors active:cursor-grabbing"
@@ -164,12 +177,13 @@ export function VoiceCornerLauncher({
         {!open && (
           <VoiceTranscriptHelp
             mode={mode}
+            draft={draft}
             retry
             side={top ? "bottom" : "top"}
             align={left ? "start" : "end"}
             note={
               showHeader
-                ? "Alt + Shift + V starts from the header while the floating panel is closed."
+                ? "Alt + Shift + V uses the header launcher."
                 : undefined
             }
           />

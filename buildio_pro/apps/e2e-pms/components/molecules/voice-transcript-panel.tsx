@@ -11,6 +11,7 @@ export function VoiceTranscriptPanel({
   mode,
   modelResult,
   embedded = false,
+  clipSeconds = voiceClipSeconds,
 }: {
   transcript: string;
   confirmed: boolean;
@@ -19,6 +20,7 @@ export function VoiceTranscriptPanel({
   mode: "browser" | "ai" | "compare";
   modelResult?: VoiceRecordingResult;
   embedded?: boolean;
+  clipSeconds?: number;
 }) {
   const transcriptRef = useRef<HTMLDivElement>(null);
   const showBrowser = mode !== "ai";
@@ -90,7 +92,7 @@ export function VoiceTranscriptPanel({
                   : result.phase === "starting"
                     ? "Starting microphone…"
                     : result.phase === "recording"
-                      ? `Recording… Stop or wait ${voiceClipSeconds} seconds to transcribe.`
+                      ? `Recording… Stop or wait ${clipSeconds} seconds to transcribe.`
                       : "No transcript yet."}
             </p>
           )}

@@ -1,17 +1,14 @@
 "use client";
 
 import { FadePresence } from "@workspace/ui/components/animate-ui/primitives/effects/fade-presence";
-import { Button } from "@workspace/ui/components/button";
-import { Square } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { VoiceAgentPanel } from "@/components/molecules/voice-agent-panel";
+import type { DraftVoice } from "@/components/molecules/rfq-draft-voice";
 import { VoiceCommandExamples } from "@/components/molecules/voice-command-examples";
-import { VoiceCommandReview } from "@/components/molecules/voice-command-review";
 import { VoiceCornerLauncher } from "@/components/molecules/voice-corner-launcher";
 import { VoiceTranscriptTrigger } from "@/components/molecules/voice-transcript-help";
 import { VoiceTranscriptMode } from "@/components/molecules/voice-transcript-mode";
-import { VoiceTranscriptPanel } from "@/components/molecules/voice-transcript-panel";
+import { WorkspaceVoicePanel } from "@/components/molecules/workspace-voice-panel";
 import { useVoiceTranscript } from "@/hooks/use-voice-transcript";
 import type { VoiceSettings } from "@/lib/voice-settings";
 import type { VoiceSurface } from "@/lib/voice-visibility-preference";
@@ -23,13 +20,20 @@ export function FloatingVoiceTranscript({
   browserSpeech,
   showHeader,
   showFloating,
+  draft,
 }: {
   gatewayEnabled: boolean;
   browserSpeech: VoiceSettings["browser"];
   showHeader: boolean;
   showFloating: boolean;
+  draft?: DraftVoice;
 }) {
-  const voice = useVoiceTranscript(gatewayEnabled, browserSpeech);
+  const voice = useVoiceTranscript(
+    gatewayEnabled,
+    browserSpeech,
+    draft && "rfq-draft",
+  );
+  const [muted, setMuted] = useState(false);
   const [surface, setSurface] = useState<VoiceSurface | null>(null);
   const [pendingSurface, setPendingSurface] = useState<VoiceSurface | null>(
     null,
@@ -48,18 +52,37 @@ export function FloatingVoiceTranscript({
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.repeat || event.isComposing) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (
+      target?.closest(
+        '[role="dialog"], [role="listbox"], [role="combobox"][aria-expanded="true"]',
+      )
+    )
+      return;
     const { altKey, shiftKey, ctrlKey, metaKey, code, key } = event;
+    const inPanel =
+      target === activeTrigger.current ||
+      !!target?.closest("#workspace-voice-panel, #floating-voice-panel");
     if (altKey && shiftKey && !ctrlKey && !metaKey) {
-      if (code === "KeyV" && surface === null) {
+      if (code === "KeyV" && surface === null && !draft?.blocked) {
         event.preventDefault();
-        start(pendingSurface ?? (showHeader ? "header" : "floating"));
-      } else if (code === "KeyR" && surface !== null && voice.canRetry) {
+        const preferred =
+          pendingSurface ?? (showHeader ? "header" : "floating");
+        if (draft) openDraft(preferred);
+        else start(preferred);
+      } else if (
+        code === "KeyR" &&
+        surface !== null &&
+        voice.canRetry &&
+        (!draft || (inPanel && !draft.blocked && !draft.working))
+      ) {
         event.preventDefault();
         retry();
       }
     } else if (
       key === "Escape" &&
       open &&
+      (!draft || inPanel) &&
       !altKey &&
       !shiftKey &&
       !ctrlKey &&
@@ -69,6 +92,7 @@ export function FloatingVoiceTranscript({
       dismiss();
     } else if (
       surface !== null &&
+      (!draft || inPanel) &&
       key === "Enter" &&
       (ctrlKey || metaKey) &&
       !altKey &&
@@ -101,7 +125,7 @@ export function FloatingVoiceTranscript({
 
   useEffect(() => {
     syncVisibility();
-    if (!pendingSurface || surface !== null) return;
+    if (!pendingSurface || (surface && surface !== pendingSurface)) return;
     const timer = window.setTimeout(
       () => startPending(pendingSurface),
       microphoneDelaySeconds * 1000,
@@ -115,11 +139,18 @@ export function FloatingVoiceTranscript({
   }
 
   function start(nextSurface: VoiceSurface) {
-    if (surface !== null || !isVisible(nextSurface)) return;
+    if ((surface && surface !== nextSurface) || !isVisible(nextSurface)) return;
     setPendingSurface(null);
+    if (draft?.blocked || draft?.working) return;
     setSurface(nextSurface);
     (nextSurface === "header" ? headerRef : launcherRef).current?.focus();
     voice.start();
+  }
+
+  function openDraft(nextSurface: VoiceSurface) {
+    if (!isVisible(nextSurface) || draft?.blocked) return;
+    setSurface(nextSurface);
+    if (!draft?.working) setPendingSurface(nextSurface);
   }
 
   function dismiss() {
@@ -130,14 +161,15 @@ export function FloatingVoiceTranscript({
   }
 
   function retry() {
+    if (draft) setPendingSurface(null);
     activeTrigger.current?.focus();
     voice.reset();
     voice.start();
   }
 
-  const [firstOption, ...otherOptions] = voice.options;
-  const headerCloseLabel = voice.reviewing ? "Close" : "Cancel";
-  const settings = !open && (
+  const headerCloseLabel =
+    (draft && !voice.capturing) || voice.reviewing ? "Close" : "Cancel";
+  const settings = !draft && !open && (
     <>
       <VoiceCommandExamples />
       {gatewayEnabled && (
@@ -145,66 +177,26 @@ export function FloatingVoiceTranscript({
       )}
     </>
   );
-  const confirmButton = !voice.reviewing && (
-    <Button
-      ref={confirmRef}
-      type="button"
-      aria-keyshortcuts="Control+Enter Meta+Enter"
-      title={`${voice.confirmLabel} (Ctrl+Enter or ⌘+Enter)`}
-      size="sm"
-      onClick={() => voice.confirm(() => activeTrigger.current?.focus())}
-      disabled={voice.confirmDisabled}
-      focusableWhenDisabled
-      className="max-sm:min-h-11 aria-disabled:opacity-50"
-    >
-      {voice.confirmLabel}
-      {voice.confirmLabel === "Stop" && <Square aria-hidden="true" />}
-    </Button>
-  );
-  function renderAgentPanel(target: VoiceSurface) {
-    const active = surface === target;
-    const blocked = surface !== null && !active;
+  function renderPanel(target: VoiceSurface) {
     return (
-      <VoiceAgentPanel
-        wide={gatewayEnabled && voice.mode === "compare"}
-        idleMessage={
-          active
-            ? undefined
-            : blocked
-              ? "A voice command is active in the header."
-              : `Microphone starts in ${microphoneDelaySeconds} seconds. Click to start now.`
-        }
-        mediaStream={active ? voice.mediaStream : null}
-        onRetry={active && voice.canRetry ? retry : undefined}
-        onStart={
-          pendingSurface === target && !blocked
-            ? () => start(target)
-            : undefined
-        }
-        modeControl={
-          gatewayEnabled && (
-            <VoiceTranscriptMode
-              mode={voice.mode}
-              onChange={voice.setMode}
-              disabled={surface !== null}
-              className="w-full"
-            />
-          )
-        }
-        action={active && confirmButton}
-      >
-        {active && voice.panel && (
-          <VoiceTranscriptPanel {...voice.panel} embedded />
-        )}
-        {active && firstOption && (
-          <VoiceCommandReview
-            options={[firstOption, ...otherOptions]}
-            onDone={dismiss}
-            runButtonRef={runRef}
-            embedded
-          />
-        )}
-      </VoiceAgentPanel>
+      <WorkspaceVoicePanel
+        voice={voice}
+        draft={draft}
+        gatewayEnabled={gatewayEnabled}
+        active={surface === target}
+        sessionOpen={surface !== null}
+        pending={pendingSurface === target}
+        idleSeconds={microphoneDelaySeconds}
+        muted={muted}
+        onMute={() => setMuted(!muted)}
+        onDismiss={dismiss}
+        onRetry={retry}
+        onStart={() => start(target)}
+        onType={() => setPendingSurface(null)}
+        focusTrigger={() => activeTrigger.current?.focus()}
+        confirmRef={confirmRef}
+        runRef={runRef}
+      />
     );
   }
 
@@ -220,17 +212,29 @@ export function FloatingVoiceTranscript({
             ref={headerRef}
             open={headerOpen}
             recording={headerOpen && voice.listening}
-            label={headerOpen ? headerCloseLabel : "Start voice command"}
+            label={
+              headerOpen
+                ? headerCloseLabel
+                : draft
+                  ? "Fill by voice"
+                  : "Start voice command"
+            }
+            draft={!!draft}
             mode={gatewayEnabled ? voice.mode : "browser"}
-            disabled={floatingActive}
-            onClick={headerOpen ? dismiss : () => setPendingSurface("header")}
+            disabled={floatingActive || (!headerOpen && draft?.blocked)}
+            onClick={
+              headerOpen
+                ? dismiss
+                : () =>
+                    draft ? openDraft("header") : setPendingSurface("header")
+            }
           />
           <FadePresence
             visible={headerOpen}
             id="workspace-voice-panel"
             className="absolute top-full right-0 z-20 mt-2 max-h-[calc(100dvh-4.5rem)] w-max max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl"
           >
-            {renderAgentPanel("header")}
+            {renderPanel("header")}
           </FadePresence>
         </section>
       )}
@@ -241,12 +245,17 @@ export function FloatingVoiceTranscript({
           recording={floatingActive && voice.listening}
           mode={gatewayEnabled ? voice.mode : "browser"}
           showHeader={showHeader}
+          draft={!!draft}
+          disabled={
+            !!draft && (headerActive || (!floatingOpen && draft.blocked))
+          }
           onToggle={() => {
             if (floatingActive) dismiss();
+            else if (draft) openDraft("floating");
             else setPendingSurface(floatingOpen ? null : "floating");
           }}
         >
-          {renderAgentPanel("floating")}
+          {renderPanel("floating")}
         </VoiceCornerLauncher>
       )}
     </>

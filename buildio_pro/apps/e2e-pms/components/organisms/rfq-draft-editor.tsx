@@ -4,13 +4,15 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { approveRfqDrafts, draftRequestError } from "@/api/rfq-drafts/api";
+import { FloatingVoiceTranscript } from "@/components/molecules/floating-voice-transcript";
 import { RfqDraftApprovalDialog } from "@/components/molecules/rfq-draft-approval-dialog";
 import { RfqDraftFields } from "@/components/molecules/rfq-draft-fields";
 import { RfqDraftHistory } from "@/components/molecules/rfq-draft-history";
-import { RfqDraftVoice } from "@/components/molecules/rfq-draft-voice";
+import { WorkspaceVoiceContext } from "@/components/organisms/workspace-voice-context";
 import { useRfqDraft } from "@/hooks/use-rfq-draft";
 import {
   changedDraftFields,
@@ -21,19 +23,11 @@ import {
   statusOfDraft,
   type RfqDraft,
 } from "@/lib/rfq-draft";
-import type { VoiceSettings } from "@/lib/voice-settings";
 
-export function RfqDraftEditor({
-  initial,
-  browser,
-  gatewayEnabled,
-}: {
-  initial: RfqDraft;
-  browser: VoiceSettings["browser"];
-  gatewayEnabled: boolean;
-}) {
+export function RfqDraftEditor({ initial }: { initial: RfqDraft }) {
   const router = useRouter();
   const editor = useRfqDraft(initial);
+  const voice = useContext(WorkspaceVoiceContext);
   const [approval, setApproval] = useState<{
     sequence: number;
     revision: number;
@@ -61,6 +55,21 @@ export function RfqDraftEditor({
     : statusOfDraft({ fields, approvedAt: draft.approvedAt });
   const approved = status === "Approved";
   const disabled = approved || editor.busy || editor.blocked;
+  const useWorkspaceVoice = voice && (voice.showHeader || voice.showFloating);
+  const draftVoice = !approved && voice?.gatewayEnabled && (
+    <FloatingVoiceTranscript
+      gatewayEnabled
+      browserSpeech={voice.browserSpeech}
+      showHeader={voice.showHeader || !voice.showFloating}
+      showFloating={voice.showFloating}
+      draft={{
+        blocked: editor.blocked || !!approval,
+        working: editor.busy,
+        feedback: editor.feedback,
+        onApply: (transcript) => editor.run({ kind: "voice", transcript }),
+      }}
+    />
+  );
 
   async function requestApproval() {
     if (!(await editor.flush())) return;
@@ -114,6 +123,9 @@ export function RfqDraftEditor({
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {useWorkspaceVoice
+            ? voice.header && createPortal(draftVoice, voice.header)
+            : draftVoice}
           <Badge variant={approved ? "default" : "secondary"}>{status}</Badge>
           {status === "Ready for review" && (
             <Button
@@ -135,18 +147,6 @@ export function RfqDraftEditor({
       )}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.7fr)]">
         <div className="grid min-w-0 gap-5">
-          {!approved && (
-            <RfqDraftVoice
-              browser={browser}
-              gatewayEnabled={gatewayEnabled}
-              disabled={editor.blocked}
-              working={editor.busy}
-              feedback={editor.feedback}
-              onApply={(transcript) =>
-                editor.run({ kind: "voice", transcript })
-              }
-            />
-          )}
           <section
             aria-labelledby="draft-details-heading"
             className="grid min-w-0 gap-4 rounded-xl border bg-card p-4 sm:p-6"
