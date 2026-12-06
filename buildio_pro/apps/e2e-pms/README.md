@@ -33,6 +33,9 @@ node --test apps/e2e-pms/lib/*.check.mjs apps/e2e-pms/hooks/*.check.mjs
 For the microphone check, follow the
 [RFQ voice command plan](docs/plans/voice-command-navigation-28-11-2026.md).
 
+To add speech-to-text to another app, start with the
+[voice transcription integration guide](docs/knowledge-base/voice-transcription-integration-06-12-2026.md).
+
 Voice controls appear in the workspace header by default. To hide them, open
 **Settings** and turn off **Voice command in header** in the **Voice controls**
 card. The floating AI voice button can be dragged to any corner. Use the
