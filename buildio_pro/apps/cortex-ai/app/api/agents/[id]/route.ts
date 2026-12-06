@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
+import { getAgentDeployReadiness } from "@/lib/agents/deploy-readiness";
 import { db } from "@/lib/db";
 import { agentTopics, agentTools, agents } from "@/lib/db/schema/agents";
 import { toolboxes, toolboxTools } from "@/lib/db/schema/toolboxes";
@@ -51,7 +52,14 @@ export async function GET(_request: NextRequest, { params }: Params) {
       })
       .from(agentTopics)
       .innerJoin(topics, eq(agentTopics.topicId, topics.id))
-      .where(and(eq(agentTopics.agentId, id), isNull(topics.deletedAt)));
+      .where(
+        and(
+          eq(agentTopics.agentId, id),
+          eq(topics.workspaceId, workspace.id),
+          isNull(topics.deletedAt),
+        ),
+      )
+      .orderBy(topics.position, topics.name);
 
     const toolRows = await db
       .select({ toolKey: agentTools.toolKey, toolboxId: agentTools.toolboxId })
@@ -74,6 +82,7 @@ export async function GET(_request: NextRequest, { params }: Params) {
           .where(
             and(
               inArray(toolboxes.id, toolboxIds),
+              eq(toolboxes.workspaceId, workspace.id),
               isNull(toolboxes.deletedAt),
             ),
           )
@@ -81,13 +90,20 @@ export async function GET(_request: NextRequest, { params }: Params) {
     const activeToolboxIds = new Set(toolboxRows.map((row) => row.id));
     const toolboxToolRows = activeToolboxIds.size
       ? await db
-          .select({ toolboxId: toolboxTools.toolboxId, toolKey: toolboxTools.toolKey })
+          .select({
+            toolboxId: toolboxTools.toolboxId,
+            toolKey: toolboxTools.toolKey,
+          })
           .from(toolboxTools)
           .where(inArray(toolboxTools.toolboxId, [...activeToolboxIds]))
       : [];
 
     return NextResponse.json({
       agent,
+      deployReadiness:
+        agent.status === "deployed"
+          ? null
+          : await getAgentDeployReadiness(id, workspace.id),
       topics: topicRows,
       tools: toolKeys,
       toolboxes: toolboxRows.map((row) => ({

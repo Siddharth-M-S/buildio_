@@ -25,6 +25,7 @@ function IngestQueueStatus({ row }: { row: IngestStatusRow }) {
           documentId={row.id}
           filename={row.filename}
           error={row.lastIngestError}
+          previousIndexAvailable={row.ingested}
         />
       ) : row.ingested ? (
         <Badge variant="secondary">Ingested</Badge>

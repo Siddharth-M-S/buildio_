@@ -135,14 +135,12 @@ export async function POST(request: Request) {
       }
     }
 
-    const thread = await getOrCreateEmptyThread(
-      user.id,
-      workspace.id,
-      agentId,
-    );
+    const thread = await getOrCreateEmptyThread(user.id, workspace.id, agentId);
 
     return NextResponse.json({
-      thread: { ...thread, messageCount: 0, lastMessage: null },
+      thread: agentId
+        ? thread
+        : { ...thread, messageCount: 0, lastMessage: null },
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";

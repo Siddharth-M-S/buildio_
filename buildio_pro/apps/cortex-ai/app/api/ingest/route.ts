@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { recordDocumentAudit } from "@/lib/audit/document-audit";
@@ -54,6 +54,7 @@ export async function POST(request: Request) {
           id: documents.id,
           filename: documents.filename,
           filepath: documents.filepath,
+          updatedAt: sql<string>`${documents.updatedAt}::text`,
         })
         .from(documents)
         .where(
@@ -78,6 +79,7 @@ export async function POST(request: Request) {
           id: documents.id,
           filename: documents.filename,
           filepath: documents.filepath,
+          updatedAt: sql<string>`${documents.updatedAt}::text`,
         })
         .from(documents)
         .where(

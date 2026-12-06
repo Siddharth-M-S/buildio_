@@ -36,6 +36,7 @@ export async function POST(_request: Request, { params }: Params) {
         extraction: extractions,
         filename: documents.filename,
         filepath: documents.filepath,
+        updatedAt: sql<string>`${documents.updatedAt}::text`,
       })
       .from(extractions)
       .innerJoin(documents, eq(extractions.documentId, documents.id))
@@ -44,6 +45,7 @@ export async function POST(_request: Request, { params }: Params) {
           eq(extractions.id, id),
           eq(documents.workspaceId, workspace.id),
           isNull(extractions.deletedAt),
+          isNull(documents.deletedAt),
         ),
       )
       .limit(1);
@@ -53,7 +55,7 @@ export async function POST(_request: Request, { params }: Params) {
         { status: 404 },
       );
 
-    const { extraction, filename, filepath } = row;
+    const { extraction, filename, filepath, updatedAt } = row;
     if (extraction.status === "processing")
       return NextResponse.json(
         { error: "Extraction is already running" },
@@ -149,7 +151,7 @@ export async function POST(_request: Request, { params }: Params) {
         let outcome: Awaited<ReturnType<typeof ingestDocument>>;
         try {
           outcome = await ingestDocument(
-            { id: extraction.documentId, filename, filepath },
+            { id: extraction.documentId, filename, filepath, updatedAt },
             workspace.id,
           );
         } catch (error) {

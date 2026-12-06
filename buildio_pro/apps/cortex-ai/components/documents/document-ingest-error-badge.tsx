@@ -21,10 +21,14 @@ export function DocumentIngestErrorBadge({
   documentId,
   filename,
   error,
+  showRetry = true,
+  previousIndexAvailable = false,
 }: {
   documentId: string;
   filename: string;
   error: string;
+  showRetry?: boolean;
+  previousIndexAvailable?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ingestDocuments = useIngestDocuments();
@@ -45,7 +49,7 @@ export function DocumentIngestErrorBadge({
             className="cursor-pointer gap-1 border-destructive/40 text-xs text-destructive"
           >
             <AlertTriangle className="size-3" />
-            Ingest failed
+            Index failed
           </Badge>
         }
       />
@@ -53,7 +57,7 @@ export function DocumentIngestErrorBadge({
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-1.5 text-sm font-medium">
             <AlertTriangle className="size-4 text-destructive" />
-            Ingestion failed
+            Index update failed
           </div>
           <p className="truncate text-xs text-muted-foreground" title={filename}>
             {filename}
@@ -61,20 +65,27 @@ export function DocumentIngestErrorBadge({
           <p className="rounded-md border bg-muted/40 p-2 text-xs break-words whitespace-pre-wrap">
             {error}
           </p>
-          <Button
-            size="sm"
-            variant="outline"
-            className="w-fit"
-            disabled={ingestDocuments.isPending}
-            onClick={retry}
-          >
-            {ingestDocuments.isPending ? (
-              <Loader2 data-icon="inline-start" className="size-4 animate-spin" />
-            ) : (
-              <RotateCw data-icon="inline-start" className="size-4" />
-            )}
-            Retry ingest
-          </Button>
+          {previousIndexAvailable && (
+            <p className="text-xs text-muted-foreground">
+              The previous index remains available.
+            </p>
+          )}
+          {showRetry && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-fit"
+              disabled={ingestDocuments.isPending}
+              onClick={retry}
+            >
+              {ingestDocuments.isPending ? (
+                <Loader2 data-icon="inline-start" className="size-4 animate-spin" />
+              ) : (
+                <RotateCw data-icon="inline-start" className="size-4" />
+              )}
+              Retry index
+            </Button>
+          )}
         </div>
       </PopoverContent>
     </Popover>

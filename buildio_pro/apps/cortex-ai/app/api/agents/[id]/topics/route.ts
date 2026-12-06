@@ -1,8 +1,9 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
+import { touchAgentConfiguration } from "@/lib/agents/deploy-readiness";
 import { db } from "@/lib/db";
-import { agentTopics, agents } from "@/lib/db/schema/agents";
+import { agentTopics } from "@/lib/db/schema/agents";
 import { topics } from "@/lib/db/schema/topics";
 import { getCurrentUser } from "@/lib/session";
 import { getActiveWorkspace } from "@/lib/workspaces";
@@ -22,31 +23,15 @@ export async function PUT(request: NextRequest, { params }: Params) {
       );
     const { id } = await params;
     const body = await request.json().catch(() => null);
-    const topicIds = Array.isArray(body?.topicIds)
-      ? body.topicIds.filter(
-          (value: unknown): value is string => typeof value === "string",
-        )
-      : [];
-    if (!topicIds.length)
+    if (
+      !Array.isArray(body?.topicIds) ||
+      !body.topicIds.every((value: unknown) => typeof value === "string")
+    )
       return NextResponse.json(
         { error: "topicIds is required" },
         { status: 400 },
       );
-
-    const [agent] = await db
-      .select({ id: agents.id })
-      .from(agents)
-      .where(
-        and(
-          eq(agents.id, id),
-          eq(agents.workspaceId, workspace.id),
-          isNull(agents.deletedAt),
-        ),
-      )
-      .limit(1);
-    if (!agent)
-      return NextResponse.json({ error: "Agent not found" }, { status: 404 });
-
+    const topicIds: string[] = body.topicIds;
     const validTopics = await db
       .select({ id: topics.id })
       .from(topics)
@@ -63,20 +48,20 @@ export async function PUT(request: NextRequest, { params }: Params) {
         { status: 400 },
       );
 
-    await db.transaction(async (tx) => {
+    const updated = await db.transaction(async (tx) => {
+      if (!(await touchAgentConfiguration(tx, id, workspace.id))) return false;
       await tx.delete(agentTopics).where(eq(agentTopics.agentId, id));
-      await tx.insert(agentTopics).values(
-        validTopics.map((topic) => ({ agentId: id, topicId: topic.id })),
-      );
+      if (validTopics.length)
+        await tx
+          .insert(agentTopics)
+          .values(
+            validTopics.map((topic) => ({ agentId: id, topicId: topic.id })),
+          );
+      return true;
     });
-
-    const attached = await db
-      .select({ topicId: agentTopics.topicId })
-      .from(agentTopics)
-      .where(eq(agentTopics.agentId, id));
-    return NextResponse.json({
-      topicIds: attached.map((row) => row.topicId),
-    });
+    if (!updated)
+      return NextResponse.json({ error: "Agent not found" }, { status: 404 });
+    return NextResponse.json({ topicIds });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json({ error: message }, { status: 500 });
@@ -102,25 +87,17 @@ export async function DELETE(request: NextRequest, { params }: Params) {
         { status: 400 },
       );
 
-    const [agent] = await db
-      .select({ id: agents.id })
-      .from(agents)
-      .where(
-        and(
-          eq(agents.id, id),
-          eq(agents.workspaceId, workspace.id),
-          isNull(agents.deletedAt),
-        ),
-      )
-      .limit(1);
-    if (!agent)
+    const updated = await db.transaction(async (tx) => {
+      if (!(await touchAgentConfiguration(tx, id, workspace.id))) return false;
+      await tx
+        .delete(agentTopics)
+        .where(
+          and(eq(agentTopics.agentId, id), eq(agentTopics.topicId, topicId)),
+        );
+      return true;
+    });
+    if (!updated)
       return NextResponse.json({ error: "Agent not found" }, { status: 404 });
-
-    await db
-      .delete(agentTopics)
-      .where(
-        and(eq(agentTopics.agentId, id), eq(agentTopics.topicId, topicId)),
-      );
     return NextResponse.json({ success: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";

@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 
 import { generateChunks, generateEmbeddings } from "@/lib/ai/embedding";
 import { db } from "@/lib/db";
@@ -29,7 +29,7 @@ export type IngestDocumentOutcome =
  * visible in the UI.
  */
 export async function ingestDocument(
-  document: { id: string; filename: string; filepath: string },
+  document: { id: string; filename: string; filepath: string; updatedAt?: string },
   workspaceId: string,
 ): Promise<IngestDocumentOutcome> {
   // Unexpected throws (bugs, provider failures) are converted into a
@@ -43,10 +43,23 @@ export async function ingestDocument(
       error: error instanceof Error ? error.message : "Unknown ingest error",
     };
   }
-  await db
-    .update(documents)
-    .set({ lastIngestError: outcome.success ? null : outcome.error })
-    .where(eq(documents.id, document.id));
+  if (!outcome.success) {
+    await db.transaction(async (tx) => {
+      await tx
+        .update(documents)
+        .set({ lastIngestError: outcome.error, updatedAt: sql`${documents.updatedAt}` })
+        .where(
+          and(
+            eq(documents.id, document.id),
+            eq(documents.workspaceId, workspaceId),
+            isNull(documents.deletedAt),
+            ...(document.updatedAt
+              ? [sql`${documents.updatedAt}::text = ${document.updatedAt}`]
+              : []),
+          ),
+        );
+    });
+  }
   return outcome;
 }
 
@@ -57,12 +70,11 @@ export async function ingestDocument(
  * `currentContent` wins; otherwise fall back to the raw uploaded file
  * (text formats only — PDFs and images need an extraction first).
  *
- * Re-ingestion (E5): previously active resources for the document are
- * soft-deleted so the new resource supersedes them; their embeddings stay
- * on disk but drop out of retrieval (which filters deleted resources).
+ * Embed before swapping resources. The final transaction serializes swaps
+ * per workspace/document and keeps the previous index active on failure.
  */
 async function runIngest(
-  document: { id: string; filename: string; filepath: string },
+  document: { id: string; filename: string; filepath: string; updatedAt?: string },
   workspaceId: string,
 ): Promise<IngestDocumentOutcome> {
   // 1. Latest approved completed extraction for this document
@@ -113,27 +125,63 @@ async function runIngest(
     }
   }
 
-  // 3. Supersede the document's previous active resources (E5)
-  await db
-    .update(resources)
-    .set({ deletedAt: new Date() })
-    .where(
-      and(eq(resources.documentId, document.id), isNull(resources.deletedAt)),
-    );
-
-  // 4. Insert the new resource
-  const [resource] = await db
-    .insert(resources)
-    .values({ workspaceId, content, documentId: document.id })
-    .returning({ id: resources.id });
-
-  // 5. Chunk and embed
+  // 3. Chunk and embed before changing the currently searchable resource.
   const chunks = generateChunks(content);
-  let embeddingTokens: number | null = null;
-  if (chunks.length > 0) {
-    const { vectors, tokens } = await generateEmbeddings(chunks);
-    embeddingTokens = tokens;
-    await db.insert(embeddings).values(
+  if (!content.trim() || chunks.length === 0) {
+    return { success: false, error: "No indexable content found in this document." };
+  }
+  const { vectors, tokens: embeddingTokens } = await generateEmbeddings(chunks);
+
+  // Locking the document row serializes swaps and deletion/restore updates.
+  const resourceId = await db.transaction(async (tx) => {
+    const [activeDocument] = await tx
+      .select({ id: documents.id })
+      .from(documents)
+      .where(
+        and(
+          eq(documents.id, document.id),
+          eq(documents.workspaceId, workspaceId),
+          isNull(documents.deletedAt),
+          ...(document.updatedAt
+            ? [sql`${documents.updatedAt}::text = ${document.updatedAt}`]
+            : []),
+        ),
+      )
+      .for("update");
+    if (!activeDocument) throw new Error("Document is no longer active");
+
+    const [latestExtraction] = await tx
+      .select({
+        id: extractions.id,
+        currentContent: extractions.currentContent,
+        rawOutput: extractions.rawOutput,
+      })
+      .from(extractions)
+      .where(
+        and(
+          eq(extractions.documentId, document.id),
+          eq(extractions.status, "completed"),
+          eq(extractions.approved, true),
+          isNull(extractions.deletedAt),
+        ),
+      )
+      .orderBy(desc(extractions.createdAt), desc(extractions.updatedAt))
+      .limit(1)
+      .for("share");
+    if (
+      latestExtraction?.id !== extraction?.id ||
+      (latestExtraction?.currentContent ?? latestExtraction?.rawOutput) !==
+        (extraction?.currentContent ?? extraction?.rawOutput)
+    ) {
+      throw new Error("Approved extraction changed during indexing; retry the index.");
+    }
+
+    const [resource] = await tx
+      .insert(resources)
+      .values({ workspaceId, content, documentId: document.id })
+      .returning({ id: resources.id });
+
+    await tx.insert(embeddings).values(
       chunks.map((chunk, i) => ({
         workspaceId,
         resourceId: resource.id,
@@ -141,24 +189,47 @@ async function runIngest(
         embedding: vectors[i],
       })),
     );
-  }
 
-  // 6. Link the consumed extraction to the resource and mark the document ingested
-  if (extraction) {
-    await db
-      .update(extractions)
-      .set({ resourceId: resource.id })
-      .where(eq(extractions.id, extraction.id));
-  }
-  await db
-    .update(documents)
-    .set({ ingested: true })
-    .where(eq(documents.id, document.id));
+    await tx
+      .update(resources)
+      .set({ deletedAt: new Date() })
+      .where(
+        and(
+          eq(resources.documentId, document.id),
+          eq(resources.workspaceId, workspaceId),
+          isNull(resources.deletedAt),
+          // Keep the newly-created resource active.
+          ne(resources.id, resource.id),
+        ),
+      );
+    if (extraction) {
+      await tx
+        .update(extractions)
+        .set({ resourceId: resource.id })
+        .where(
+          and(
+            eq(extractions.id, extraction.id),
+            eq(extractions.documentId, document.id),
+          ),
+        );
+    }
+    await tx
+      .update(documents)
+      .set({ ingested: true, lastIngestError: null })
+      .where(
+        and(
+          eq(documents.id, document.id),
+          eq(documents.workspaceId, workspaceId),
+          isNull(documents.deletedAt),
+        ),
+      );
+    return resource.id;
+  });
 
   return {
     success: true,
     chunksCount: chunks.length,
-    resourceId: resource.id,
+    resourceId,
     source,
     embeddingTokens,
   };

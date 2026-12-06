@@ -66,6 +66,7 @@ export type ChatMessageRecord = {
   role: ChatMessage["role"];
   content: string;
   attachments: ChatAttachment[];
+  sources?: ChatDocumentSource[] | null;
   createdAt: string;
   updatedAt: string;
 };

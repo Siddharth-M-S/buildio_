@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
+import { touchAgentConfiguration } from "@/lib/agents/deploy-readiness";
 import { isValidToolKey } from "@/lib/agents/tool-catalog";
 import { db } from "@/lib/db";
 import { agentTools, agents } from "@/lib/db/schema/agents";
@@ -92,7 +93,8 @@ export async function PUT(request: NextRequest, { params }: Params) {
       (key) => !toolboxMemberKeys.has(key),
     );
 
-    await db.transaction(async (tx) => {
+    const updated = await db.transaction(async (tx) => {
+      if (!(await touchAgentConfiguration(tx, id, workspace.id))) return false;
       await tx.delete(agentTools).where(eq(agentTools.agentId, id));
       const rows = [
         ...attachableToolKeys.map((toolKey) => ({ agentId: id, toolKey })),
@@ -102,7 +104,10 @@ export async function PUT(request: NextRequest, { params }: Params) {
         })),
       ];
       if (rows.length) await tx.insert(agentTools).values(rows);
+      return true;
     });
+    if (!updated)
+      return NextResponse.json({ error: "Agent not found" }, { status: 404 });
 
     const attached = await db
       .select({ toolKey: agentTools.toolKey, toolboxId: agentTools.toolboxId })
@@ -137,39 +142,26 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     const { id } = await params;
     const toolKey = request.nextUrl.searchParams.get("toolKey");
     const toolboxId = request.nextUrl.searchParams.get("toolboxId");
-    if (!toolKey && !toolboxId)
+    const attachment = toolKey
+      ? eq(agentTools.toolKey, toolKey)
+      : toolboxId
+        ? eq(agentTools.toolboxId, toolboxId)
+        : null;
+    if (!attachment)
       return NextResponse.json(
         { error: "toolKey or toolboxId is required" },
         { status: 400 },
       );
 
-    const [agent] = await db
-      .select({ id: agents.id })
-      .from(agents)
-      .where(
-        and(
-          eq(agents.id, id),
-          eq(agents.workspaceId, workspace.id),
-          isNull(agents.deletedAt),
-        ),
-      )
-      .limit(1);
-    if (!agent)
+    const updated = await db.transaction(async (tx) => {
+      if (!(await touchAgentConfiguration(tx, id, workspace.id))) return false;
+      await tx
+        .delete(agentTools)
+        .where(and(eq(agentTools.agentId, id), attachment));
+      return true;
+    });
+    if (!updated)
       return NextResponse.json({ error: "Agent not found" }, { status: 404 });
-
-    if (toolKey) {
-      await db
-        .delete(agentTools)
-        .where(
-          and(eq(agentTools.agentId, id), eq(agentTools.toolKey, toolKey)),
-        );
-    } else if (toolboxId) {
-      await db
-        .delete(agentTools)
-        .where(
-          and(eq(agentTools.agentId, id), eq(agentTools.toolboxId, toolboxId)),
-        );
-    }
     return NextResponse.json({ success: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";

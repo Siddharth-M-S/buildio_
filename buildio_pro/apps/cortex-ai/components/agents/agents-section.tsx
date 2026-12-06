@@ -26,12 +26,12 @@ import {
 } from "@/components/agents/agent-dialog";
 import { DataTable } from "@/components/data-table";
 import { DeleteDialog } from "@/components/documents/delete-dialog";
+import { toolCatalog } from "@/lib/agents/tool-catalog";
 
 const PAGE_SIZE = 10;
 
 type ConfirmAction =
-  | { kind: "delete"; agent: Agent }
-  | { kind: "permanent"; agent: Agent };
+  { kind: "delete"; agent: Agent } | { kind: "permanent"; agent: Agent };
 
 export function AgentsSection({
   onOpenAgent,
@@ -54,6 +54,9 @@ export function AgentsSection({
   const update = useUpdateAgent();
   const setTopics = useSetAgentTopics();
   const setTools = useSetAgentTools();
+  const saving = [create, update, setTopics, setTools].some(
+    (mutation) => mutation.isPending,
+  );
   const remove = useDeleteAgent();
   const restore = useRestoreAgent();
   const permanent = usePermanentlyDeleteAgent();
@@ -94,7 +97,7 @@ export function AgentsSection({
   };
 
   const closeDialog = () => {
-    if (create.isPending || update.isPending) return;
+    if (saving) return;
     setDialogOpen(false);
     setEditingId(null);
   };
@@ -115,14 +118,18 @@ export function AgentsSection({
         : await create.mutateAsync(input);
       const agentId = editingId ?? result.agent.id;
       await setTopics.mutateAsync({ id: agentId, topicIds: form.topicIds });
-      await setTools.mutateAsync({
-        id: agentId,
-        input: { toolKeys: form.toolKeys, toolboxIds: form.toolboxIds },
-      });
+      if (toolCatalog.length > 0) {
+        await setTools.mutateAsync({
+          id: agentId,
+          input: { toolKeys: form.toolKeys, toolboxIds: form.toolboxIds },
+        });
+      }
       setDialogOpen(false);
       setEditingId(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to save agent.");
+      setError(
+        cause instanceof Error ? cause.message : "Unable to save agent.",
+      );
     }
   };
 
@@ -182,7 +189,9 @@ export function AgentsSection({
         data={agents}
         keyExtractor={(agent) => agent.id}
         loading={isLoading}
-        emptyMessage={status === "active" ? "No agents yet." : "Trash is empty."}
+        emptyMessage={
+          status === "active" ? "No agents yet." : "Trash is empty."
+        }
       />
       <div className="flex items-center justify-between gap-2 px-1">
         <span className="text-xs text-muted-foreground">
@@ -215,15 +224,8 @@ export function AgentsSection({
         templates={templates}
         form={form}
         error={error}
-        pending={
-          create.isPending ||
-          update.isPending ||
-          setTopics.isPending ||
-          setTools.isPending
-        }
-        onChange={(update) =>
-          setForm((current) => ({ ...current, ...update }))
-        }
+        pending={saving}
+        onChange={(update) => setForm((current) => ({ ...current, ...update }))}
         onApplyTemplate={(templateId) => {
           const template = templates.find((entry) => entry.id === templateId);
           if (template)
@@ -235,8 +237,7 @@ export function AgentsSection({
       />
       {droppedNote ? (
         <p className="text-xs text-muted-foreground">
-          Removed from individual selection (included in toolbox):{" "}
-          {droppedNote}
+          Removed from individual selection (included in toolbox): {droppedNote}
         </p>
       ) : null}
       <DeleteDialog

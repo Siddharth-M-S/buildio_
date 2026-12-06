@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { agentTopics, agentTools, agents } from "@/lib/db/schema/agents";
@@ -9,7 +9,9 @@ export type AgentChatContext = {
   agentId: string;
   name: string;
   instructions: string;
+  configUpdatedAt: string;
   topicIds: string[];
+  topicRevisions: string[];
   toolKeys: string[];
 };
 
@@ -22,12 +24,14 @@ export type AgentChatContext = {
 export async function getAgentChatContext(
   agentId: string,
   workspaceId: string,
+  database: Pick<typeof db, "select"> = db,
 ): Promise<AgentChatContext | null> {
-  const [agent] = await db
+  const [agent] = await database
     .select({
       id: agents.id,
       name: agents.name,
       instructions: agents.instructions,
+      configUpdatedAt: sql<string>`${agents.updatedAt}::text`,
     })
     .from(agents)
     .where(
@@ -40,13 +44,23 @@ export async function getAgentChatContext(
     .limit(1);
   if (!agent) return null;
 
-  const topicRows = await db
-    .select({ topicId: agentTopics.topicId })
+  const topicRows = await database
+    .select({
+      topicId: agentTopics.topicId,
+      updatedAt: sql<string>`${topics.updatedAt}::text`,
+    })
     .from(agentTopics)
     .innerJoin(topics, eq(agentTopics.topicId, topics.id))
-    .where(and(eq(agentTopics.agentId, agentId), isNull(topics.deletedAt)));
+    .where(
+      and(
+        eq(agentTopics.agentId, agentId),
+        eq(topics.workspaceId, workspaceId),
+        isNull(topics.deletedAt),
+      ),
+    )
+    .orderBy(topics.id);
 
-  const toolRows = await db
+  const toolRows = await database
     .select({ toolKey: agentTools.toolKey, toolboxId: agentTools.toolboxId })
     .from(agentTools)
     .where(eq(agentTools.agentId, agentId));
@@ -59,7 +73,7 @@ export async function getAgentChatContext(
 
   const activeToolboxIds = toolboxIds.length
     ? (
-        await db
+        await database
           .select({ id: toolboxes.id })
           .from(toolboxes)
           .where(
@@ -74,7 +88,7 @@ export async function getAgentChatContext(
 
   const toolboxToolKeys = activeToolboxIds.length
     ? (
-        await db
+        await database
           .select({ toolKey: toolboxTools.toolKey })
           .from(toolboxTools)
           .where(inArray(toolboxTools.toolboxId, activeToolboxIds))
@@ -85,7 +99,11 @@ export async function getAgentChatContext(
     agentId: agent.id,
     name: agent.name,
     instructions: agent.instructions ?? "",
-    topicIds: [...new Set(topicRows.map((row) => row.topicId))],
+    configUpdatedAt: agent.configUpdatedAt,
+    topicIds: topicRows.map((row) => row.topicId),
+    topicRevisions: topicRows.map(
+      ({ topicId, updatedAt }) => `${topicId}:${updatedAt}`,
+    ),
     toolKeys: [...new Set([...toolKeys, ...toolboxToolKeys])],
   };
 }

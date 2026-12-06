@@ -51,7 +51,16 @@ export async function GET(_request: NextRequest, { params }: Params) {
     }
 
     const messages = await db
-      .select()
+      .select({
+        id: chatMessages.id,
+        threadId: chatMessages.threadId,
+        role: chatMessages.role,
+        content: chatMessages.content,
+        attachments: chatMessages.attachments,
+        sources: chatMessages.sources,
+        createdAt: chatMessages.createdAt,
+        updatedAt: chatMessages.updatedAt,
+      })
       .from(chatMessages)
       .where(eq(chatMessages.threadId, id))
       .orderBy(asc(chatMessages.createdAt));

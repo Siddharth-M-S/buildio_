@@ -41,6 +41,11 @@ export type AgentToolbox = {
 
 export type AgentDetail = {
   agent: Agent;
+  deployReadiness: {
+    hasInstructions: boolean;
+    hasTopics: boolean;
+    hasCurrentPlaygroundRun: boolean;
+  } | null;
   topics: AgentTopic[];
   tools: string[];
   toolboxes: AgentToolbox[];

@@ -1,11 +1,22 @@
 import { embed, embedMany } from "ai";
-import { and, cosineDistance, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import {
+  and,
+  cosineDistance,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  sql,
+} from "drizzle-orm";
 
 import { embeddingModel, embeddingProviderOptions } from "@/lib/ai";
 import { db } from "@/lib/db";
+import { agents, agentTopics } from "@/lib/db/schema/agents";
 import { documents } from "@/lib/db/schema/documents";
 import { embeddings } from "@/lib/db/schema/embeddings";
 import { resources } from "@/lib/db/schema/resources";
+import { topics } from "@/lib/db/schema/topics";
 
 /**
  * Splits text into overlapping chunks of roughly `chunkSize` characters.
@@ -92,39 +103,49 @@ export async function generateEmbeddings(
 }
 
 /**
- * Finds the most relevant content chunks for a query using cosine similarity,
- * scoped to a single workspace. Only returns results above the similarity threshold.
- * When `topicIds` is provided, only content from documents in those topics is
- * considered (used by agent chats scoped to attached topics).
+ * Finds relevant chunks from active documents in the agent's attached topics.
  */
 export async function findRelevantContent(
   userQuery: string,
   workspaceId: string,
-  topicIds?: string[],
-): Promise<{ name: string; similarity: number }[]> {
+  { agentId, topicIds }: { agentId: string; topicIds: string[] },
+) {
+  if (!userQuery || topicIds.length === 0) return [];
+
   const userQueryEmbedded = await generateEmbedding(userQuery);
   const similarity = sql<number>`1 - (${cosineDistance(
     embeddings.embedding,
     userQueryEmbedded,
   )})`;
-  const similarGuides = await db
-    .select({ name: embeddings.content, similarity })
+  return db
+    .select({
+      content: embeddings.content,
+      documentId: documents.id,
+      filename: documents.filename,
+    })
     .from(embeddings)
     .innerJoin(resources, eq(embeddings.resourceId, resources.id))
-    .leftJoin(documents, eq(resources.documentId, documents.id))
+    .innerJoin(documents, eq(resources.documentId, documents.id))
+    .innerJoin(topics, eq(documents.topicId, topics.id))
+    .innerJoin(agentTopics, eq(topics.id, agentTopics.topicId))
+    .innerJoin(agents, eq(agentTopics.agentId, agents.id))
     .where(
       and(
         eq(embeddings.workspaceId, workspaceId),
+        eq(resources.workspaceId, workspaceId),
+        eq(documents.workspaceId, workspaceId),
+        eq(topics.workspaceId, workspaceId),
+        eq(agents.workspaceId, workspaceId),
+        eq(agents.id, agentId),
         isNull(embeddings.deletedAt),
         isNull(resources.deletedAt),
         isNull(documents.deletedAt),
-        topicIds && topicIds.length
-          ? inArray(documents.topicId, topicIds)
-          : undefined,
+        isNull(topics.deletedAt),
+        isNull(agents.deletedAt),
+        inArray(topics.id, topicIds),
         gt(similarity, 0.5),
       ),
     )
-    .orderBy((t) => desc(t.similarity))
+    .orderBy(desc(similarity))
     .limit(4);
-  return similarGuides;
 }

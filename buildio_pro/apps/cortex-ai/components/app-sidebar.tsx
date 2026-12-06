@@ -8,7 +8,7 @@ import {
   SidebarRail,
 } from "@workspace/ui/components/sidebar";
 import { Skeleton } from "@workspace/ui/components/skeleton";
-import { FileTextIcon, BotIcon } from "lucide-react";
+import { FileTextIcon, BotIcon, MessageSquareIcon } from "lucide-react";
 import * as React from "react";
 
 import { useSession } from "@/api/auth/query";
@@ -18,15 +18,11 @@ import { NavUser } from "@/components/nav-user";
 import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 
 const navMain = [
-  // {
-  //   title: "Chat",
-  //   url: "/dashboard/chat",
-  //   icon: <MessageSquareIcon />,
-  //   isActive: true,
-  //   items: [
-  //     { title: "New Chat", url: "/dashboard/chat" },
-  //   ],
-  // },
+  {
+    title: "Chat",
+    url: "/dashboard/chat",
+    icon: <MessageSquareIcon />,
+  },
   {
     title: "Documents",
     url: "/dashboard/documents",
@@ -40,8 +36,8 @@ const navMain = [
     ],
   },
   {
-    title: "Agent",
-    url: "/dashboard/agent/builder",
+    title: "Agents",
+    url: "/dashboard/agent",
     icon: <BotIcon />,
     items: [
       { title: "Builder", url: "/dashboard/agent/builder" },

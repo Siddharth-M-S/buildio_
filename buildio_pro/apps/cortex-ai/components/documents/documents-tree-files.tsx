@@ -160,19 +160,20 @@ function FileRow({
             variant={doc.ingested ? "default" : "secondary"}
             className="text-xs"
           >
-            {doc.ingested ? "Ingested" : "Pending"}
+            {doc.ingested ? "Indexed" : "Not indexed"}
           </Badge>
-          {!doc.ingested && doc.lastIngestError && (
+          {doc.lastIngestError && (
             <DocumentIngestErrorBadge
               documentId={doc.id}
               filename={doc.filename}
               error={doc.lastIngestError}
+              previousIndexAvailable={doc.ingested}
             />
           )}
         </span>
         <span className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover/file-row:opacity-100 focus-within:opacity-100">
           <DocumentExtractButton documentId={doc.id} filename={doc.filename} />
-          <DocumentIngestButton documentId={doc.id} />
+          <DocumentIngestButton documentId={doc.id} ingested={doc.ingested} />
           <DocumentDeleteButton documentId={doc.id} filename={doc.filename} />
         </span>
       </div>

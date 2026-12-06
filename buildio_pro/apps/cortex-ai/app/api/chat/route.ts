@@ -1,16 +1,16 @@
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
-  generateId,
   isStepCount,
   streamText,
-  toUIMessageStream,
   type UIMessage,
 } from "ai";
 import { NextResponse } from "next/server";
 
 import type { ChatAttachment, ChatMessageMetadata } from "@/api/chat/types";
 import { getAgentChatContext } from "@/lib/agents/chat-context";
+import { buildGroundingContext } from "@/lib/agents/grounding";
+import { findRelevantContent } from "@/lib/ai/embedding";
 import {
   addChatAttachmentParts,
   parseChatAttachments,
@@ -34,7 +34,10 @@ import {
   isWellFormedChatModelId,
 } from "@/lib/chat/models";
 import { getOrCreateChatPreferences } from "@/lib/chat/preferences";
-import { buildRefusalStream } from "@/lib/chat/stream";
+import {
+  buildRefusalStream,
+  createChatStreamResponse,
+} from "@/lib/chat/stream";
 import { getThreadForUser, touchThread } from "@/lib/chat/threads";
 import { getCurrentUser } from "@/lib/session";
 import { getActiveWorkspace } from "@/lib/workspaces";
@@ -86,7 +89,7 @@ export async function POST(req: Request) {
   }
 
   // Agent context: bound playground thread or explicit agentId in the body.
-  const effectiveAgentId = thread?.agentId ?? agentId ?? null;
+  const effectiveAgentId = thread ? thread.agentId : agentId;
   const agentContext = effectiveAgentId
     ? await getAgentChatContext(effectiveAgentId, workspace.id)
     : null;
@@ -117,6 +120,12 @@ export async function POST(req: Request) {
   const userQuery = userMessage
     ? getMessageText(userMessage)
     : getLastUserQuery(messages);
+  if (agentContext && (!userQuery || messages.at(-1)?.role !== "user")) {
+    return NextResponse.json(
+      { success: false, error: "Send a message to test this agent." },
+      { status: 400 },
+    );
+  }
   const userMessageLength = userMessage
     ? userMessage.parts
         .filter((part) => part.type === "text")
@@ -143,7 +152,7 @@ export async function POST(req: Request) {
     attachments = parseChatAttachments(userMessage?.metadata?.attachments);
     if (hasAttachments) {
       if (!thread) throw new Error("Attachments require a chat thread");
-      if (thread.agentId)
+      if (agentContext)
         throw new Error("Agent chats do not accept attachments");
       const messagesWithAttachments = await addChatAttachmentParts(
         messages,
@@ -204,14 +213,31 @@ export async function POST(req: Request) {
     });
   }
 
+  let grounding = null;
+  if (agentContext) {
+    try {
+      grounding = buildGroundingContext(
+        await findRelevantContent(userQuery, workspace.id, agentContext),
+      );
+    } catch (error) {
+      console.error("Failed to retrieve agent documents", error);
+      return NextResponse.json(
+        { success: false, error: "Could not search the attached documents." },
+        { status: 503 },
+      );
+    }
+  }
+
   const result = streamText({
     model: resolvedModel,
-    instructions: agentContext
-      ? `You are ${agentContext.name}, an AI agent. Follow these instructions:\n${agentContext.instructions}`
-      : SYSTEM_PROMPT,
+    instructions:
+      agentContext && grounding
+        ? `You are ${agentContext.name}, an AI agent. Follow these instructions:\n${agentContext.instructions}\n\n${grounding.instructions}`
+        : SYSTEM_PROMPT,
     messages: modelMessages,
     stopWhen: isStepCount(5),
-    ...(hasAttachments
+    abortSignal: agentContext ? req.signal : undefined,
+    ...(hasAttachments || grounding
       ? {}
       : { include: { requestBody: true, requestMessages: true } }),
     onEnd: (event) => {
@@ -229,26 +255,14 @@ export async function POST(req: Request) {
     },
   });
 
-  return createUIMessageStreamResponse({
-    stream: toUIMessageStream({
-      stream: result.stream,
-      originalMessages: messages,
-      generateMessageId: generateId,
-      onEnd: async ({ responseMessage }) => {
-        if (!thread) return;
-        const content = getMessageText(responseMessage);
-        if (!content) return;
-        try {
-          await persistAssistantMessage(thread.id, responseMessage.id, content);
-          await touchThread({
-            threadId: thread.id,
-            userId: user.id,
-            workspaceId: workspace.id,
-          });
-        } catch (error) {
-          console.error("Failed to persist assistant message", error);
-        }
-      },
-    }),
+  return createChatStreamResponse({
+    stream: result.stream,
+    messages,
+    sources: grounding?.sources,
+    agentContext,
+    userQuery,
+    thread,
+    userId: user.id,
+    workspaceId: workspace.id,
   });
 }

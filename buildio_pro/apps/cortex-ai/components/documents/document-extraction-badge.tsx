@@ -30,7 +30,13 @@ const VARIANTS: Record<
  * Shares the workspace-wide extraction status query (which polls while jobs
  * run), so no extra network requests are made per row.
  */
-export function DocumentExtractionBadge({ documentId }: { documentId: string }) {
+export function DocumentExtractionBadge({
+  documentId,
+  reviewOwner = true,
+}: {
+  documentId: string;
+  reviewOwner?: boolean;
+}) {
   const { data } = useExtractionStatuses();
   // `?extraction=<id>` deep link (e.g. from the audit log detail dialog)
   // opens the matching row's review dialog.
@@ -57,7 +63,7 @@ export function DocumentExtractionBadge({ documentId }: { documentId: string }) 
           {LABELS[row.status]}
         </Badge>
       </button>
-      {open && (
+      {reviewOwner && open && (
         <ExtractionReviewDialog
           extractionId={row.id}
           open={open}

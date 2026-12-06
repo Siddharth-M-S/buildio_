@@ -1,13 +1,12 @@
 "use client";
 
-import { Trash2, Undo2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu";
+import { MoreHorizontal, Trash2, Undo2 } from "lucide-react";
 import { useState } from "react";
 
 import { useDeleteDocument, useRestoreDocument } from "@/api/documents/query";
 import { ActionButton } from "@/components/documents/action-button";
 import { DeleteDialog } from "@/components/documents/delete-dialog";
-import { DocumentExtractButton } from "@/components/documents/document-extract-button";
-import { DocumentIngestButton } from "@/components/documents/document-ingest-button";
 
 /** Delete (move to trash) action with confirmation, for an active document. */
 export function DocumentDeleteButton({
@@ -66,13 +65,46 @@ export function DocumentRowActions({ document }: { document: {
   filename: string;
   deletedAt: string | null;
 } }) {
-  return document.deletedAt ? (
-    <DocumentRestoreButton documentId={document.id} />
-  ) : (
-    <>
-      <DocumentExtractButton documentId={document.id} filename={document.filename} />
-      <DocumentIngestButton documentId={document.id} />
-      <DocumentDeleteButton documentId={document.id} filename={document.filename} />
-    </>
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const deleteDocument = useDeleteDocument();
+  const restoreDocument = useRestoreDocument();
+
+  return (
+    <div className="flex items-center justify-end gap-1">
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <button
+              type="button"
+              className="inline-flex size-8 items-center justify-center rounded-md hover:bg-muted"
+              aria-label={`More actions for ${document.filename}`}
+            >
+              <MoreHorizontal className="size-4" />
+            </button>
+          }
+        />
+        <DropdownMenuContent align="end">
+          {document.deletedAt ? (
+            <DropdownMenuItem onClick={() => restoreDocument.mutate(document.id)}>
+              <Undo2 className="size-4" /> Restore
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem onClick={() => setDeleteOpen(true)} className="text-destructive">
+              <Trash2 className="size-4" /> Delete
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {!document.deletedAt && (
+        <DeleteDialog
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          title="Delete document?"
+          description={`"${document.filename}" will be moved to trash. You can restore it later.`}
+          isPending={deleteDocument.isPending}
+          onConfirm={() => deleteDocument.mutate(document.id, { onSuccess: () => setDeleteOpen(false) })}
+        />
+      )}
+    </div>
   );
 }

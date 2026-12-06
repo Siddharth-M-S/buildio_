@@ -4,11 +4,7 @@ import { useAgent } from "@/api/agents/query";
 import { AgentPlayground } from "@/components/agents/agent-playground";
 import { AppBreadcrumb } from "@/components/app-breadcrumb";
 
-export function AgentPlaygroundPageView({
-  agentId,
-}: {
-  agentId: string;
-}) {
+export function AgentPlaygroundPageView({ agentId }: { agentId: string }) {
   const { data, isLoading, isError } = useAgent(agentId);
 
   if (isLoading)
@@ -42,6 +38,11 @@ export function AgentPlaygroundPageView({
     );
 
   return (
-    <AgentPlayground agentId={agentId} agentName={data.agent.name} />
+    <AgentPlayground
+      key={agentId}
+      agentId={agentId}
+      agentName={data.agent.name}
+      topics={data.topics}
+    />
   );
 }

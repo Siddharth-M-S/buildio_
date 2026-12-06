@@ -5,7 +5,6 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { FileText } from "lucide-react";
 
-import { formatDate, truncateHash } from "@/api/documents/helpers";
 import type { Document } from "@/api/documents/types";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { DocumentRowActions } from "@/components/documents/document-delete-button";
@@ -42,37 +41,14 @@ export const documentsColumns: ColumnDef<Document>[] = [
     enableSorting: true,
     cell: ({ row }) => {
       return (
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <FileText className="size-4 shrink-0 text-muted-foreground" />
-          <span className="font-medium">{row.original.filename}</span>
+          <span className="min-w-0">
+            <span className="block truncate font-medium">{row.original.filename}</span>
+          </span>
         </div>
       );
     },
-  },
-  {
-    id: "filepath",
-    accessorKey: "filepath",
-    header: "Path",
-    enableSorting: true,
-    cell: ({ row }) => (
-      <span
-        className="block max-w-64 truncate text-muted-foreground"
-        title={row.original.filepath}
-      >
-        {row.original.filepath}
-      </span>
-    ),
-  },
-  {
-    id: "fileHash",
-    accessorKey: "fileHash",
-    header: "Hash",
-    enableSorting: true,
-    cell: ({ row }) => (
-      <span className="font-mono text-xs text-muted-foreground">
-        {truncateHash(row.original.fileHash)}
-      </span>
-    ),
   },
   {
     id: "ingested",
@@ -84,32 +60,20 @@ export const documentsColumns: ColumnDef<Document>[] = [
       return (
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant={doc.ingested ? "default" : "secondary"}>
-            {doc.ingested ? "Ingested" : "Pending"}
+            {doc.ingested ? "Indexed" : "Not indexed"}
           </Badge>
-          {!doc.ingested && doc.lastIngestError && (
+          {doc.lastIngestError && (
             <DocumentIngestErrorBadge
               documentId={doc.id}
               filename={doc.filename}
               error={doc.lastIngestError}
+              previousIndexAvailable={doc.ingested}
             />
           )}
-          <DocumentExtractionBadge documentId={row.original.id} />
+          <DocumentExtractionBadge documentId={row.original.id} reviewOwner={false} />
         </div>
       );
     },
-  },
-  {
-    id: "createdAt",
-    accessorKey: "createdAt",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Created" />
-    ),
-    enableSorting: true,
-    cell: ({ row }) => (
-      <span className="text-muted-foreground">
-        {formatDate(row.original.createdAt)}
-      </span>
-    ),
   },
   {
     id: "actions",

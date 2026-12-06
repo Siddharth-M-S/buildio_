@@ -1,6 +1,11 @@
 import type { UIMessage } from "ai";
+import { and, eq } from "drizzle-orm";
 
-import type { ChatAttachment, ChatMessageMetadata } from "@/api/chat/types";
+import type {
+  ChatAttachment,
+  ChatDocumentSource,
+  ChatMessageMetadata,
+} from "@/api/chat/types";
 import { db } from "@/lib/db";
 import { chatMessages } from "@/lib/db/schema/messages";
 
@@ -58,12 +63,28 @@ export async function persistAssistantMessage(
   threadId: string,
   messageId: string,
   content: string,
+  {
+    sources,
+    agentConfigHash,
+  }: {
+    sources?: ChatDocumentSource[];
+    agentConfigHash?: string;
+  } = {},
 ): Promise<void> {
+  const response = {
+    content,
+    sources: sources?.length ? sources : null,
+    agentConfigHash: agentConfigHash ?? null,
+  };
   await db
     .insert(chatMessages)
-    .values({ id: messageId, threadId, role: "assistant", content })
+    .values({ id: messageId, threadId, role: "assistant", ...response })
     .onConflictDoUpdate({
       target: chatMessages.id,
-      set: { content },
+      set: response,
+      setWhere: and(
+        eq(chatMessages.threadId, threadId),
+        eq(chatMessages.role, "assistant"),
+      ),
     });
 }

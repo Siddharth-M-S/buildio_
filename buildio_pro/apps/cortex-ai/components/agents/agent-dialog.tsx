@@ -18,6 +18,7 @@ import type { AgentDetail } from "@/api/agents/types";
 import { AgentToolPicker } from "@/components/agents/agent-tool-picker";
 import { AgentTopicPicker } from "@/components/agents/agent-topic-picker";
 import { CharCount } from "@/components/char-count";
+import { toolCatalog } from "@/lib/agents/tool-catalog";
 import {
   DESCRIPTION_MAX_LENGTH,
   INSTRUCTIONS_MAX_LENGTH,
@@ -91,8 +92,8 @@ export function AgentDialog({
         <DialogHeader className="shrink-0 border-b bg-background px-6 py-4">
           <DialogTitle>{editingName ? "Edit agent" : "New agent"}</DialogTitle>
           <DialogDescription>
-            Configure the agent&apos;s identity, retrieval topics, tools, and
-            instructions.
+            Set the agent&apos;s instructions and choose which document topics
+            it can search.
           </DialogDescription>
         </DialogHeader>
         <div className="scrollbar-elegant min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4">
@@ -112,7 +113,9 @@ export function AgentDialog({
               id="agent-description"
               value={form.description}
               maxLength={DESCRIPTION_MAX_LENGTH}
-              onChange={(event) => onChange({ description: event.target.value })}
+              onChange={(event) =>
+                onChange({ description: event.target.value })
+              }
             />
             <CharCount
               value={form.description}
@@ -123,14 +126,16 @@ export function AgentDialog({
             selectedTopicIds={form.topicIds}
             onChange={(topicIds) => onChange({ topicIds })}
           />
-          <AgentToolPicker
-            selectedToolKeys={form.toolKeys}
-            selectedToolboxIds={form.toolboxIds}
-            onChange={(toolKeys, toolboxIds, dropped) => {
-              onChange({ toolKeys, toolboxIds });
-              if (dropped.length) onToolsDropped(dropped);
-            }}
-          />
+          {toolCatalog.length > 0 ? (
+            <AgentToolPicker
+              selectedToolKeys={form.toolKeys}
+              selectedToolboxIds={form.toolboxIds}
+              onChange={(toolKeys, toolboxIds, dropped) => {
+                onChange({ toolKeys, toolboxIds });
+                if (dropped.length) onToolsDropped(dropped);
+              }}
+            />
+          ) : null}
           <div className="grid gap-2">
             {templates.length > 0 ? (
               <div className="grid gap-2">

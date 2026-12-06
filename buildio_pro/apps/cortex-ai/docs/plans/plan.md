@@ -10,7 +10,7 @@ user: varunteja
 | --- | --- | --- |
 | [done/chat-document-attachments-2026-10-11.md](done/chat-document-attachments-2026-10-11.md) | Bucket-backed chat attachments with message limits and model context | done |
 | [done/simple-chat-message-limit-2026-10-11.md](done/simple-chat-message-limit-2026-10-11.md) | Plain dashboard chat, 8,000-character message limit, and live counter | done |
-| [agent-builder-2026-09-27.md](agent-builder-2026-09-27.md) | Agent builder: agents CRUD, topics, tools/toolboxes, instruction templates, playground, deploy lifecycle, feedback | ongoing |
+| [agent-builder-2026-09-27.md](agent-builder-2026-09-27.md) | Agent CRUD, topic-scoped playground with document citations, deploy checks, templates, and feedback | ongoing |
 | [extraction-ingestion-optimization-2026-09-15.md](extraction-ingestion-optimization-2026-09-15.md) | Extraction normalization, structure-aware chunking, embedding, and retrieval optimization | preparing |
 | [database-connectors-2026-09-15.md](database-connectors-2026-09-15.md) | External database connectors with pre-save checks and Postgres and MongoDB browsing | ongoing |
 | [database-connector-semantic-context-2026-09-27.md](database-connector-semantic-context-2026-09-27.md) | Read-only Postgres runner and tool editor implemented. Internal agent publishing planned | ongoing |

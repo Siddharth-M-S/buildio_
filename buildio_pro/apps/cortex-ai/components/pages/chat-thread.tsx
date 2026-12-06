@@ -193,10 +193,9 @@ export function ChatThreadPage({ threadId }: { threadId: string }) {
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button nativeButton={false}
-              render={
-                <Link href="/dashboard/chat">Start a new chat</Link>
-              }
+            <Button
+              nativeButton={false}
+              render={<Link href="/dashboard/chat">Start a new chat</Link>}
             />
           </EmptyContent>
         </Empty>
@@ -214,8 +213,16 @@ export function ChatThreadPage({ threadId }: { threadId: string }) {
         ]}
       />
       <div className="flex flex-1 flex-col overflow-hidden rounded-lg border">
-        {/* Model toolbar */}
-        <div className="flex items-center justify-end gap-2 border-b px-3 py-2">
+        {/* Plain chat header */}
+        <div className="flex min-w-0 items-center justify-between gap-3 border-b px-4 py-3">
+          <div className="min-w-0">
+            <h1 className="truncate text-sm font-semibold">
+              {threadData?.thread.title ?? "New chat"}
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              Uses this conversation and its attached files.
+            </p>
+          </div>
           <ChatModelSelector
             models={models}
             value={activeModel}
@@ -231,11 +238,9 @@ export function ChatThreadPage({ threadId }: { threadId: string }) {
             <MessageScrollerViewport>
               <MessageScrollerContent className="gap-4 p-4">
                 {!threadLoading && messages.length === 0 && (
-                  <div className="flex flex-1 items-center justify-center">
-                    <p className="text-sm text-muted-foreground">
-                      Ask me anything.
-                    </p>
-                  </div>
+                  <p className="grid flex-1 place-content-center text-sm text-muted-foreground">
+                    Attach a file or type a message.
+                  </p>
                 )}
 
                 {messagesWithTime.map((m, index) => (

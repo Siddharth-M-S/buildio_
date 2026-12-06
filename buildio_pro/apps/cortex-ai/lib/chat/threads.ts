@@ -5,10 +5,7 @@ import { chatMessages } from "@/lib/db/schema/messages";
 import { chatThreads } from "@/lib/db/schema/threads";
 
 /**
- * Returns the user's existing thread that has no messages yet, creating one
- * if none exists. Powers "New Chat" without spamming empty threads.
- * Playground threads pass an `agentId`; empty-thread reuse is then scoped to
- * that agent so normal and agent chats never share threads.
+ * Reuse an empty regular chat thread or resume the latest thread for an agent.
  */
 export async function getOrCreateEmptyThread(
   userId: string,
@@ -34,13 +31,17 @@ export async function getOrCreateEmptyThread(
             ? eq(chatThreads.agentId, scopedAgentId)
             : isNull(chatThreads.agentId),
           isNull(chatThreads.deletedAt),
-          sql`NOT EXISTS (
-            SELECT 1 FROM ${chatMessages}
-            WHERE ${chatMessages.threadId} = ${chatThreads.id}
-          )`,
+          scopedAgentId
+            ? undefined
+            : sql`NOT EXISTS (
+                SELECT 1 FROM ${chatMessages}
+                WHERE ${chatMessages.threadId} = ${chatThreads.id}
+              )`,
         ),
       )
-      .orderBy(desc(chatThreads.createdAt))
+      .orderBy(
+        desc(scopedAgentId ? chatThreads.updatedAt : chatThreads.createdAt),
+      )
       .limit(1);
 
     if (existing) {

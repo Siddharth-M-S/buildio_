@@ -1,6 +1,6 @@
 ---
 model: gpt-6.2-sol
-last-updated: 29-11-2026
+last-updated: 06-12-2026
 user: varunteja
 ---
 
@@ -45,9 +45,10 @@ agent and chat exchange can receive feedback so builders can iterate.
 - **Agent instructions are copied, not referenced:** applying an instruction
   template copies its text into the agent. Later template edits do not mutate
   existing agents.
-- **Deploy requires a playground test-run:** an agent cannot move
-  draft → deployed until a playground chat has been exercised against it. The
-  deploy endpoint validates this server-side.
+- **Deploy requires a successful playground reply:** the reply must match the
+  current agent configuration. Editing the configuration or undeploying
+  requires a fresh run. Guardrail refusals, interrupted replies, and legacy
+  replies without a configuration fingerprint do not qualify.
 - **Toolbox exclusion rules (edge cases):**
   - A tool already inside any toolbox is not shown as an individually
     attachable tool in the agent tool picker.
@@ -119,7 +120,10 @@ Schema lives in `lib/db/schema/agents.ts` (agents + joins), `toolboxes.ts`,
 > `addResource`) were removed — the catalog is now empty and the chat route
 > runs without tools. The catalog registry, toolboxes, and agent-tool
 > attachment UI/routes remain in place for the future connector-scoped tools.
-> Original design below.
+> The builder hides tool selection while the catalog is empty.
+>
+> **Update (2026-12-06):** the playground retrieves document excerpts from the
+> agent's active topics and links cited documents in completed replies.
 
 A single server-side registry (e.g. `lib/agents/tool-catalog.ts`) defines the
 workspace-available tools as `{ key, name, description, factory }` entries.
@@ -241,8 +245,8 @@ All primitives come from `@workspace/ui/components/*`. Files stay under the
 ### Phase 5 - Agent-scoped chat playground
 
 - [x] Bind threads to agents; thread list excludes playground threads.
-- [x] Stream chat with agent instructions, topic-restricted retrieval, and
-      resolved active tool set.
+- [x] Stream chat with agent instructions and topic-restricted document retrieval.
+      Persist document citations with completed replies.
 - [x] Playground page reusing chat-thread components and message feedback UI.
 
 ### Phase 6 - UI and navigation
@@ -263,8 +267,8 @@ All primitives come from `@workspace/ui/components/*`. Files stay under the
 - [ ] Verify exclusion rules: toolbox-member tools unselectable; toolbox attach
       removes overlapping individual tools; toolbox tool removal prunes agent
       resolution without orphan rows.
-- [ ] Verify deploy is impossible without a playground run and undeploy
-      re-gates redeploy.
+- [x] Verify deploy rejects missing, refused, partial, and stale playground
+      replies, and requires a new successful run after undeploy.
 - [ ] Verify soft-deleted agents/toolboxes/templates disappear from active
       lists and restore correctly, including unique-name collision on restore.
 - [ ] Verify feedback upserts (re-rating replaces) and per-agent aggregates.
@@ -278,9 +282,8 @@ All primitives come from `@workspace/ui/components/*`. Files stay under the
   delete agents, all scoped to their workspace.
 - An agent cannot deploy without exercising a playground chat against its
   current configuration; undeploy and re-deploy follow the same gate.
-- Retrieval in agent chats returns only content from the agent's attached
-  active topics; the model only receives tools resolved from active toolbox and
-  individual tool attachments.
+- Retrieval in agent chats returns content from the agent's attached active
+  topics and provides source document links for citations in the answer.
 - Tools inside any toolbox never appear as individually attachable, and
   attaching a toolbox never leaves a duplicated overlapping individual tool.
 - Instruction templates instantiate agent instructions by copy and remain

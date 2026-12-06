@@ -39,7 +39,7 @@ import { useDocumentActions } from "@/hooks/use-document-actions";
 type ViewMode = "tree" | "table";
 
 export function DocumentsView() {
-  const [view, setView] = useState<ViewMode>("tree");
+  const [view, setView] = useState<ViewMode>("table");
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [topicDialogOpen, setTopicDialogOpen] = useState(false);

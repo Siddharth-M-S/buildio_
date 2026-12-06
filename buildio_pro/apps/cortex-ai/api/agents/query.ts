@@ -42,6 +42,7 @@ export function useAgent(id: string) {
   return useQuery({
     queryKey: agentKeys.detail(id),
     queryFn: () => getAgent(id),
+    enabled: Boolean(id),
   });
 }
 

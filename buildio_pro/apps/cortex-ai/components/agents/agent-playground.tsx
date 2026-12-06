@@ -1,119 +1,41 @@
 "use client";
 
-import { useChat } from "@ai-sdk/react";
-import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@workspace/ui/components/button";
-import {
-  MessageScroller,
-  MessageScrollerButton,
-  MessageScrollerContent,
-  MessageScrollerItem,
-  MessageScrollerProvider,
-  MessageScrollerViewport,
-} from "@workspace/ui/components/message-scroller";
-import { DefaultChatTransport, type UIMessage } from "ai";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-import {
-  chatKeys,
-  useChatThread,
-} from "@/api/chat/query";
-import { useCreateOrGetEmptyThread } from "@/api/chat/query";
-import type { ChatMessageMetadata, ChatMessageRecord } from "@/api/chat/types";
-import { endpoints } from "@/api/endpoints";
+import type { AgentTopic } from "@/api/agents/types";
+import { useChatThread, useCreateOrGetEmptyThread } from "@/api/chat/query";
+import { AgentPlaygroundChat } from "@/components/agents/agent-playground-chat";
 import { AppBreadcrumb } from "@/components/app-breadcrumb";
-import { ChatComposer } from "@/components/chat/chat-composer";
-import { ChatMessage } from "@/components/chat/chat-message";
-import { MessageFeedback } from "@/components/chat/message-feedback";
 
-function toUIMessages(
-  records: ChatMessageRecord[],
-): UIMessage<ChatMessageMetadata>[] {
-  return records.map((record) => ({
-    id: record.id,
-    role: record.role,
-    metadata: { createdAt: record.createdAt },
-    parts: [{ type: "text", text: record.content }],
-  }));
-}
-
-/**
- * Playground chat bound to an agent. Threads are created with the agent id so
- * retrieval is topic-scoped, the system prompt comes from the agent, and the
- * deploy gate can verify a test-run happened.
- */
 export function AgentPlayground({
   agentId,
   agentName,
+  topics,
 }: {
   agentId: string;
   agentName: string;
+  topics: AgentTopic[];
 }) {
-  const queryClient = useQueryClient();
-  const createThread = useCreateOrGetEmptyThread();
-
-  const [threadId, setThreadId] = useState<string | null>(null);
-  const requestedRef = useRef(false);
-
+  const {
+    mutate: prepareThread,
+    data: prepared,
+    isError: prepareError,
+  } = useCreateOrGetEmptyThread();
+  const requested = useRef(false);
   useEffect(() => {
-    if (requestedRef.current) return;
-    requestedRef.current = true;
-    createThread.mutate(agentId, {
-      onSuccess: (data) => setThreadId(data.thread.id),
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [agentId]);
+    if (requested.current) return;
+    requested.current = true;
+    prepareThread(agentId);
+  }, [agentId, prepareThread]);
 
-  const { data: threadData } = useChatThread(threadId ?? "");
-
-  const transport = useMemo(
-    () =>
-      new DefaultChatTransport({
-        api: `/api${endpoints.chat.stream}`,
-        prepareSendMessagesRequest: ({ messages }) => ({
-          body: { messages, threadId, agentId },
-        }),
-      }),
-    [threadId, agentId],
-  );
-
-  const onFinish = useCallback(() => {
-    if (threadId)
-      queryClient.invalidateQueries({ queryKey: chatKeys.thread(threadId) });
-  }, [queryClient, threadId]);
-
-  const { messages, setMessages, sendMessage, status, stop } = useChat<
-    UIMessage<ChatMessageMetadata>
-  >({
-    id: threadId ?? "pending",
-    transport,
-    onFinish,
-  });
-
-  const hydratedRef = useRef(false);
-  useEffect(() => {
-    if (hydratedRef.current || !threadData) return;
-    setMessages(toUIMessages(threadData.messages));
-    hydratedRef.current = true;
-  }, [threadData, setMessages]);
-
-  const timestampsRef = useRef<Map<string, string>>(new Map());
-  const messagesWithTime = useMemo<UIMessage<ChatMessageMetadata>[]>(
-    () =>
-      messages.map((message) => {
-        if (message.metadata?.createdAt) return message;
-        let createdAt = timestampsRef.current.get(message.id);
-        if (!createdAt) {
-          createdAt = new Date().toISOString();
-          timestampsRef.current.set(message.id, createdAt);
-        }
-        return { ...message, metadata: { ...message.metadata, createdAt } };
-      }),
-    [messages],
-  );
-
-  const isStreaming = status === "streaming";
+  const threadId = prepared?.thread.id;
+  const {
+    data: thread,
+    isError: threadError,
+    refetch: refetchThread,
+  } = useChatThread(threadId ?? "");
 
   return (
     <>
@@ -125,64 +47,73 @@ export function AgentPlayground({
           { label: "Playground" },
         ]}
       />
-      <div className="flex flex-1 flex-col overflow-hidden rounded-lg border">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border">
         <div className="flex items-center justify-between border-b px-3 py-2">
-          <span className="text-sm font-medium">
-            {agentName} · playground
-          </span>
-          <Button variant="ghost" size="sm" nativeButton={false}
+          <h1 className="text-sm font-medium">{agentName} · Playground</h1>
+          <Button
+            variant="ghost"
+            size="sm"
+            nativeButton={false}
             render={
               <Link href={`/dashboard/agent/${agentId}`}>Back to agent</Link>
             }
           />
         </div>
-        <MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
-          <MessageScroller className="min-h-0 flex-1">
-            <MessageScrollerViewport>
-              <MessageScrollerContent className="gap-4 p-4">
-                {!threadId ? (
-                  <div className="flex flex-1 items-center justify-center">
-                    <p className="text-sm text-muted-foreground">
-                      Preparing playground…
-                    </p>
-                  </div>
-                ) : null}
-                {threadId && messages.length === 0 ? (
-                  <div className="flex flex-1 items-center justify-center">
-                    <p className="text-sm text-muted-foreground">
-                      Test the agent here. Deploy is unlocked after a
-                      successful test run.
-                    </p>
-                  </div>
-                ) : null}
-                {messagesWithTime.map((message) => (
-                  <ChatMessage key={message.id} message={message}>
-                    {message.role === "assistant" && threadId ? (
-                      <MessageFeedback
-                        threadId={threadId}
-                        messageId={message.id}
-                      />
-                    ) : null}
-                  </ChatMessage>
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          <aside
+            aria-labelledby="playground-topics"
+            className="max-h-32 overflow-y-auto border-b bg-muted/30 px-4 py-3 lg:order-last lg:max-h-none lg:w-56 lg:shrink-0 lg:border-b-0 lg:border-l"
+          >
+            <h2 id="playground-topics" className="text-sm font-medium">
+              Attached topics
+            </h2>
+            {topics.length > 0 ? (
+              <ul className="mt-2 flex flex-wrap gap-2 lg:flex-col">
+                {topics.map((topic) => (
+                  <li
+                    key={topic.id}
+                    className="text-sm break-words text-muted-foreground"
+                  >
+                    {topic.name}
+                  </li>
                 ))}
-                {isStreaming && messages.length > 0 ? (
-                  <MessageScrollerItem className="flex items-start">
-                    <span className="mb-1 text-xs font-semibold text-muted-foreground uppercase">
-                      Assistant
-                    </span>
-                    <span className="ml-2 animate-pulse text-sm">▍</span>
-                  </MessageScrollerItem>
-                ) : null}
-              </MessageScrollerContent>
-            </MessageScrollerViewport>
-            <MessageScrollerButton />
-          </MessageScroller>
-        </MessageScrollerProvider>
-        <ChatComposer
-          isStreaming={isStreaming}
-          onSend={(text) => sendMessage({ text })}
-          onStop={stop}
-        />
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-muted-foreground">
+                No topics attached.
+              </p>
+            )}
+          </aside>
+          {threadId && thread ? (
+            <AgentPlaygroundChat
+              key={threadId}
+              agentId={agentId}
+              threadId={threadId}
+              initialMessages={thread.messages}
+            />
+          ) : (
+            <div className="m-auto p-4 text-center text-sm text-muted-foreground">
+              {prepareError || threadError ? (
+                <>
+                  <p role="alert">Could not load the playground.</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-2"
+                    onClick={() => {
+                      if (threadError) void refetchThread();
+                      else prepareThread(agentId);
+                    }}
+                  >
+                    Retry
+                  </Button>
+                </>
+              ) : (
+                <p role="status">Preparing playground…</p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </>
   );

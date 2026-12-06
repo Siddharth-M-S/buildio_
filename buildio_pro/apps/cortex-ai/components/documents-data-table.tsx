@@ -23,9 +23,13 @@ import { useInfiniteDocuments } from "@/api/documents/query";
 import { useIngestDocuments } from "@/api/ingest/query";
 import { CortexSwitch } from "@/components/cortex-switch";
 import { DataTableSearch } from "@/components/data-table/data-table-search";
+import { DocumentDetailsPanel } from "@/components/documents/document-details-panel";
+import { DocumentExtractionRouteDialog } from "@/components/documents/document-extraction-route-dialog";
+import { DocumentLoadingRows } from "@/components/documents/document-loading-rows";
 import { DocumentsBulkBar } from "@/components/documents/documents-bulk-bar";
 import { documentsColumns } from "@/components/documents/documents-data-table-columns";
 import { DocumentsTableFooter } from "@/components/documents/documents-table-footer";
+import { DocumentsTableRow } from "@/components/documents/documents-table-row";
 import { ExtractDocumentsDialog } from "@/components/documents/extract-dialog";
 import { cn } from "@/lib/utils";
 
@@ -48,6 +52,8 @@ export function DocumentsDataTable() {
     parseAsBoolean.withDefault(false),
   );
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+  const [activeDocumentId, setActiveDocumentId] = React.useState<string | null>(null);
+  const detailsPanelRef = React.useRef<HTMLDivElement | null>(null);
   const [extractOpen, setExtractOpen] = React.useState(false);
   const ingestDocuments = useIngestDocuments();
 
@@ -71,6 +77,21 @@ export function DocumentsDataTable() {
     [data],
   );
   const total = data?.pages[0]?.total ?? 0;
+  const activeDocument = flatData.find((doc) => doc.id === activeDocumentId) ?? flatData[0] ?? null;
+  const selectDocument = (id: string) => {
+    setActiveDocumentId(id);
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() =>
+        detailsPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+    }
+  };
+
+  React.useEffect(() => {
+    if (!flatData.some((doc) => doc.id === activeDocumentId)) {
+      setActiveDocumentId(flatData[0]?.id ?? null);
+    }
+  }, [activeDocumentId, flatData]);
 
   // Selection is keyed by row id; intersect with loaded rows so stale keys
   // (e.g. after filtering or switching to the deleted view) don't count.
@@ -163,7 +184,8 @@ export function DocumentsDataTable() {
         </label>
       </div>
 
-      <div className="overflow-hidden rounded-lg border">
+      <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="min-w-0 overflow-hidden rounded-lg border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -185,24 +207,17 @@ export function DocumentsDataTable() {
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={visibleColumns} className="h-24 p-0">
-                  <LoadingRows rows={PAGE_SIZE} />
+                  <DocumentLoadingRows rows={PAGE_SIZE} />
                 </TableCell>
               </TableRow>
             ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
+                <DocumentsTableRow
                   key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
+                  row={row}
+                  active={row.original.id === activeDocument?.id}
+                  onSelect={selectDocument}
+                />
               ))
             ) : (
               <TableRow>
@@ -218,6 +233,10 @@ export function DocumentsDataTable() {
             )}
           </TableBody>
         </Table>
+      </div>
+      <div ref={detailsPanelRef}>
+        <DocumentDetailsPanel document={activeDocument} />
+      </div>
       </div>
 
       <DocumentsTableFooter
@@ -237,17 +256,7 @@ export function DocumentsDataTable() {
         documentIds={selectedDocIds}
         onQueued={clearSelection}
       />
-    </div>
-  );
-}
-
-function LoadingRows({ rows }: { rows: number }) {
-  const count = Math.min(Math.max(rows, 1), 6);
-  return (
-    <div className="flex flex-col gap-2 px-2 py-3">
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="h-6 w-full animate-pulse rounded bg-muted" />
-      ))}
+      <DocumentExtractionRouteDialog />
     </div>
   );
 }

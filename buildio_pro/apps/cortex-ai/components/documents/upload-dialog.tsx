@@ -82,7 +82,7 @@ export function UploadDocumentDialog({
   const handleComplete = () => {
     // Refresh the documents table/tree after a successful MinIO upload.
     void queryClient.invalidateQueries({ queryKey: documentKeys.all });
-    toast.success("Documents queued for ingestion");
+    toast.success("Documents uploaded");
     onOpenChange(false);
   };
 
