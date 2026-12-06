@@ -185,7 +185,7 @@ export function RfqFilterForm(props: RfqFilterFormProps) {
         style={{ overflow: "hidden" }}
         transition={{ duration: reduceMotion ? 0 : 0.2 }}
       >
-        <div className="filters rfq-filter-content [&_[data-slot=select-trigger]]:w-full">
+        <div className="filters rfq-filter-content">
           <WorkspaceFilterFields filters={filters} values={simpleValues} />
           {filters
             .filter((filter) => fieldErrors[filter.name])

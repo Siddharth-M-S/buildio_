@@ -5,12 +5,18 @@ import { Textarea } from "@workspace/ui/components/textarea";
 import { Mic, Square, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { OptionPicker } from "@/components/molecules/option-picker";
 import { RfqDraftVoiceHelp } from "@/components/molecules/rfq-draft-voice-help";
 import { useSpeechCommand } from "@/hooks/use-speech-command";
 import { useVoiceRecording } from "@/hooks/use-voice-recording";
 import { draftTranscriptLimit } from "@/lib/rfq-draft";
 import type { VoiceSettings } from "@/lib/voice-settings";
 import { draftVoiceClipSeconds } from "@/lib/voice-wav";
+
+const transcriptItems = [
+  { value: "ai", label: "AI transcript" },
+  { value: "browser", label: "Browser transcript" },
+] as const;
 
 function speak(message: string) {
   if (
@@ -125,19 +131,18 @@ export function RfqDraftVoice({
       )}
       <div className="flex flex-wrap items-center gap-2">
         {gatewayEnabled && (
-          <select
-            aria-label="Transcription mode"
+          <OptionPicker
+            label="Transcription mode"
+            items={transcriptItems}
             value={mode}
             disabled={capturing || working}
-            className="h-8 rounded-md border bg-background px-2 text-sm"
-            onChange={(event) => {
+            size="sm"
+            onValueChange={(value) => {
+              if (value !== "ai" && value !== "browser") return;
               reset();
-              setMode(event.target.value === "browser" ? "browser" : "ai");
+              setMode(value);
             }}
-          >
-            <option value="ai">AI transcript</option>
-            <option value="browser">Browser transcript</option>
-          </select>
+          />
         )}
         {listening ? (
           <Button

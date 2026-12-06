@@ -4,7 +4,10 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
+import { approveRfqDrafts, draftRequestError } from "@/api/rfq-drafts/api";
+import { RfqDraftApprovalDialog } from "@/components/molecules/rfq-draft-approval-dialog";
 import { RfqDraftFields } from "@/components/molecules/rfq-draft-fields";
 import { RfqDraftHistory } from "@/components/molecules/rfq-draft-history";
 import { RfqDraftVoice } from "@/components/molecules/rfq-draft-voice";
@@ -31,7 +34,17 @@ export function RfqDraftEditor({
 }) {
   const router = useRouter();
   const editor = useRfqDraft(initial);
-  const { draft, fields, save } = editor;
+  const [approval, setApproval] = useState<{
+    sequence: number;
+    revision: number;
+    title: string;
+  }>();
+  const [approving, setApproving] = useState(false);
+  const [approvalMessage, setApprovalMessage] = useState("");
+  const [approvalSucceeded, setApprovalSucceeded] = useState(false);
+  const draft = initial.approvedAt ? initial : editor.draft;
+  const fields = initial.approvedAt ? initial.fields : editor.fields;
+  const { save } = editor;
   const latest = draft.events.at(-1);
   const previous = latest?.fields
     ? (fieldsAtRevision(draft, draft.revision - 1) ?? emptyDraftFields)
@@ -43,7 +56,42 @@ export function RfqDraftEditor({
   const missing = missingDraftFields(fields).map((key) =>
     draftFieldLabels[key].toLowerCase(),
   );
-  const disabled = !!draft.approvedAt || editor.busy || editor.blocked;
+  const status = approvalSucceeded
+    ? "Approved"
+    : statusOfDraft({ fields, approvedAt: draft.approvedAt });
+  const approved = status === "Approved";
+  const disabled = approved || editor.busy || editor.blocked;
+
+  async function requestApproval() {
+    if (!(await editor.flush())) return;
+    const saved = editor.getSavedDraft();
+    setApproval({
+      sequence: saved.events.length,
+      revision: saved.revision,
+      title: saved.fields.title.trim(),
+    });
+    setApprovalMessage("");
+  }
+
+  async function confirmApproval() {
+    if (!approval || approving) return;
+    setApproving(true);
+    try {
+      const [result] = await approveRfqDrafts([
+        { id: draft.id, sequence: approval.sequence },
+      ]);
+      setApprovalMessage(result?.message ?? "Could not approve this draft.");
+      if (result?.approved) {
+        setApprovalSucceeded(true);
+        setApproval(undefined);
+        router.refresh();
+      }
+    } catch (error) {
+      setApprovalMessage(draftRequestError(error));
+    } finally {
+      setApproving(false);
+    }
+  }
 
   return (
     <>
@@ -65,13 +113,29 @@ export function RfqDraftEditor({
             {draft.fields.title.trim() || "New RFQ draft"}
           </h1>
         </div>
-        <Badge variant={draft.approvedAt ? "default" : "secondary"}>
-          {statusOfDraft({ fields, approvedAt: draft.approvedAt })}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant={approved ? "default" : "secondary"}>{status}</Badge>
+          {status === "Ready for review" && (
+            <Button
+              type="button"
+              size="sm"
+              className="max-sm:min-h-11"
+              disabled={editor.busy || editor.blocked}
+              onClick={() => void requestApproval()}
+            >
+              Approve
+            </Button>
+          )}
+        </div>
       </header>
+      {approvalMessage && !approval && (
+        <p role="status" className="mb-4 text-sm text-muted-foreground">
+          {approvalMessage}
+        </p>
+      )}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.7fr)]">
         <div className="grid min-w-0 gap-5">
-          {!draft.approvedAt && (
+          {!approved && (
             <RfqDraftVoice
               browser={browser}
               gatewayEnabled={gatewayEnabled}
@@ -133,7 +197,7 @@ export function RfqDraftEditor({
                 Needed for review · {missing.join(", ")}
               </p>
             )}
-            {latest?.kind === "voice" && latest.fields && !draft.approvedAt && (
+            {latest?.kind === "voice" && latest.fields && !approved && (
               <Button
                 type="button"
                 size="sm"
@@ -160,6 +224,17 @@ export function RfqDraftEditor({
           }
         />
       </div>
+      <RfqDraftApprovalDialog
+        open={!!approval}
+        title={approval?.title ?? ""}
+        version={approval?.revision ?? draft.revision}
+        busy={approving}
+        message={approvalMessage}
+        onOpenChange={(open) => {
+          if (!open && !approving) setApproval(undefined);
+        }}
+        onConfirm={() => void confirmApproval()}
+      />
     </>
   );
 }

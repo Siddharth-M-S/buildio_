@@ -1,11 +1,4 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select";
-
+import { OptionPicker } from "@/components/molecules/option-picker";
 import type { WorkspaceFilter } from "@/lib/workspace-filters";
 
 export function WorkspaceFilterFields({
@@ -33,25 +26,17 @@ export function WorkspaceFilterFields({
       );
     }
 
-    const items = [{ value: "", label: filter.all }, ...filter.options];
     return (
       <label key={id} htmlFor={id}>
         {filter.label}
-        <Select animated name={filter.name} defaultValue={value} items={items}>
-          <SelectTrigger
-            id={id}
-            className="max-w-full bg-background text-foreground"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {items.map(({ value, label }) => (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <OptionPicker
+          id={id}
+          label={filter.label}
+          name={filter.name}
+          defaultValue={value}
+          items={[{ value: "", label: filter.all }, ...filter.options]}
+          className="w-full"
+        />
       </label>
     );
   });

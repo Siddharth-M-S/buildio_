@@ -158,6 +158,7 @@ export function useRfqDraft(initial: RfqDraft) {
     change,
     save,
     flush,
+    getSavedDraft: () => state.current.draft,
     run,
     busy,
     feedback,

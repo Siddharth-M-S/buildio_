@@ -16,6 +16,7 @@ import { Input } from "@workspace/ui/components/input";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { ChevronDown } from "lucide-react";
 
+import { OptionPicker } from "@/components/molecules/option-picker";
 import {
   draftCategories,
   draftFieldLabels,
@@ -26,6 +27,11 @@ import {
   type DraftField,
   type DraftFields,
 } from "@/lib/rfq-draft";
+
+const categoryItems = [
+  { value: "", label: "Choose a category" },
+  ...draftCategories.map((category) => ({ value: category, label: category })),
+];
 
 export function RfqDraftFields({
   fields,
@@ -61,17 +67,15 @@ export function RfqDraftFields({
       </label>
       <label className={fieldClass("category")} htmlFor="draft-category">
         {draftFieldLabels.category}
-        <select
+        <OptionPicker
           id="draft-category"
+          label={draftFieldLabels.category}
+          items={categoryItems}
           value={fields.category}
-          onChange={(event) => onChange("category", event.target.value)}
-          className="h-9 min-w-0 rounded-md border border-input bg-background px-2 text-sm font-normal focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="">Choose a category</option>
-          {draftCategories.map((category) => (
-            <option key={category}>{category}</option>
-          ))}
-        </select>
+          onValueChange={(category) => onChange("category", category)}
+          disabled={disabled}
+          className="w-full"
+        />
       </label>
       <label className={fieldClass("dueDate")} htmlFor="draft-deadline">
         {draftFieldLabels.dueDate}
