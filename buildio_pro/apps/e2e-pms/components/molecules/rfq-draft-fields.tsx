@@ -14,7 +14,7 @@ import {
 } from "@workspace/ui/components/faceted";
 import { Input } from "@workspace/ui/components/input";
 import { Textarea } from "@workspace/ui/components/textarea";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Sparkles } from "lucide-react";
 
 import { OptionPicker } from "@/components/molecules/option-picker";
 import {
@@ -44,29 +44,51 @@ export function RfqDraftFields({
   disabled: boolean;
   highlighted: DraftField[];
 }) {
-  const fieldClass = (field: DraftField) =>
-    `grid items-start gap-1.5 rounded-md p-1 text-sm font-medium ${highlighted.includes(field) ? "bg-primary/10 ring-1 ring-primary/30" : ""}`;
+  const aiDescriptionId = "draft-ai-edit-description";
+  const descriptionFor = (field: DraftField) =>
+    highlighted.includes(field) ? aiDescriptionId : undefined;
+  const fieldLabel = (field: DraftField, className = "") => (
+    <span className={`flex w-full min-w-0 items-center gap-1 ${className}`}>
+      <span>{draftFieldLabels[field]}</span>
+      {highlighted.includes(field) && (
+        <span
+          className="ml-auto inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-primary-foreground/25 bg-primary"
+          title="Edited by AI"
+        >
+          <Sparkles
+            aria-hidden="true"
+            className="size-3.5 text-primary-foreground"
+          />
+        </span>
+      )}
+    </span>
+  );
+  const fieldClass = "grid items-start gap-1.5 rounded-md p-1 text-sm font-medium";
 
   return (
     <fieldset
       disabled={disabled}
       className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2"
     >
+      <span id={aiDescriptionId} hidden>
+        Edited by AI
+      </span>
       <label
-        className={`${fieldClass("title")} sm:col-span-2`}
+        className={`${fieldClass} sm:col-span-2`}
         htmlFor="draft-title"
       >
-        {draftFieldLabels.title}
+        {fieldLabel("title")}
         <Input
           id="draft-title"
+          aria-describedby={descriptionFor("title")}
           value={fields.title}
           placeholder="e.g. Control Panel Assemblies"
           maxLength={draftTitleLimit}
           onChange={(event) => onChange("title", event.target.value)}
         />
       </label>
-      <label className={fieldClass("category")} htmlFor="draft-category">
-        {draftFieldLabels.category}
+      <label className={fieldClass} htmlFor="draft-category">
+        {fieldLabel("category")}
         <OptionPicker
           id="draft-category"
           label={draftFieldLabels.category}
@@ -75,12 +97,14 @@ export function RfqDraftFields({
           onValueChange={(category) => onChange("category", category)}
           disabled={disabled}
           className="w-full"
+          ariaDescribedBy={descriptionFor("category")}
         />
       </label>
-      <label className={fieldClass("dueDate")} htmlFor="draft-deadline">
-        {draftFieldLabels.dueDate}
+      <label className={fieldClass} htmlFor="draft-deadline">
+        {fieldLabel("dueDate")}
         <Input
           id="draft-deadline"
+          aria-describedby={descriptionFor("dueDate")}
           type="date"
           max="9999-12-31"
           value={fields.dueDate}
@@ -90,8 +114,8 @@ export function RfqDraftFields({
           }}
         />
       </label>
-      <div className={`${fieldClass("plants")} min-w-0`}>
-        <span id="draft-plants-label">{draftFieldLabels.plants}</span>
+      <div className={`${fieldClass} min-w-0`}>
+        <span id="draft-plants-label">{fieldLabel("plants")}</span>
         <Faceted
           multiple
           value={fields.plants}
@@ -106,6 +130,7 @@ export function RfqDraftFields({
                 variant="outline"
                 disabled={disabled}
                 aria-labelledby="draft-plants-label draft-plants-value"
+                aria-describedby={descriptionFor("plants")}
                 className="w-full justify-between font-normal"
               />
             }
@@ -133,24 +158,24 @@ export function RfqDraftFields({
           </FacetedContent>
         </Faceted>
       </div>
-      <label
-        className={`${fieldClass("urgent")} flex items-center self-end pb-3`}
-      >
+      <label className="flex items-center gap-2 self-end rounded-md p-1 pb-3 text-sm font-medium">
         <Checkbox
           aria-label={draftFieldLabels.urgent}
+          aria-describedby={descriptionFor("urgent")}
           checked={fields.urgent}
           disabled={disabled}
           onCheckedChange={(value) => onChange("urgent", value === true)}
         />
-        {draftFieldLabels.urgent}
+        {fieldLabel("urgent", "flex-1")}
       </label>
       <label
-        className={`${fieldClass("instructions")} sm:col-span-2`}
+        className={`${fieldClass} sm:col-span-2`}
         htmlFor="draft-instructions"
       >
-        {draftFieldLabels.instructions}
+        {fieldLabel("instructions")}
         <Textarea
           id="draft-instructions"
+          aria-describedby={descriptionFor("instructions")}
           rows={4}
           value={fields.instructions}
           maxLength={draftInstructionsLimit}

@@ -33,6 +33,7 @@ export function OptionPicker({
   disabled,
   size,
   className,
+  ariaDescribedBy,
 }: {
   id?: string;
   label: string;
@@ -44,6 +45,7 @@ export function OptionPicker({
   disabled?: boolean;
   size?: "sm" | "default";
   className?: string;
+  ariaDescribedBy?: string;
 }) {
   const triggerClass = cn(
     "max-w-full justify-between bg-background font-normal text-foreground max-sm:min-h-11",
@@ -70,6 +72,7 @@ export function OptionPicker({
         <ComboboxTrigger
           id={id}
           aria-label={label}
+          aria-describedby={ariaDescribedBy}
           render={<Button type="button" variant="outline" size={size} />}
           className={triggerClass}
         >
@@ -113,6 +116,7 @@ export function OptionPicker({
       <SelectTrigger
         id={id}
         aria-label={label}
+        aria-describedby={ariaDescribedBy}
         size={size}
         className={triggerClass}
       >
