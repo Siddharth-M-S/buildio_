@@ -52,7 +52,9 @@ This is a pnpm 11.4.0 + Turborepo monorepo of Next.js 16 apps (plus one Expo app
 
 ## Deployment
 
-- All Netlify projects deploy manually. Keep hosted builds stopped to preserve build minutes. See the [Netlify deployment guide](docs/knowledge-base/netlify-manual-deploys-29-11-2026.md) for the CLI workflow and project mapping.
+- Deploy Netlify sites manually from the workspace root. Keep hosted builds stopped. Run `pnpm deploy:<app> --dry-run` to inspect the configuration, then `pnpm deploy:<app>` to publish the frontend. The [Netlify deployment guide](docs/knowledge-base/netlify-manual-deploys-29-11-2026.md) lists the shortcuts, site mappings, and steps for adding an app.
+- When releasing shared backend changes with a frontend, run `pnpm deploy:<app> --with-convex` for Poker Planner, Housie Game, Scribble, Secret Santa, or Billezy. This updates the shared production deployment `next-condor-138` before publishing the selected frontend. If Netlify fails after Convex succeeds, fix the Netlify error and rerun the frontend-only command.
+- Keep build commands in app-level `netlify.toml` files frontend-only. The `deploy:jumpscare` shortcut uploads the Dead Signal static files directly.
 - `billezy` runs on Netlify and `NEXT_PUBLIC_CONVEX_URL` points at the production Convex deployment `next-condor-138.convex.cloud`. A `billezy-railway.toml` also exists. Ask before changing either hosting path.
 - `poker-planner-railway.toml`, `scribble-railway.toml`, `secret-santa-railway.toml`, and `billezy-railway.toml` deploy Convex during their build (`npx convex deploy` from `packages/games-convex-backend`) then build/start the app; `housie-game-railway.toml` does not deploy Convex.
 
@@ -60,7 +62,12 @@ This is a pnpm 11.4.0 + Turborepo monorepo of Next.js 16 apps (plus one Expo app
 
 - `packages/games-convex-backend/.env.local` sets `CONVEX_DEPLOYMENT` to the dev deployment (`colorless-squirrel-700`) — that is the deployment `convex dev` keeps in sync.
 - `npx convex deploy` from `packages/games-convex-backend` does NOT deploy to the dev deployment: when `CONVEX_DEPLOYMENT` is set, the CLI targets the project's default **production** deployment (`next-condor-138.convex.cloud`). No `--prod` flag or `CONVEX_DEPLOY_KEY` is needed locally, and this same command runs inside the Railway build steps above.
-- That push triggers a Y/n confirmation which aborts in non-interactive shells ("Cannot prompt for input in non-interactive terminals"). `yes | npx convex deploy` does NOT bypass it (the CLI checks `stdin.isTTY`); there is no `--yes` flag and no `script` binary. Run it under a pseudo-TTY that answers the prompt: `python3 /home/varun/Documents/workspace/github/scripts/convex-deploy-prod.py`.
+- For a standalone manual production deployment, use the pinned CLI and explicit deployment config from the workspace root.
+
+  ```sh
+  pnpm --filter=@workspace/games-convex-backend exec convex deploy \
+    --env-file "$PWD/scripts/games-convex-production.env"
+  ```
 - The deploy typechecks the functions and regenerates `convex/_generated/`; check `git status` afterwards and fold any generated-file diffs into a commit before pushing.
 
 ## End-to-end CRUD

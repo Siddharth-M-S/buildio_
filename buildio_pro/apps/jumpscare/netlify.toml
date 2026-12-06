@@ -1,0 +1,3 @@
+[build]
+base = "buildio_pro"
+publish = "apps/jumpscare"

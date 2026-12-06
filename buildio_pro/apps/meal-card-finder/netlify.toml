@@ -1,10 +1,10 @@
 [build]
-  base = "buildio_pro/apps/meal-card-finder"
-  command = "pnpm build"
-  publish = ".next"
+base = "buildio_pro"
+command = "pnpm --filter=meal-card-finder build"
+publish = "apps/meal-card-finder/.next"
 
 [build.environment]
-  NODE_VERSION = "24"
+NODE_VERSION = "24"
 
 [[plugins]]
-  package = "@netlify/plugin-nextjs"
+package = "@netlify/plugin-nextjs"

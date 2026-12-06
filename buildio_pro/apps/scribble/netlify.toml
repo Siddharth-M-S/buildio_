@@ -3,5 +3,8 @@ base = "buildio_pro"
 command = "pnpm build:scribble"
 publish = "apps/scribble/.next"
 
+[build.environment]
+NEXT_PUBLIC_CONVEX_URL = "https://next-condor-138.convex.cloud"
+
 [[plugins]]
 package = "@netlify/plugin-nextjs"

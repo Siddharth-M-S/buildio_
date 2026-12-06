@@ -1,0 +1,7 @@
+[build]
+base = "buildio_pro"
+command = "pnpm build:portfolio"
+publish = "apps/portfolio/.next"
+
+[[plugins]]
+package = "@netlify/plugin-nextjs"
