@@ -1,15 +1,8 @@
-@font-face {
-  font-family: "Barlow Condensed";
-  src: url("./barlow-condensed-700.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
 :root {
   color-scheme: dark;
-  background: #070c0c;
-  color: #e2eee8;
-  font-family: ui-monospace, "Cascadia Mono", monospace;
+  background: #101817;
+  color: #e5eee9;
+  font-family: ui-sans-serif, system-ui, sans-serif;
 }
 
 * {
@@ -31,7 +24,7 @@ body {
   min-height: 100svh;
   place-items: center;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #142824, #070c0c 75%);
+  background: radial-gradient(ellipse at center, #243b34, #101817 75%);
 }
 
 .terrain,
@@ -49,8 +42,8 @@ body {
 
 .vignette {
   z-index: -1;
-  background: radial-gradient(ellipse at center, #070c0cbd, transparent 63%),
-    linear-gradient(180deg, #070c0c8c, transparent 20% 77%, #070c0c8c);
+  background: radial-gradient(ellipse at center, #101817b0, transparent 63%),
+    linear-gradient(180deg, #10181770, transparent 20% 77%, #10181770);
 }
 
 .frame {
@@ -89,9 +82,9 @@ body {
 h1 {
   margin: 0;
   color: #ecf6f0;
-  font: 700 clamp(3.5rem, 15vw, 12rem)/0.85 "Barlow Condensed", Impact, sans-serif;
-  text-transform: uppercase;
-  text-shadow: 0 5px 32px #070c0c;
+  font: 600 clamp(2.5rem, 8vw, 6rem)/1.05 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.045em;
+  text-shadow: 0 4px 24px #101817;
   animation: emerge 900ms ease-out both;
 }
 
@@ -129,35 +122,29 @@ h1 {
   }
 }
 
-#replay,
-#sound-toggle {
-  position: absolute;
-  min-height: 44px;
-  padding: 0.5rem 1rem;
-  border: 1px solid #81ad9f66;
-  border-radius: 0.125rem;
-  background: #0c1917;
+#reveal {
+  position: relative;
+  min-height: 48px;
+  margin-top: 1.75rem;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid #a4c7b8a6;
+  border-radius: 999px;
+  background: #182622;
   color: inherit;
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
 }
 
-#replay {
-  inset: calc(100% - 0.875rem) auto auto 50%;
-  transform: translateX(-50%);
+#reveal:hover,
+#reveal:focus-visible {
+  border-color: #d2e6dc;
+  background: #20352d;
 }
 
-#sound-toggle {
-  inset-block-end: clamp(1.5rem, 4vw, 3.75rem);
-  inset-inline-start: clamp(1.5rem, 4vw, 3.75rem);
-}
-
-#replay:hover,
-#replay:focus-visible,
-#sound-toggle:hover,
-#sound-toggle:focus-visible {
-  border-color: #a7dcce;
+#reveal:focus-visible {
+  outline: 2px solid #d2e6dc;
+  outline-offset: 3px;
 }
 
 .scare {

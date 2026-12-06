@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#070c0c">
-    <meta name="description" content="Dead Signal. A short horror experience.">
-    <title>Dead Signal</title>
+    <meta name="theme-color" content="#101817">
+    <meta name="description" content="An interactive terrain preview.">
+    <title>Terrain Preview</title>
     <link rel="preload" href="./scare.webp" as="image">
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./main.js"></script>
@@ -16,12 +16,11 @@
       <div class="vignette" aria-hidden="true"></div>
       <div class="frame" aria-hidden="true"></div>
       <div class="readout">
-        <h1>Dead Signal</h1>
-        <p id="status" role="status"><span class="indicator" aria-hidden="true"></span>Listening&hellip;</p>
-        <button type="button" id="replay" hidden>Replay</button>
+        <h1>Terrain Preview</h1>
+        <p id="status" role="status"><span class="indicator" aria-hidden="true"></span>Preview ready</p>
+        <button type="button" id="reveal">Reveal with sound</button>
         <noscript><p>Enable JavaScript to play.</p></noscript>
       </div>
-      <button type="button" id="sound-toggle" hidden>Enable sound</button>
     </main>
     <div id="scare" class="scare" hidden>
       <img src="./scare.webp" width="1100" height="1100" alt="A pale, cracked mask staring out of darkness" fetchpriority="high">
