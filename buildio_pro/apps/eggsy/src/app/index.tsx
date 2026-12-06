@@ -1,8 +1,11 @@
 import { useQuery } from "convex/react";
 import * as Haptics from "expo-haptics";
 import { Stack } from "expo-router";
+import { useState } from "react";
 import {
+	AccessibilityInfo,
 	FlatList,
+	Platform,
 	StyleSheet,
 	Text,
 	TextInput,
@@ -11,22 +14,27 @@ import {
 	useWindowDimensions,
 	View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "../../convex/_generated/api";
 import {
 	type EggItem,
 	useEggTrackerStorage,
 } from "../hooks/useEggTrackerStorage";
 
+const COUNT_ERROR = "Enter a whole number from 1 to 1000.";
+const MAX_COUNT = 1000;
+
 export default function App() {
 	const tasks = useQuery(api.tasks.get);
 	const theme = useColorScheme();
 	const isDark = theme === "dark";
 	const { count, setCount, eggs, setEggs } = useEggTrackerStorage();
+	const [hasCountError, setHasCountError] = useState(false);
 
 	const { width } = useWindowDimensions();
+	const { left, right } = useSafeAreaInsets();
 
-	const numColumns = Math.max(3, Math.floor((width - 32) / 80));
+	const numColumns = Math.max(1, Math.floor((width - left - right - 32) / 80));
 
 	const toggleEgg = async (id: number) => {
 		await Haptics.selectionAsync();
@@ -55,12 +63,18 @@ export default function App() {
 	};
 
 	const createGrid = async () => {
-		const total = Number.parseInt(count);
+		const input = count.trim();
+		const total = Number(input);
 
-		if (Number.isNaN(total) || total <= 0) {
+		if (!/^[0-9]+$/.test(input) || total < 1 || total > MAX_COUNT) {
+			setHasCountError(true);
+			if (Platform.OS === "ios") {
+				AccessibilityInfo.announceForAccessibility(COUNT_ERROR);
+			}
 			return;
 		}
 
+		setHasCountError(false);
 		await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
 		const freshGrid: EggItem[] = Array.from({ length: total }, (_, index) => ({
@@ -93,13 +107,26 @@ export default function App() {
 
 			<View style={styles.form}>
 				<TextInput
+					accessibilityLabel="Egg count"
 					style={{ ...styles.input, color: isDark ? "#fff" : "#000" }}
 					keyboardType="numeric"
 					placeholder="Enter number of eggs"
 					placeholderTextColor={isDark ? "#fff" : "#000"}
 					value={count}
-					onChangeText={setCount}
+					onChangeText={(value) => {
+						setCount(value);
+						setHasCountError(false);
+					}}
 				/>
+
+				{hasCountError && (
+					<Text
+						accessibilityLiveRegion="polite"
+						style={{ color: isDark ? "#fca5a5" : "#b91c1c", marginBottom: 12 }}
+					>
+						{COUNT_ERROR}
+					</Text>
+				)}
 
 				<TouchableOpacity style={styles.button} onPress={createGrid}>
 					<Text
@@ -133,6 +160,7 @@ export default function App() {
 			</View>
 
 			<FlatList
+				key={numColumns}
 				data={eggs}
 				keyExtractor={(item) => item.id.toString()}
 				numColumns={numColumns}
