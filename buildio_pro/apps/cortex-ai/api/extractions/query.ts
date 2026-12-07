@@ -1,11 +1,7 @@
 "use client";
 
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type QueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import {
   createExtractions,
@@ -82,7 +78,7 @@ export function useCreateExtractions() {
   });
 }
 
-/** Run (or re-run) a single extraction job */
+/** Queue another run and let the extraction queries track its status. */
 export function useRunExtraction() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -93,54 +89,13 @@ export function useRunExtraction() {
   });
 }
 
-/** Concurrent run requests started per bulk extraction (bounded to protect the gateway) */
-export const EXTRACTION_RUN_CONCURRENCY = 3;
-
-/**
- * Run queued extractions in the background (fire-and-forget) with a bounded
- * worker pool: up to `EXTRACTION_RUN_CONCURRENCY` jobs run at once, and each
- * job's settle (completed or failed) invalidates the status query so badges
- * keep up; ongoing progress is covered by the 3s polling in
- * `useExtractionStatuses`.
-  */
-export function runExtractionsConcurrently(
-  ids: string[],
-  queryClient: QueryClient,
-): Promise<void> {
-  const queue = [...ids];
-  const worker = async () => {
-    for (;;) {
-      const id = queue.shift();
-      if (!id) {
-        console.debug("[extraction] worker drained — queue empty");
-        return;
-      }
-      console.debug(
-        `[extraction] worker claimed job ${id} (${queue.length} queued)`,
-      );
-      try {
-        await runExtraction(id);
-      } catch {
-        // The row keeps its server-side status (pending/failed); the status
-        // query reflects the real outcome on the next fetch.
-      } finally {
-        await queryClient.invalidateQueries({ queryKey: extractionKeys.all });
-      }
-    }
-  };
-  const workers = Array.from(
-    { length: Math.min(EXTRACTION_RUN_CONCURRENCY, queue.length) },
-    () => worker(),
-  );
-  return Promise.all(workers).then(() => undefined);
-}
-
 /**
  * Full extraction detail for the review dialog. Polls while the job is
  * pending/processing so a re-run updates the dialog in place.
  */
 export function useExtraction(id: string | null) {
-  return useQuery({
+  const queryClient = useQueryClient();
+  const query = useQuery({
     queryKey: extractionKeys.detail(id ?? ""),
     queryFn: () => getExtraction(id!),
     enabled: !!id,
@@ -151,6 +106,16 @@ export function useExtraction(id: string | null) {
         : false;
     },
   });
+  const extraction = query.data?.extraction;
+  const completedAt =
+    extraction?.status === "completed" ? extraction.updatedAt : null;
+  useEffect(() => {
+    if (id && completedAt)
+      void queryClient.invalidateQueries({
+        queryKey: extractionKeys.versions(id),
+      });
+  }, [id, completedAt, queryClient]);
+  return query;
 }
 
 /** Immutable version history for an extraction (newest first). */

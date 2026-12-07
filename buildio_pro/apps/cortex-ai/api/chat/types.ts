@@ -20,6 +20,7 @@ export type ChatDocumentSource = {
   documentId: string;
   filename: string;
   number: number;
+  page?: number | null;
 };
 
 /** Response from GET /api/chat/models */

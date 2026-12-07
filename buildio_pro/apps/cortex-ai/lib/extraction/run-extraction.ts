@@ -72,7 +72,8 @@ function parseStructuredOutput(
   rawOutput: string,
   outputSchema: unknown,
 ): { structuredOutput: unknown; structuredError: string | null } {
-  if (outputSchema == null) return { structuredOutput: null, structuredError: null };
+  if (outputSchema == null)
+    return { structuredOutput: null, structuredError: null };
   try {
     const start = rawOutput.indexOf("{");
     const end = rawOutput.lastIndexOf("}");
@@ -100,11 +101,13 @@ export async function runExtraction({
   filename,
   filepath,
   model: modelOverride,
+  signal,
 }: {
   template: TemplateSnapshot;
   filename: string;
   filepath: string;
   model: string | null;
+  signal?: AbortSignal;
 }): Promise<ExtractionResult> {
   const model = modelOverride ?? getDefaultExtractionModel(filename);
   const file = await loadDocumentFile(filename, filepath);
@@ -113,6 +116,7 @@ export async function runExtraction({
   const result = await generateText({
     model,
     messages,
+    abortSignal: signal,
   });
 
   const rawOutput = result.text.trim();

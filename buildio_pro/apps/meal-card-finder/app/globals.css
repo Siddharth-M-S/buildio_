@@ -341,6 +341,73 @@ label {
 .results {
   margin-top: 2.25rem;
 }
+.outage-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid #b54708;
+  border-left: 5px solid #b54708;
+  border-radius: 0.9rem;
+  background: #fff4e5;
+  color: #542c08;
+}
+.outage-icon {
+  flex: none;
+  margin-top: 0.1rem;
+  color: #8a3900;
+}
+.outage-copy {
+  flex: 1;
+  min-width: 0;
+}
+.outage-copy h2 {
+  font-size: 1.12rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.outage-copy p {
+  margin-top: 0.25rem;
+  color: #542c08;
+}
+.outage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+}
+.outage-link,
+.outage-retry {
+  display: inline-flex;
+  min-height: 2.6rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.55rem;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.outage-link {
+  background: #713000;
+  color: #fff;
+  text-decoration: none;
+}
+.outage-link:hover {
+  background: #542300;
+}
+.outage-retry {
+  border: 1px solid #8a3900;
+  background: transparent;
+  color: #542c08;
+}
+.outage-retry:not(:disabled):hover {
+  background: #ffe7c2;
+}
+.outage-retry:disabled {
+  opacity: 0.55;
+}
 .results-header,
 .merchant-card,
 .pagination,
@@ -419,14 +486,6 @@ h2 {
   color: var(--muted);
   font-size: 0.95rem;
 }
-.directory-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
-
 .pagination {
   justify-content: center;
   margin-top: 1.15rem;
@@ -461,6 +520,15 @@ h2 {
   }
   .intro {
     margin-top: 1.95rem;
+  }
+  .outage-banner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.7rem;
+    padding: 1rem;
+  }
+  .outage-actions {
+    grid-column: 1 / -1;
   }
   .city-options {
     display: grid;

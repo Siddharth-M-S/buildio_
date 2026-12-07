@@ -171,7 +171,9 @@ export async function restoreFolderCascade(tx: Tx, folderId: string) {
     .where(eq(folders.deletedBatchId, batchId));
   const folderIds = folderRows.map((row) => row.id);
   await restoreFolderRows(tx, folderIds);
-  await restoreDocsByBatch(tx, batchId, { folderIds });
+  await restoreDocsByBatch(tx, batchId, {
+    folderIds: [folderId, ...folderIds],
+  });
 }
 
 /** Restore a topic, its folder tree, and the batch of trashed documents. */

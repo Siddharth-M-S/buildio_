@@ -7,7 +7,12 @@ import {
 } from "@tanstack/react-query";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
-import { ExternalLink, Search, SlidersHorizontal } from "lucide-react";
+import {
+  ExternalLink,
+  Search,
+  SlidersHorizontal,
+  TriangleAlert,
+} from "lucide-react";
 import { useRef, useState } from "react";
 
 import { endpoints } from "@/api/endpoints";
@@ -50,6 +55,36 @@ function Directory() {
 
   return (
     <>
+      {isError && (
+        <section className="outage-banner" aria-labelledby="outage-heading">
+          <TriangleAlert className="outage-icon" size={23} aria-hidden="true" />
+          <div className="outage-copy" role="alert">
+            <h2 id="outage-heading">Merchant listings unavailable</h2>
+            <p>
+              Meal Card Finder can’t load listings from Pluxee right now. Try
+              searching in the official Pluxee directory.
+            </p>
+          </div>
+          <div className="outage-actions">
+            <a
+              className="outage-link"
+              href={directoryUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open Pluxee directory <ExternalLink size={16} aria-hidden="true" />
+            </a>
+            <Button
+              className="outage-retry"
+              type="button"
+              disabled={isFetching}
+              onClick={() => void refetch()}
+            >
+              Try again
+            </Button>
+          </div>
+        </section>
+      )}
       <section className="search-panel" aria-labelledby="filter-heading">
         <div className="filter-heading">
           <h2 id="filter-heading">
@@ -159,31 +194,6 @@ function Directory() {
             </a>
           )}
         </div>
-
-        {isError && (
-          <div className="status-panel" role="alert">
-            <h3>Couldn’t load the directory</h3>
-            <div className="directory-actions">
-              <a
-                className="source-link"
-                href={directoryUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open Pluxee directory{" "}
-                <ExternalLink size={16} aria-hidden="true" />
-              </a>
-              <Button
-                className="page-button"
-                type="button"
-                disabled={isFetching}
-                onClick={() => void refetch()}
-              >
-                Try again
-              </Button>
-            </div>
-          </div>
-        )}
 
         {data && data.total === 0 && (
           <div className="status-panel">

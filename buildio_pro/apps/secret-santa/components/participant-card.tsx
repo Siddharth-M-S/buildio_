@@ -2,12 +2,14 @@
 
 import { getEmojiForUserId } from "@workspace/game-ui/lib/emoji";
 import { Button } from "@workspace/ui/components/button";
+import { cn } from "@workspace/ui/lib/utils";
 import { Crown, Eye, X } from "lucide-react";
 
 export function ParticipantCard({
   name,
   emojiId,
   emoji,
+  online,
   isHost,
   actionsDisabled,
   onViewWishlist,
@@ -17,6 +19,7 @@ export function ParticipantCard({
   name: string;
   emojiId: string;
   emoji?: string;
+  online?: boolean;
   isHost?: boolean;
   actionsDisabled?: boolean;
   onViewWishlist?: () => void;
@@ -44,7 +47,16 @@ export function ParticipantCard({
               </>
             )}
           </div>
-          <p className="text-[0.6rem] text-green-600 font-semibold">{`Joined ✅`}</p>
+          <p
+            className={cn(
+              "text-xs",
+              online
+                ? "font-semibold text-green-700 dark:text-green-400"
+                : "text-muted-foreground",
+            )}
+          >
+            {online === undefined ? "Joined" : online ? "Online" : "Offline"}
+          </p>
         </div>
       </div>
       {(onViewWishlist || onTransferHost || onKick) && (

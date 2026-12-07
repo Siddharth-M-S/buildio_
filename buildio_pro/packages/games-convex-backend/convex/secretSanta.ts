@@ -9,7 +9,6 @@ import {
   type MutationCtx,
   type QueryCtx,
 } from "./_generated/server";
-import { roomMigrationInProgress } from "./lib/roomApp";
 import {
   cancelPendingDraw,
   getDrawScheduleState,
@@ -600,10 +599,8 @@ export const runScheduledDraw = internalMutation({
       return null;
     }
 
-    let message = roomMigrationInProgress()
-      ? "The scheduled draw was skipped during maintenance."
-      : undefined;
-    if (!message && now >= schedule.cutoffAt) {
+    let message: string | undefined;
+    if (now >= schedule.cutoffAt) {
       message =
         "The scheduled draw was skipped because the Christmas cutoff passed.";
     }

@@ -6,7 +6,6 @@ import {
   guestId,
   insertMembership,
   memberId,
-  requireRoomAppsReady,
   roomApp,
   roomTables,
 } from "./lib/roomApp";
@@ -37,7 +36,6 @@ export const createUser = mutation({
   }),
 
   handler: async (ctx, args) => {
-    requireRoomAppsReady();
     const name = validateDisplayName(args.name);
     const token = globalThis.crypto.randomUUID();
     const now = Date.now();

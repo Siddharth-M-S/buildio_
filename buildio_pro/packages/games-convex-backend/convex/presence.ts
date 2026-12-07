@@ -21,7 +21,7 @@ export const heartbeat = mutation({
   }),
   handler: async (ctx, { roomId, userId, sessionId, interval }) => {
     const [app, code] = roomId.split(":");
-    if ((app !== "poker" && app !== "scribble") || !code) {
+    if ((app !== "poker" && app !== "scribble" && app !== "santa") || !code) {
       throw new Error("Room not found");
     }
 
@@ -62,7 +62,8 @@ export const list = query({
     }),
   ),
   handler: async (ctx, { roomToken }) => {
-    const peeps = await presence.list(ctx, roomToken);
+    // Secret Santa rooms support up to 500 participants.
+    const peeps = await presence.list(ctx, roomToken, 500);
 
     // Per-user reads here are required to resolve display names; the
     // @convex-dev/presence React hook only re-subscribes on join/leave,
@@ -75,7 +76,8 @@ export const list = query({
 
         const guestId =
           ctx.db.normalizeId("poker_guests", p.userId) ??
-          ctx.db.normalizeId("scribble_guests", p.userId);
+          ctx.db.normalizeId("scribble_guests", p.userId) ??
+          ctx.db.normalizeId("santa_guests", p.userId);
         const user = guestId && (await ctx.db.get(guestId));
         if (!user) {
           return null;

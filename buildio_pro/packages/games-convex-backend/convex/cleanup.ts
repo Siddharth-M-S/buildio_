@@ -2,13 +2,12 @@ import { v } from "convex/values";
 
 import { internal } from "./_generated/api";
 import { internalMutation } from "./_generated/server";
-import { roomMigrationInProgress } from "./lib/roomApp";
 import { getMatch } from "./lib/scribbleMatch";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const SCRIBBLE_CLEANUP_BATCH = 300;
-const LEGACY_CLEANUP_BATCH = 50;
+const UNTIMESTAMPED_STROKE_BATCH = 50;
 
 // Delete "started" stories older than 1 hour, along with their points
 // (previously orphaned).
@@ -16,7 +15,6 @@ export const deleteStaleStories = internalMutation({
   args: {},
   returns: v.null(),
   handler: async ({ db }) => {
-    if (roomMigrationInProgress()) return null;
     const cutoff = Date.now() - HOUR_MS;
 
     const staleStories = db
@@ -43,7 +41,6 @@ export const clearStoriesAndPoints = internalMutation({
   args: {},
   returns: v.null(),
   handler: async ({ db }) => {
-    if (roomMigrationInProgress()) return null;
     const cutoff = Date.now() - 21 * DAY_MS;
 
     const oldStories = db
@@ -68,7 +65,6 @@ export const deleteOldChats = internalMutation({
   args: {},
   returns: v.null(),
   handler: async ({ db, scheduler }) => {
-    if (roomMigrationInProgress()) return null;
     const cutoff = Date.now() - DAY_MS;
 
     const oldChats = await db
@@ -89,7 +85,6 @@ export const deleteOldScribbleLines = internalMutation({
   args: {},
   returns: v.null(),
   handler: async ({ db, scheduler }) => {
-    if (roomMigrationInProgress()) return null;
     const cutoff = Date.now() - DAY_MS;
 
     const oldLines = await db
@@ -114,7 +109,6 @@ export const deleteLegacyScribbleLines = internalMutation({
   },
   returns: v.null(),
   handler: async (ctx, args): Promise<null> => {
-    if (roomMigrationInProgress()) return null;
     const cutoff = args.cutoff ?? Date.now() - DAY_MS;
     const lines = await ctx.db
       .query("scribble_strokes")
@@ -123,7 +117,7 @@ export const deleteLegacyScribbleLines = internalMutation({
       )
       .paginate({
         cursor: args.cursor ?? null,
-        numItems: LEGACY_CLEANUP_BATCH,
+        numItems: UNTIMESTAMPED_STROKE_BATCH,
       });
 
     for (const line of lines.page) {
@@ -154,58 +148,6 @@ export const deleteLegacyScribbleLines = internalMutation({
   },
 });
 
-// One-time sweep for votes left behind before stories were deleted with their votes.
-export const deleteOrphanedStoryPoints = internalMutation({
-  args: { cursor: v.optional(v.string()) },
-  returns: v.null(),
-  handler: async (ctx, args): Promise<null> => {
-    const points = await ctx.db
-      .query("storyPoints")
-      .withIndex("by_creation_time")
-      .paginate({
-        cursor: args.cursor ?? null,
-        numItems: LEGACY_CLEANUP_BATCH,
-      });
-
-    for (const point of points.page) {
-      if (!(await ctx.db.get(point.storyId))) await ctx.db.delete(point._id);
-    }
-
-    if (!points.isDone) {
-      await ctx.scheduler.runAfter(
-        0,
-        internal.cleanup.deleteOrphanedStoryPoints,
-        {
-          cursor: points.continueCursor,
-        },
-      );
-    }
-    return null;
-  },
-});
-
-// Run after confirming the deployed release and its rollback target no longer use this table.
-export const purgeLegacyScribbleGameState = internalMutation({
-  args: {},
-  returns: v.null(),
-  handler: async ({ db, scheduler }): Promise<null> => {
-    const states = await db
-      .query("scribble_game_state")
-      .withIndex("by_creation_time")
-      .take(LEGACY_CLEANUP_BATCH);
-    for (const state of states) await db.delete(state._id);
-
-    if (states.length === LEGACY_CLEANUP_BATCH) {
-      await scheduler.runAfter(
-        0,
-        internal.cleanup.purgeLegacyScribbleGameState,
-        {},
-      );
-    }
-    return null;
-  },
-});
-
 // Sweep Secret Santa data in bounded pages. Keep the cutoff fixed across the
 // scheduled continuations so each daily sweep uses one consistent age limit.
 const nextSantaCleanupPhase = {
@@ -230,7 +172,6 @@ export const deleteOldSantaData = internalMutation({
   },
   returns: v.null(),
   handler: async (ctx, args): Promise<null> => {
-    if (roomMigrationInProgress()) return null;
     const cutoff = args.cutoff ?? Date.now() - 45 * DAY_MS;
     const phase = args.phase ?? "santa_room_wishlist_items";
     const batch = await ctx.db
@@ -269,7 +210,6 @@ export const deleteOldTeamReactions = internalMutation({
   args: {},
   returns: v.null(),
   handler: async ({ db }) => {
-    if (roomMigrationInProgress()) return null;
     const cutoff = Date.now() - DAY_MS;
 
     const oldReactions = await db

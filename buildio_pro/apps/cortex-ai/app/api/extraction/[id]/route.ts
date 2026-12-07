@@ -75,25 +75,6 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       );
     const { id } = await params;
 
-    const [row] = await db
-      .select({ extraction: extractions })
-      .from(extractions)
-      .innerJoin(documents, eq(extractions.documentId, documents.id))
-      .where(
-        and(
-          eq(extractions.id, id),
-          eq(documents.workspaceId, workspace.id),
-          isNull(extractions.deletedAt),
-        ),
-      )
-      .limit(1);
-    if (!row)
-      return NextResponse.json(
-        { error: "Extraction not found" },
-        { status: 404 },
-      );
-    const extraction = row.extraction;
-
     const body = await request.json().catch(() => null);
     const newContent =
       typeof body?.currentContent === "string" ? body.currentContent : null;
@@ -112,50 +93,84 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         { status: 400 },
       );
 
-    const contentChanged =
-      newContent !== null && newContent !== extraction.currentContent;
-    if (!contentChanged && !wantsApprovalChange)
-      return NextResponse.json(
-        { error: "No valid changes supplied" },
-        { status: 400 },
-      );
-    if (wantsApproval && extraction.status !== "completed")
-      return NextResponse.json(
-        { error: "Only completed extractions can be approved" },
-        { status: 400 },
-      );
+    return await db.transaction(async (tx) => {
+      const [row] = await tx
+        .select({ extraction: extractions })
+        .from(extractions)
+        .innerJoin(documents, eq(extractions.documentId, documents.id))
+        .where(
+          and(
+            eq(extractions.id, id),
+            eq(documents.workspaceId, workspace.id),
+            isNull(extractions.deletedAt),
+            isNull(documents.deletedAt),
+          ),
+        )
+        .for("update", { of: extractions });
+      if (!row)
+        return NextResponse.json(
+          { error: "Extraction not found" },
+          { status: 404 },
+        );
 
-    // Content changed → append a `user` version and reset the stale approval.
-    if (contentChanged) {
-      const [{ nextVersion }] = await db
-        .select({
-          nextVersion: sql<number>`coalesce(max(${extractionVersions.version}), 0) + 1`,
+      const { extraction } = row;
+      const contentChanged =
+        newContent !== null && newContent !== extraction.currentContent;
+      if (!contentChanged && !wantsApprovalChange)
+        return NextResponse.json(
+          { error: "No valid changes supplied" },
+          { status: 400 },
+        );
+      if (
+        (contentChanged || wantsApproval) &&
+        extraction.status !== "completed"
+      )
+        return NextResponse.json(
+          { error: "Only completed extractions can be edited or approved" },
+          { status: 409 },
+        );
+      if (
+        wantsApproval &&
+        !contentChanged &&
+        body.expectedContent !== extraction.currentContent
+      )
+        return NextResponse.json(
+          {
+            error:
+              "Reload the extraction and review the saved content before approving.",
+          },
+          { status: 409 },
+        );
+
+      if (contentChanged) {
+        const [{ nextVersion }] = await tx
+          .select({
+            nextVersion: sql<number>`coalesce(max(${extractionVersions.version}), 0) + 1`,
+          })
+          .from(extractionVersions)
+          .where(eq(extractionVersions.extractionId, id));
+
+        await tx.insert(extractionVersions).values({
+          extractionId: id,
+          version: nextVersion,
+          source: "user",
+          content: newContent,
+          structuredOutput: null,
+          createdBy: user.id,
+        });
+      }
+
+      const [updated] = await tx
+        .update(extractions)
+        .set({
+          ...(contentChanged ? { currentContent: newContent } : {}),
+          approved: wantsApproval && !contentChanged,
         })
-        .from(extractionVersions)
-        .where(eq(extractionVersions.extractionId, id));
+        .where(eq(extractions.id, id))
+        .returning();
 
-      await db.insert(extractionVersions).values({
-        extractionId: id,
-        version: nextVersion,
-        source: "user",
-        content: newContent,
-        structuredOutput: null,
-        createdBy: user.id,
-      });
-    }
-
-    const [updated] = await db
-      .update(extractions)
-      .set({
-        ...(contentChanged ? { currentContent: newContent } : {}),
-        ...(wantsApprovalChange
-          ? { approved: wantsApproval && !contentChanged }
-          : {}),
-      })
-      .where(eq(extractions.id, id))
-      .returning();
-
-    return NextResponse.json({ extraction: updated });
+      return NextResponse.json({ extraction: updated });
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json({ error: message }, { status: 500 });

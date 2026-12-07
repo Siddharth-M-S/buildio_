@@ -10,7 +10,7 @@
     "author": "",
     "license": "ISC",
     "dependencies": {
-        "@convex-dev/presence": "^0.4.0",
+        "@convex-dev/presence": "catalog:",
         "convex": "catalog:"
     },
     "devDependencies": {

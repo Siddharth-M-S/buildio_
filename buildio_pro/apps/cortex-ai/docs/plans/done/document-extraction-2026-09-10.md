@@ -1,6 +1,6 @@
 ---
 model: gpt-6.2-sol
-last-updated: 29-11-2026
+last-updated: 06-12-2026
 user: varunteja
 ---
 
@@ -9,6 +9,32 @@ user: varunteja
 **Date:** 2026-09-10
 **Status:** ✅ 100% — extraction pipeline + extract UI (C1–C8), review/edit/diff UI (D1–D7), ingestion (C9, E1–E6), audit logs (F1–F6), and trash + cascades (H3–H8, H10–H12) are done. Out-of-plan UX fixes along the way: header Upload dialog now has a topic/folder picker when no tree folder is selected (per-folder upload keeps its fixed destination); `?extraction=<id>` deep link on `/dashboard/documents` opens the extraction review dialog (used by the document audit detail dialog's "Open extraction review & diff" link); `generateChunks` infinite-loop fix (stall when a break lands within `overlap` of `start` or the final chunk is shorter than `overlap` — threw `RangeError: Invalid array length` on whitespace-heavy extraction output); `ingestDocument` now converts unexpected throws into failed outcomes so `lastIngestError` is always current; the "Ingest failed" badge is a popover with the full error + a Retry ingest action; embeddings switched to `google/gemini-embedding-2` via the Vercel AI Gateway (`lib/ai/index.ts`), with `outputDimensionality` pinned to 1536 (model default is 3072) to match the `vector(1536)` column. Document audit logs now persist `durationMs` (extraction + ingest, success and failure) and embedding token counts in the ingest `usage` jsonb; the Documents audit tab shows Tokens and Duration columns (xl+ viewports) and the detail dialog shows Duration (migration `0011_massive_queen_noir`). Trash + cascades (migration `0012_true_serpent_society`): every mutable row (`documents`, `extractions`, `resources`, `embeddings`, `folders`, `topics`) got a nullable `deletedBatchId`; single-row deletes and container cascades tag rows with a batch id so restore resurrects exactly the rows trashed together (never individually-deleted extractions or re-ingest-superseded resources). Document delete (H5) cascades to extractions/resources/embeddings; restore (H6) un-deletes only that batch. Folder/topic delete (H11) soft-deletes the folder subtree (recursive) and every document in it; restore (H12) un-trashes the subtree + batch documents. New `DELETE /api/documents/[id]/permanent` (H3, owner only) hard-deletes extractions/resources/embeddings and the UploadThing file via `UTApi.deleteFiles`; `DELETE /api/documents/trash` empties the trash (owner only); trash page `/dashboard/documents/trash` (H7, sidebar link) lists deleted documents + extraction templates with Restore / Delete permanently / Empty trash (H8). `deleted_batch_id` cascade columns (A10, migration `0012_true_serpent_society`).
 **Target route:** `/dashboard/documents`
+
+## Self-hosted extraction worker and PDF pilot
+
+Drain the old browser-driven extractions and stop the old app before applying
+the migration. The migration marks any remaining active legacy runs as failed
+so users can rerun them from Extraction review. From the workspace root, apply
+the schema migration and start the worker alongside the Next.js app.
+
+```sh
+pnpm --filter=cortex-ai db:migrate
+pnpm --filter=cortex-ai worker:extraction
+```
+
+Run the worker under the same process supervisor as the web app and give it the
+same database, object storage, and model settings. The database role needs to
+create the `pgboss` schema on initial startup. Install Poppler (`poppler-utils`
+on Fedora) on runtimes that ingest PDFs. Re-ingest approved PDF extractions to
+add page citations where the reviewed text matches the original PDF.
+
+For a supplier quote, create a template with a `lineItems` array in its output
+schema. Each item needs `description`, `currency` (USD, EUR, GBP, or INR),
+decimal-string `quantity` and `unitPrice`, and an optional 1-based `sourcePage`.
+Save and approve the current JSON in Extraction review, then select **Confirm
+reviewed line items** to see the subtotal. To try page-linked search on the same
+PDF, approve and ingest a verbatim text extraction from that PDF. Quote totals
+use the structured review and search uses the approved text.
 
 ## Goal
 
@@ -65,7 +91,7 @@ Extraction is a new step. Ingestion already exists on the server (`POST /api/ing
 ## C. Run extraction
 
 - [x] C1 Checkbox row selection + bulk action bar in documents table/tree (TanStack `rowSelection` in the table; `selectedDocIds` threaded through `RowSharedProps` in the tree; shared `DocumentsBulkBar` with count/Clear/Extract)
-- [x] C2 "Extract" bulk action → `ExtractDocumentsDialog` (`components/documents/extract-dialog.tsx`; queues via `useCreateExtractions`, then runs jobs in a bounded concurrent pool via `runExtractionsConcurrently` — 3 at a time, badges poll for progress)
+- [x] C2 The **Extract** bulk action creates durable pg-boss jobs through `useCreateExtractions`. A separate worker processes jobs up to three at a time and the badges poll for progress.
 - [x] C3 Dialog: template select, model combobox (reuse `/api/chat/models`), "auto-run ingestion" toggle (model empty = template default; toggle maps to `autoIngest`)
 - [x] C4 `POST /api/extraction` → create rows with status `pending` (validates documents + template ownership/workspace; snapshots template; client: `api/extractions/{types,api,query}.ts` + `useCreateExtractions`)
 - [x] C5 `lib/extraction/extract-text.ts` — fetch file; txt/md/csv text; PDF as multimodal file part

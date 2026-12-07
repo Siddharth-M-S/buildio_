@@ -10,6 +10,8 @@ import { extractions } from "@/lib/db/schema/extractions";
 import { resources } from "@/lib/db/schema/resources";
 import { getDocumentObject } from "@/lib/storage/s3";
 
+import { chunkReviewedPdf, readPdfPages } from "./pdf-pages";
+
 const SUPPORTED_EXTENSIONS = new Set([".txt", ".md", ".mdx", ".csv"]);
 
 export type IngestDocumentOutcome =
@@ -29,7 +31,12 @@ export type IngestDocumentOutcome =
  * visible in the UI.
  */
 export async function ingestDocument(
-  document: { id: string; filename: string; filepath: string; updatedAt?: string },
+  document: {
+    id: string;
+    filename: string;
+    filepath: string;
+    updatedAt?: string;
+  },
   workspaceId: string,
 ): Promise<IngestDocumentOutcome> {
   // Unexpected throws (bugs, provider failures) are converted into a
@@ -47,7 +54,10 @@ export async function ingestDocument(
     await db.transaction(async (tx) => {
       await tx
         .update(documents)
-        .set({ lastIngestError: outcome.error, updatedAt: sql`${documents.updatedAt}` })
+        .set({
+          lastIngestError: outcome.error,
+          updatedAt: sql`${documents.updatedAt}`,
+        })
         .where(
           and(
             eq(documents.id, document.id),
@@ -74,7 +84,12 @@ export async function ingestDocument(
  * per workspace/document and keeps the previous index active on failure.
  */
 async function runIngest(
-  document: { id: string; filename: string; filepath: string; updatedAt?: string },
+  document: {
+    id: string;
+    filename: string;
+    filepath: string;
+    updatedAt?: string;
+  },
   workspaceId: string,
 ): Promise<IngestDocumentOutcome> {
   // 1. Latest approved completed extraction for this document
@@ -126,11 +141,25 @@ async function runIngest(
   }
 
   // 3. Chunk and embed before changing the currently searchable resource.
-  const chunks = generateChunks(content);
+  const pages =
+    source === "extraction" &&
+    path.extname(document.filename).toLowerCase() === ".pdf"
+      ? await getDocumentObject(document.filepath)
+          .then(readPdfPages)
+          .catch(() => [])
+      : [];
+  const chunks = pages.length
+    ? chunkReviewedPdf(content, pages, generateChunks)
+    : generateChunks(content).map((content) => ({ content, page: null }));
   if (!content.trim() || chunks.length === 0) {
-    return { success: false, error: "No indexable content found in this document." };
+    return {
+      success: false,
+      error: "No indexable content found in this document.",
+    };
   }
-  const { vectors, tokens: embeddingTokens } = await generateEmbeddings(chunks);
+  const { vectors, tokens: embeddingTokens } = await generateEmbeddings(
+    chunks.map(({ content }) => content),
+  );
 
   // Locking the document row serializes swaps and deletion/restore updates.
   const resourceId = await db.transaction(async (tx) => {
@@ -173,7 +202,9 @@ async function runIngest(
       (latestExtraction?.currentContent ?? latestExtraction?.rawOutput) !==
         (extraction?.currentContent ?? extraction?.rawOutput)
     ) {
-      throw new Error("Approved extraction changed during indexing; retry the index.");
+      throw new Error(
+        "Approved extraction changed during indexing; retry the index.",
+      );
     }
 
     const [resource] = await tx
@@ -185,7 +216,7 @@ async function runIngest(
       chunks.map((chunk, i) => ({
         workspaceId,
         resourceId: resource.id,
-        content: chunk,
+        ...chunk,
         embedding: vectors[i],
       })),
     );

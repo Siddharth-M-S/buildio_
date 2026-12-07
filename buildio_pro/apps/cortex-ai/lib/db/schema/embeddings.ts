@@ -1,4 +1,4 @@
-import { text, pgTable, index, timestamp } from "drizzle-orm/pg-core";
+import { text, pgTable, index, integer, timestamp } from "drizzle-orm/pg-core";
 import { vector } from "drizzle-orm/pg-core";
 
 import { resources } from "./resources";
@@ -17,6 +17,7 @@ export const embeddings = pgTable(
       .notNull()
       .references(() => resources.id, { onDelete: "cascade" }),
     content: text("content").notNull(),
+    page: integer("page"),
     embedding: vector("embedding", { dimensions: 1536 }).notNull(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     /** Cascade batch tag: set when deleted with its resource/document */

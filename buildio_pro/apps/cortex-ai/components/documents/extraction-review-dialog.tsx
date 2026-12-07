@@ -1,16 +1,5 @@
 "use client";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@workspace/ui/components/alert-dialog";
 import { Button } from "@workspace/ui/components/button";
 import {
   Dialog,
@@ -22,7 +11,7 @@ import {
 } from "@workspace/ui/components/dialog";
 import { Label } from "@workspace/ui/components/label";
 import { Textarea } from "@workspace/ui/components/textarea";
-import { Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -33,7 +22,10 @@ import {
 } from "@/api/extractions/query";
 import { CharCount } from "@/components/char-count";
 import { CortexSwitch } from "@/components/cortex-switch";
+import { DeleteExtractionButton } from "@/components/documents/delete-extraction-button";
 import { ExtractionVersionHistory } from "@/components/documents/extraction-version-history";
+import { SupplierQuoteTotal } from "@/components/documents/supplier-quote-total";
+import { isSupplierQuoteTemplate } from "@/lib/extraction/supplier-quote";
 import { EXTRACTION_CONTENT_MAX_LENGTH } from "@/lib/text-limits";
 import { cn } from "@/lib/utils";
 
@@ -52,13 +44,16 @@ export function ExtractionReviewDialog({
   const contentRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<string | null>(null);
 
-  const { data, isLoading } = useExtraction(open ? extractionId : null);
+  const { data, isLoading, isFetching, isError } = useExtraction(
+    open ? extractionId : null,
+  );
   const extraction = data?.extraction;
   const document = data?.document;
 
   const updateExtraction = useUpdateExtraction();
   const runExtraction = useRunExtraction();
   const deleteExtraction = useDeleteExtraction();
+  const actionError = updateExtraction.error ?? runExtraction.error;
 
   const status = extraction?.status;
   const running = status === "pending" || status === "processing";
@@ -73,7 +68,12 @@ export function ExtractionReviewDialog({
 
   const canEdit = status === "completed" && !running;
   const canApprove =
-    status === "completed" && !dirty && !updateExtraction.isPending;
+    status === "completed" &&
+    !dirty &&
+    !updateExtraction.isPending &&
+    !runExtraction.isPending &&
+    !isFetching &&
+    !isError;
   const saveDisabled =
     !dirty || !extraction || updateExtraction.isPending || running;
 
@@ -86,8 +86,14 @@ export function ExtractionReviewDialog({
   };
 
   const handleApprove = (approved: boolean) => {
-    if (!extraction) return;
-    updateExtraction.mutate({ id: extraction.id, input: { approved } });
+    if (!extraction || !canApprove) return;
+    updateExtraction.mutate({
+      id: extraction.id,
+      input: {
+        approved,
+        expectedContent: approved ? extraction.currentContent : undefined,
+      },
+    });
   };
 
   const handleRerun = () => {
@@ -102,6 +108,18 @@ export function ExtractionReviewDialog({
       onSuccess: () => onOpenChange(false),
     });
   };
+
+  const quoteUnavailable =
+    isFetching ||
+    isError ||
+    runExtraction.isPending ||
+    runExtraction.isError ||
+    updateExtraction.isPending ||
+    deleteExtraction.isPending
+      ? "A current extraction must be available before calculating."
+      : dirty || !extraction?.approved
+        ? "Save and approve the current extraction before calculating."
+        : undefined;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -164,7 +182,7 @@ export function ExtractionReviewDialog({
               {extraction?.structuredOutput != null && (
                 <details className="rounded-md border px-3 py-2">
                   <summary className="cursor-pointer text-xs text-muted-foreground">
-                    Structured output
+                    Generated structured output
                   </summary>
                   <pre className="scrollbar-elegant mt-2 max-h-48 overflow-auto font-mono text-xs">
                     {JSON.stringify(extraction.structuredOutput, null, 2)}
@@ -173,6 +191,22 @@ export function ExtractionReviewDialog({
               )}
             </div>
           )}
+
+          {open &&
+            extraction?.status === "completed" &&
+            !extraction.deletedAt &&
+            isSupplierQuoteTemplate(extraction.templateSnapshot) && (
+              <SupplierQuoteTotal
+                key={JSON.stringify([
+                  extraction.id,
+                  extraction.updatedAt,
+                  currentContent,
+                  quoteUnavailable,
+                ])}
+                content={currentContent}
+                unavailable={quoteUnavailable}
+              />
+            )}
 
           {extraction && (
             <div className="grid gap-2">
@@ -184,45 +218,17 @@ export function ExtractionReviewDialog({
             </div>
           )}
 
-          {updateExtraction.isError && (
-            <p className="text-sm text-destructive">
-              {updateExtraction.error?.message ?? "Update failed."}
-            </p>
+          {actionError && (
+            <p className="text-sm text-destructive">{actionError.message}</p>
           )}
         </div>
 
         <DialogFooter className="shrink-0 items-center gap-2 border-t bg-background px-6 py-4 sm:justify-between">
           <div className="flex items-center gap-2">
-            <AlertDialog>
-              <AlertDialogTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-destructive"
-                    disabled={deleteExtraction.isPending}
-                  >
-                    <Trash2 data-icon="inline-start" />
-                    Delete
-                  </Button>
-                }
-              />
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete extraction?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    The extraction moves to trash and its badge disappears.
-                    Version history is kept for audit and it can be restored.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDelete}>
-                    Delete
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <DeleteExtractionButton
+              pending={deleteExtraction.isPending}
+              onDelete={handleDelete}
+            />
             <Button
               variant="outline"
               size="sm"

@@ -201,7 +201,7 @@ function RoomSession({
         </div>
 
         <div className="space-y-4">
-          <Participants />
+          <Participants roomCode={roomCode} userToken={userToken} />
           {gameState.reveal && (
             <PairingReveal
               roomCode={roomCode}

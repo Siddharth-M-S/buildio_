@@ -1,6 +1,5 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@workspace/ui/components/button";
 import {
   Dialog,
@@ -23,10 +22,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useChatModels } from "@/api/chat/query";
 import { useExtractionTemplates } from "@/api/extraction-templates/query";
-import {
-  runExtractionsConcurrently,
-  useCreateExtractions,
-} from "@/api/extractions/query";
+import { useCreateExtractions } from "@/api/extractions/query";
 import { ChatModelSelector } from "@/components/chat/chat-model-selector";
 import { CortexSwitch } from "@/components/cortex-switch";
 
@@ -38,11 +34,6 @@ type ExtractDocumentsDialogProps = {
   onQueued?: () => void;
 };
 
-/**
- * Bulk "Extract" dialog: pick a template, optionally override the model,
- * and toggle auto-ingestion. Queues one pending extraction per document and
- * then runs them sequentially in the background (badges poll for progress).
- */
 export function ExtractDocumentsDialog({
   open,
   onOpenChange,
@@ -54,7 +45,6 @@ export function ExtractDocumentsDialog({
   const [autoIngest, setAutoIngest] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const queryClient = useQueryClient();
   const { data: templateData, isLoading: templatesLoading } =
     useExtractionTemplates(1, 100);
   const { data: modelsData, isLoading: modelsLoading } = useChatModels(
@@ -85,13 +75,9 @@ export function ExtractDocumentsDialog({
         autoIngest,
       },
       {
-        onSuccess: (data) => {
+        onSuccess: () => {
           onQueued?.();
           onOpenChange(false);
-          void runExtractionsConcurrently(
-            data.extractions.map((extraction) => extraction.id),
-            queryClient,
-          );
         },
       },
     );

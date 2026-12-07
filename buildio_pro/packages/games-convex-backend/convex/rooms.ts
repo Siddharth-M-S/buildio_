@@ -9,7 +9,6 @@ import {
   insertMembership,
   guestId,
   memberId,
-  requireRoomAppsReady,
   roomApp,
   roomId,
   roomTables,
@@ -46,7 +45,6 @@ export const checkRoomExists = query({
   args: roomArgs,
   returns: v.object(result),
   handler: async (ctx, args) => {
-    requireRoomAppsReady();
     const room = await findRoom(ctx, args.app, args.roomCode);
     return room
       ? { success: true, message: "Room exists" }

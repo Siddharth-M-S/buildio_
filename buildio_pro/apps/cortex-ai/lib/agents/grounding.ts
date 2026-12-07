@@ -9,14 +9,22 @@ type DocumentExcerpt = Omit<ChatDocumentSource, "number"> & {
 
 export function buildGroundingContext(excerpts: DocumentExcerpt[]) {
   const sources = new Map<string, ChatDocumentSource>();
-  const numberedExcerpts = excerpts.map(({ documentId, filename, content }) => {
-    let source = sources.get(documentId);
-    if (!source) {
-      source = { documentId, filename, number: sources.size + 1 };
-      sources.set(documentId, source);
-    }
-    return { source: source.number, filename, content };
-  });
+  const numberedExcerpts = excerpts.map(
+    ({ documentId, filename, content, page }) => {
+      const key = documentSourceId(documentId, page);
+      let source = sources.get(key);
+      if (!source) {
+        source = {
+          documentId,
+          filename,
+          number: sources.size + 1,
+          ...(page ? { page } : {}),
+        };
+        sources.set(key, source);
+      }
+      return { source: source.number, filename, page: source.page, content };
+    },
+  );
 
   return {
     sources: [...sources.values()],
@@ -36,16 +44,24 @@ export function getCitedSources(text: string, sources: ChatDocumentSource[]) {
   return sources.filter((source) => numbers.has(source.number));
 }
 
+function documentSourceId(documentId: string, page?: number | null) {
+  return page ? `${documentId}#page=${page}` : documentId;
+}
+
 export function toDocumentSourcePart({
   documentId,
   filename,
   number,
+  page,
 }: ChatDocumentSource): SourceUrlUIPart {
+  const url = `/api${endpoints.documents.detail(encodeURIComponent(documentId))}`;
   return {
     type: "source-url",
-    sourceId: documentId,
-    url: `/api${endpoints.documents.detail(encodeURIComponent(documentId))}`,
-    title: `[${number}] ${filename}`,
+    sourceId: documentSourceId(documentId, page),
+    url: page ? `${url}?page=${page}#page=${page}` : url,
+    title: page
+      ? `[${number}] ${filename} (p. ${page})`
+      : `[${number}] ${filename}`,
   };
 }
 

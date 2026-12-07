@@ -2,7 +2,7 @@ import type { WithoutSystemFields } from "convex/server";
 import { v } from "convex/values";
 
 import type { Doc } from "../_generated/dataModel";
-import { env, type MutationCtx, type QueryCtx } from "../_generated/server";
+import type { MutationCtx, QueryCtx } from "../_generated/server";
 
 export const roomApp = v.union(
   v.literal("poker"),
@@ -44,16 +44,6 @@ export const memberId = v.union(
   v.id("scribble_room_members"),
   v.id("santa_room_members"),
 );
-
-export function roomMigrationInProgress() {
-  return env.GAMES_ROOM_MIGRATION_IN_PROGRESS === "1";
-}
-
-export function requireRoomAppsReady() {
-  if (roomMigrationInProgress()) {
-    throw new Error("Rooms are temporarily unavailable for maintenance.");
-  }
-}
 
 export function findRoom(ctx: QueryCtx, app: RoomApp, code: string) {
   return ctx.db

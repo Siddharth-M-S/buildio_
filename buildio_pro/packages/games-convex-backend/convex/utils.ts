@@ -1,6 +1,6 @@
 import type { Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
-import { requireRoomAppsReady, roomTables, type RoomApp } from "./lib/roomApp";
+import { roomTables, type RoomApp } from "./lib/roomApp";
 
 export async function isRoomMember(
   ctx: QueryCtx,
@@ -23,7 +23,6 @@ export async function getUserFromToken<Table extends GuestTable>(
   table: Table,
   token: string,
 ) {
-  requireRoomAppsReady();
   const user = await ctx.db
     .query(table as GuestTable)
     .withIndex("by_user_token", (q) => q.eq("user_token", token))

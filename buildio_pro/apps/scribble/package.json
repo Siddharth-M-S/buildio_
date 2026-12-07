@@ -14,7 +14,7 @@
     "clean": "git clean -xdf .cache .next .turbo node_modules"
   },
   "dependencies": {
-    "@convex-dev/presence": "^0.4.0",
+    "@convex-dev/presence": "catalog:",
     "@hookform/resolvers": "catalog:",
     "@workspace/game-ui": "workspace:*",
     "@workspace/games-convex-backend": "workspace:*",

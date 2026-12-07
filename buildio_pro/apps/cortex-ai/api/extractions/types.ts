@@ -62,6 +62,7 @@ export type ExtractionDetailResponse = {
 export type UpdateExtractionInput = {
   currentContent?: string;
   approved?: boolean;
+  expectedContent?: string | null;
 };
 
 export type ExtractionVersion = {

@@ -1,5 +1,6 @@
 "use client";
 
+import usePresence from "@convex-dev/presence/react";
 import { getErrorMessage } from "@workspace/game-ui/lib/convex-errors";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
@@ -12,7 +13,6 @@ import {
 } from "@workspace/ui/components/card";
 import { useMutation, useQuery } from "convex/react";
 import { Users } from "lucide-react";
-import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -24,15 +24,22 @@ type WishlistParticipant = {
   username: string;
 };
 
-export function Participants() {
-  const params = useParams();
-  const roomCode = params?.roomCode ?? "";
-  const { user, userToken } = useUserStore();
+export function Participants({
+  roomCode,
+  userToken,
+}: Readonly<{ roomCode: string; userToken: string }>) {
+  const { user } = useUserStore();
 
-  const gameState = useQuery(
-    api.secretSanta.getGameState,
-    userToken ? { roomCode: roomCode as string, userToken } : "skip",
-  );
+  const gameState = useQuery(api.secretSanta.getGameState, {
+    roomCode,
+    userToken,
+  });
+  const presence = usePresence(api.presence, `santa:${roomCode}`, userToken);
+  const onlineUsers = presence
+    ? new Set(
+        presence.filter(({ online }) => online).map(({ userId }) => userId),
+      )
+    : undefined;
 
   const participants = gameState?.participants ?? [];
   const hostId = gameState?.room?.hostId;
@@ -59,7 +66,7 @@ export function Participants() {
     setTransferring(true);
     try {
       await transferHost({
-        roomCode: roomCode as string,
+        roomCode,
         userToken,
         targetUserId: userId,
       });
@@ -80,7 +87,7 @@ export function Participants() {
 
     try {
       const result = await kickParticipant({
-        roomCode: roomCode as string,
+        roomCode,
         userToken,
         targetUserId: userId,
       });
@@ -123,6 +130,7 @@ export function Participants() {
                 name={participant.username}
                 emojiId={participant.user_id}
                 emoji={participant.emoji}
+                online={onlineUsers?.has(participant.user_id)}
                 isHost={isHost}
                 actionsDisabled={transferring}
                 onViewWishlist={
@@ -151,7 +159,7 @@ export function Participants() {
         )}
       </CardContent>
       <ParticipantWishlistDialog
-        roomCode={roomCode as string}
+        roomCode={roomCode}
         participant={wishlistParticipant}
         onClose={() => setWishlistParticipant(null)}
       />

@@ -15,7 +15,7 @@ type Params = { params: Promise<{ id: string }> };
 
 const ACTIVE_JOB_STATUSES = ["pending", "processing"] as const;
 
-export async function GET(_request: Request, { params }: Params) {
+export async function GET(request: Request, { params }: Params) {
   const user = await getCurrentUser();
   if (!user)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -47,9 +47,15 @@ export async function GET(_request: Request, { params }: Params) {
         { status: 404 },
       );
 
+    const requestedPage = Number(new URL(request.url).searchParams.get("page"));
+    const inlinePdf =
+      document.filename.toLowerCase().endsWith(".pdf") &&
+      Number.isSafeInteger(requestedPage) &&
+      requestedPage > 0;
     const cacheHeaders = { "Cache-Control": "private, no-store" };
     const legacyUrl = URL.parse(document.filepath);
     if (legacyUrl?.protocol === "https:" || legacyUrl?.protocol === "http:") {
+      if (inlinePdf) legacyUrl.hash = `page=${requestedPage}`;
       return NextResponse.redirect(legacyUrl, { headers: cacheHeaders });
     }
     if (!document.filepath.startsWith(`documents/${workspace.id}/`)) {
@@ -67,8 +73,10 @@ export async function GET(_request: Request, { params }: Params) {
     return new Response(new Uint8Array(bytes), {
       headers: {
         ...cacheHeaders,
-        "Content-Type": "application/octet-stream",
-        "Content-Disposition": `attachment; filename*=UTF-8''${filename}`,
+        "Content-Type": inlinePdf
+          ? "application/pdf"
+          : "application/octet-stream",
+        "Content-Disposition": `${inlinePdf ? "inline" : "attachment"}; filename*=UTF-8''${filename}`,
         "X-Content-Type-Options": "nosniff",
       },
     });

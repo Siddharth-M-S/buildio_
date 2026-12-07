@@ -120,6 +120,7 @@ export async function findRelevantContent(
   return db
     .select({
       content: embeddings.content,
+      page: embeddings.page,
       documentId: documents.id,
       filename: documents.filename,
     })

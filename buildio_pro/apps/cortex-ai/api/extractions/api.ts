@@ -47,7 +47,7 @@ export async function createExtractions(
   return data;
 }
 
-/** Run (or re-run) a single extraction job */
+/** Queue a rerun of a single extraction job. */
 export async function runExtraction(id: string): Promise<{ extraction: Extraction }> {
   const { data } = await apiClient.post<{ extraction: Extraction }>(
     endpoints.extractions.run(id),

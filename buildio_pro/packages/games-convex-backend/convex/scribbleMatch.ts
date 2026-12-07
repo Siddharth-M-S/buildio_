@@ -241,16 +241,14 @@ export const stop = mutation({
 
 export const advance = internalMutation({
   args: {
-    id: v.union(v.id("scribble_room_matches"), v.id("scribble_matches")),
+    id: v.id("scribble_room_matches"),
     turnIndex: v.number(),
     phase: v.union(v.literal("drawing"), v.literal("reveal")),
     endsAt: v.number(),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const id = ctx.db.normalizeId("scribble_room_matches", args.id);
-    if (!id) return null;
-    const match = await ctx.db.get(id);
+    const match = await ctx.db.get(args.id);
     if (
       !match ||
       match.turnIndex !== args.turnIndex ||
@@ -261,7 +259,7 @@ export const advance = internalMutation({
 
     const now = Date.now();
     if (now < args.endsAt) {
-      await schedulePhase(ctx, { ...args, id });
+      await schedulePhase(ctx, args);
       return null;
     }
 
