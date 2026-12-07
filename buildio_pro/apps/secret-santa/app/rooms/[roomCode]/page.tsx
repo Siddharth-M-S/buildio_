@@ -216,6 +216,7 @@ function RoomSession({
               roomCode={roomCode}
               userToken={userToken}
               drawnAt={gameState.drawn_at}
+              recipientName={myRecipientUsername}
             />
           )}
           <WishlistEditor />

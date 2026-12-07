@@ -20,14 +20,17 @@ type AssignmentChatProps = Readonly<{
   roomCode: string;
   userToken: string;
   drawnAt: number;
+  recipientName: string;
 }>;
 
 export function AssignmentChat({
   roomCode,
   userToken,
   drawnAt,
+  recipientName,
 }: AssignmentChatProps) {
   const [role, setRole] = useState<ChatRole>("santa");
+  const [lastRead, setLastRead] = useState<Partial<Record<ChatRole, string>>>({});
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +50,13 @@ export function AssignmentChat({
   });
   const sendMessage = useMutation(api.santaChat.send);
   const messages = role === "santa" ? santaMessages : recipientMessages;
+  const latestIncoming = {
+    santa: santaMessages?.filter((message) => !message.mine).slice(-1)[0]?.id,
+    recipient: recipientMessages?.filter((message) => !message.mine).slice(-1)[0]?.id,
+  };
+  const hasUnread = (tab: ChatRole) =>
+    tab !== role && Boolean(latestIncoming[tab] && latestIncoming[tab] !== lastRead[tab]);
+  const conversationName = role === "santa" ? recipientName : "your Secret Santa";
 
   useEffect(() => {
     const panel = messagesRef.current;
@@ -75,6 +85,7 @@ export function AssignmentChat({
       value={role}
       onValueChange={(value) => {
         if (sending || (value !== "santa" && value !== "recipient")) return;
+        setLastRead((previous) => ({ ...previous, [role]: latestIncoming[role] }));
         setRole(value);
         setText("");
         setError(null);
@@ -87,7 +98,7 @@ export function AssignmentChat({
           Private messages
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Your conversations are private to each assignment.
+          Open My Secret Santa for messages from the person who drew your name.
         </p>
         <TabsList
           className="mt-4 grid w-full grid-cols-2"
@@ -95,14 +106,17 @@ export function AssignmentChat({
         >
           <TabsTrigger value="santa" disabled={sending}>
             My recipient
+            {hasUnread("santa") && <UnreadIndicator />}
           </TabsTrigger>
           <TabsTrigger value="recipient" disabled={sending}>
             My Secret Santa
+            {hasUnread("recipient") && <UnreadIndicator />}
           </TabsTrigger>
         </TabsList>
       </header>
 
       <TabsContent value={role}>
+        <p className="px-4 pt-3 text-sm font-medium">Chat with {conversationName}</p>
         <div
           ref={messagesRef}
           className="flex h-72 flex-col overflow-y-auto p-4"
@@ -165,7 +179,7 @@ export function AssignmentChat({
               value={text}
               onChange={(event) => setText(event.target.value)}
               placeholder="Write a message…"
-              aria-label="Message"
+              aria-label={`Message to ${conversationName}`}
               maxLength={1000}
               rows={2}
               className="max-h-28 min-h-10 resize-none"
@@ -182,5 +196,13 @@ export function AssignmentChat({
         </form>
       </TabsContent>
     </Tabs>
+  );
+}
+
+function UnreadIndicator() {
+  return (
+    <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
+      New
+    </span>
   );
 }

@@ -31,10 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const googleEnabled = Boolean(
-    process.env.GOOGLE_CLIENT_ID &&
-      process.env.GOOGLE_CLIENT_SECRET &&
-      process.env.SANTA_APP_ORIGIN &&
-      (process.env.SANTA_GOOGLE_BRIDGE_SECRET?.length ?? 0) >= 32,
+    process.env.GOOGLE_CLIENT_ID && process.env.SANTA_APP_ORIGIN,
   );
 
   const emailEnabled = Boolean(
