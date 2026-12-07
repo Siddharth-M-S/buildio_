@@ -1,9 +1,20 @@
+import { AppearanceDialog } from "@workspace/ui/components/appearance-dialog";
 import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
+import {
+  SnowfallBackground,
+  SnowfallPreference,
+  SnowfallShortcut,
+} from "@workspace/ui/components/snowfall";
 import { Dices } from "lucide-react";
 
 import HousieNumGenerator from "@/components/housie-num-generator";
 
 import { ModeToggle } from "../components/mode-toggle";
+
+const snowfallOptions = {
+  storageKey: "housie:snowfall",
+  startDay: 18,
+} as const;
 
 export default function Page() {
   return (
@@ -16,13 +27,18 @@ export default function Page() {
           </span>{" "}
           Housie
         </h1>
-        <nav className="space-x-6">
+        <nav className="flex items-center gap-2">
+          <SnowfallShortcut {...snowfallOptions} />
           <ModeToggle />
+          <AppearanceDialog>
+            <SnowfallPreference {...snowfallOptions} />
+          </AppearanceDialog>
         </nav>
       </header>
 
       {/* Hero */}
-      <main className="flex-1 flex flex-col justify-center items-center text-center px-4">
+      <main className="relative isolate flex flex-1 flex-col items-center justify-center px-4 text-center">
+        <SnowfallBackground {...snowfallOptions} className="-z-10" />
         <HousieNumGenerator />
       </main>
 

@@ -1,3 +1,4 @@
+import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
 import { MapPin, Utensils } from "lucide-react";
 
 import { MerchantFinder } from "@/components/organisms/merchant-finder";
@@ -29,6 +30,7 @@ export default function Home() {
           </p>
         </footer>
       </main>
+      <MoreAppsFooter current="meal-card-finder" />
     </>
   );
 }

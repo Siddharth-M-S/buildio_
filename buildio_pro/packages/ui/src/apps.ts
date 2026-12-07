@@ -1,8 +1,16 @@
+import billezyIcon from "./app-icons/billezy.png";
+import bookIcon from "./app-icons/book.png";
+import e2ePmsIcon from "./app-icons/e2e-pms.png";
+import mealCardFinderIcon from "./app-icons/meal-card-finder.png";
+import pokerPlannerIcon from "./app-icons/poker-planner.png";
+import portfolioIcon from "./app-icons/portfolio.png";
+import webIcon from "./app-icons/web.png";
+
 export type BuildioApp = {
   slug: string;
   name: string;
-  url: string;
-  emoji?: string;
+  url: `https://${string}`;
+  icon?: typeof webIcon;
   note?: string; // e.g. "Android", "source"
   description?: string;
 };
@@ -12,14 +20,14 @@ export const BUILDIO_APPS: BuildioApp[] = [
     slug: "web",
     name: "Buildio.pro",
     url: "https://buildio.pro",
-    emoji: "🏗️",
+    icon: webIcon,
     description: "Small tools, big fun — everything I ship lives here.",
   },
   {
     slug: "poker-planner",
     name: "Poker Planner",
     url: "https://poker-planner.buildio.pro",
-    emoji: "🃏",
+    icon: pokerPlannerIcon,
     description: "Realtime planning poker for agile teams",
   },
   {
@@ -27,56 +35,53 @@ export const BUILDIO_APPS: BuildioApp[] = [
     slug: "housie-game",
     name: "Housie",
     url: "https://housie-picker.netlify.app",
-    emoji: "🎱",
     description: "Tambola number caller for game night",
   },
   {
     slug: "secret-santa",
     name: "Secret Santa",
     url: "https://secret-santa.buildio.pro",
-    emoji: "🎅",
     description: "Gift exchange rooms with wishlists",
   },
   {
     slug: "billezy",
     name: "Billezy",
     url: "https://billezy.buildio.pro",
-    emoji: "💸",
+    icon: billezyIcon,
     description: "Split bills with friends, fairly",
   },
   {
     slug: "meal-card-finder",
     name: "Meal Card Finder",
     url: "https://buildio-meal-card-finder.netlify.app",
-    emoji: "🍽️",
+    icon: mealCardFinderIcon,
     description: "Pluxee Meal Card directory",
   },
   {
     slug: "e2e-pms",
     name: "E2E PMS",
     url: "https://buildio-e2e-pms.netlify.app",
-    emoji: "📋",
+    icon: e2ePmsIcon,
     description: "Sourcing demo for RFQs, suppliers and contracts",
   },
   {
     slug: "portfolio",
     name: "Portfolio",
     url: "https://varunteja007006.netlify.app",
-    emoji: "🧑‍💻",
+    icon: portfolioIcon,
     description: "Varun Teja's portfolio",
   },
   {
     slug: "scribble",
     name: "Scribble",
     url: "https://scribble.buildio.pro",
-    emoji: "🎨",
     description: "Draw and guess together in realtime",
   },
   {
     slug: "book",
     name: "Book",
     url: "https://github.com/varunteja007006/buildio/tree/main/buildio_pro/apps/book",
-    emoji: "📖",
+    icon: bookIcon,
     note: "source",
     description: "Track your reading and capture notes",
   },
@@ -84,7 +89,6 @@ export const BUILDIO_APPS: BuildioApp[] = [
     slug: "cortex-ai",
     name: "Cortex",
     url: "https://github.com/varunteja007006/buildio/tree/main/buildio_pro/apps/cortex-ai",
-    emoji: "🧠",
     note: "source",
     description: "AI chat with your documents",
   },
@@ -92,7 +96,6 @@ export const BUILDIO_APPS: BuildioApp[] = [
     slug: "expense-tracker",
     name: "Expense Tracker",
     url: "https://github.com/varunteja007006/buildio/tree/main/buildio_pro/apps/expense-tracker",
-    emoji: "🧾",
     note: "source",
     description: "Expenses, budgets and insights",
   },
@@ -100,7 +103,6 @@ export const BUILDIO_APPS: BuildioApp[] = [
     slug: "eggsy",
     name: "Eggsy",
     url: "https://github.com/varunteja007006/buildio/tree/main/buildio_pro/apps/eggsy",
-    emoji: "🥚",
     note: "source",
     description: "Android kitchen companion app",
   },

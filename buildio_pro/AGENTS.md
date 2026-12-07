@@ -38,6 +38,13 @@ This is a pnpm 11.4.0 + Turborepo monorepo of Next.js 16 apps (plus one Expo app
 - Workspace packages are consumed through `@workspace/*` exports.
 - Ignore `buildio_pro/convex/` — a stray committed `_generated/` directory that belongs to no workspace package.
 
+## Cross-app navigation
+
+- Include More Apps on a main or public-facing screen of every Buildio app except Dead Signal (`apps/jumpscare`). Dead Signal is also excluded from the shared app directory.
+- Reuse `@workspace/ui/components/more-apps` on the web and render a native equivalent in React Native. Both use `BUILDIO_APPS` from `@workspace/ui/apps` and omit the current app. Link to the app's deployment when available, or to its source code otherwise.
+- Open cross-app links in a new tab on the web with `target="_blank"` and `rel="noopener noreferrer"`. Use the system browser on native platforms so visitors can return to the app in its current state.
+- Use each app's branded favicon in the directory and footer when available. Show a text-only link for apps with shared or template favicons. Keep bundled icons in sync with their source favicons.
+
 ## Data And Generated Code
 
 - Use the app's `.env.example` and setup instructions when configuring local environment variables. `globalEnv` in `turbo.json` lists variables available to Turbo tasks across the workspace. Drizzle scripts require a usable `DATABASE_URL`.

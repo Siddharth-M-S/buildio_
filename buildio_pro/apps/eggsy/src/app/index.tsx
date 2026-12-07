@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "../../convex/_generated/api";
+import { MoreAppsFooter } from "../components/more-apps-footer";
 import {
 	type EggItem,
 	useEggTrackerStorage,
@@ -165,6 +166,7 @@ export default function App() {
 				keyExtractor={(item) => item.id.toString()}
 				numColumns={numColumns}
 				contentContainerStyle={styles.grid}
+				ListFooterComponent={<MoreAppsFooter isDark={isDark} />}
 				renderItem={({ item }) => (
 					<TouchableOpacity
 						style={[

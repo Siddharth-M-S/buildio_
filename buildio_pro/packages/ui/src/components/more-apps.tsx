@@ -1,8 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
+import Image from "next/image";
 
 import { BUILDIO_APPS } from "@workspace/ui/apps";
+
+import "./more-apps.css";
 
 type MoreAppsProps = {
   /** Slug of the app rendering the strip; hides that app's own pill. */
@@ -23,30 +26,44 @@ export function MoreAppsFooter({ current }: MoreAppsProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.4 }}
       transition={{ duration: 0.6, ease: [0.21, 0.47, 0.32, 0.98] }}
-      className="px-4 py-10"
+      className="buildio-more-apps"
     >
-      <div className="flex flex-col items-center gap-3">
-        <a
-          href={hub.url}
-          className="text-sm font-medium text-neutral-500 transition-colors hover:text-neutral-900 dark:hover:text-neutral-100"
-        >
-          {hub.emoji} More from {hub.name}
-        </a>
-        <ul className="flex flex-wrap items-center justify-center gap-2">
+      <nav aria-label="More Buildio apps" className="buildio-more-apps-nav">
+        {current === "web" ? (
+          <p className="buildio-more-apps-heading">Explore Buildio apps</p>
+        ) : (
+          <a
+            href={hub.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="buildio-more-apps-heading"
+          >
+            {hub.icon && (
+              <Image src={hub.icon} alt="" width={18} height={18} unoptimized />
+            )}
+            More from {hub.name}
+          </a>
+        )}
+        <ul className="buildio-more-apps-links">
           {pills.map((app) => (
             <li key={app.slug}>
-              <a
-                href={app.url}
-                title={app.note}
-                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-500/20 px-3.5 py-1.5 text-sm text-neutral-500 transition-colors hover:border-neutral-500/40 hover:text-neutral-900 dark:hover:text-neutral-100"
-              >
-                {app.emoji ? <span aria-hidden="true">{app.emoji}</span> : null}
+              <a href={app.url} target="_blank" rel="noopener noreferrer">
+                {app.icon && (
+                  <Image
+                    src={app.icon}
+                    alt=""
+                    width={18}
+                    height={18}
+                    unoptimized
+                  />
+                )}
                 {app.name}
+                {app.note === "source" && <small>Source</small>}
               </a>
             </li>
           ))}
         </ul>
-      </div>
+      </nav>
     </motion.footer>
   );
 }

@@ -1,3 +1,4 @@
+import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
 import {
   ArrowRight,
   Layers3,
@@ -99,6 +100,7 @@ export default function HomePage() {
           <WorkspacePreview />
         </section>
       </main>
+      <MoreAppsFooter current="e2e-pms" />
     </div>
   );
 }

@@ -1,13 +1,13 @@
-import {
-  PageTransition,
-} from "@workspace/ui/components/animate-ui/components/page-transition";
+import { PageTransition } from "@workspace/ui/components/animate-ui/components/page-transition";
 import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
+import { SnowfallBackground } from "@workspace/ui/components/snowfall";
 import { Toaster } from "@workspace/ui/components/sonner";
 import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
 
 import { Navbar } from "@/components/navbar";
 import { Providers } from "@/components/providers";
+import { snowfallOptions } from "@/lib/snowfall";
 
 import "./globals.css";
 
@@ -37,7 +37,11 @@ export default function RootLayout({
         <Providers>
           <main className="min-h-screen bg-secondary">
             <div className="p-2 md:p-4">
-              <section className="sm:min-h-[calc(100svh-5rem)] min-h-[calc(100svh-3rem)] rounded-lg border border-border bg-background p-2 md:py-6 md:px-4">
+              <section className="relative isolate min-h-[calc(100svh-3rem)] rounded-lg border border-border bg-background p-2 sm:min-h-[calc(100svh-5rem)] md:px-4 md:py-6">
+                <SnowfallBackground
+                  {...snowfallOptions}
+                  className="-z-10 rounded-[inherit]"
+                />
                 <Navbar />
                 <PageTransition effect="stack">{children}</PageTransition>
               </section>

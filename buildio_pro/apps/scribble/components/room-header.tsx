@@ -26,6 +26,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@workspace/ui/components/sheet";
+import { SnowfallPreference } from "@workspace/ui/components/snowfall";
 import { useMutation } from "convex/react";
 import { Ellipsis } from "lucide-react";
 import Link from "next/link";
@@ -35,6 +36,7 @@ import type { ScribbleState } from "@/components/game-room";
 import { GameSettingsDialog } from "@/components/game-settings-dialog";
 import { Navbar } from "@/components/navbar";
 import { getGameError } from "@/lib/game-error";
+import { snowfallOptions } from "@/lib/snowfall";
 
 type RoomHeaderProps = {
   state: ScribbleState;
@@ -92,13 +94,17 @@ export function MobileRoomMenu(props: RoomHeaderProps) {
           </div>
           <RoomActions {...props} onStop={() => setOpen(false)} />
           <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-            <UserCard roomNoun="Scribble room" />
+            <UserCard
+              roomNoun="Scribble room"
+              appearance={<SnowfallPreference {...snowfallOptions} />}
+            />
             <ModeToggle />
             <LogoutBtn />
-            <Button variant="outline" size="sm" nativeButton={false}
-              render={
-                <Link href="/rooms">Back to rooms</Link>
-              }
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/rooms">Back to rooms</Link>}
             />
           </div>
         </div>
