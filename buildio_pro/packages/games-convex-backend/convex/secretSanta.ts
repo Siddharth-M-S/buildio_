@@ -141,6 +141,7 @@ export const getGameState = query({
     ),
     status: v.union(v.literal("lobby"), v.literal("drawn")),
     drawn_at: v.optional(v.number()),
+    draw_reset_at: v.optional(v.number()),
     pending_participants: v.number(),
     min_budget: v.optional(v.number()),
     max_budget: v.optional(v.number()),
@@ -286,6 +287,7 @@ export const getGameState = query({
       },
       status,
       drawn_at: game?.drawn_at,
+      draw_reset_at: game?.draw_reset_at,
       pending_participants: pendingParticipants,
       min_budget: game?.min_budget,
       max_budget: game?.max_budget,
@@ -457,7 +459,7 @@ export const runDraw = mutation({
       await ctx.db.delete(assignment._id);
     }
 
-    const now = Date.now();
+    const now = Math.max(Date.now(), (game.drawn_at ?? 0) + 1, (game.draw_reset_at ?? 0) + 1);
     for (let i = 0; i < memberIds.length; i++) {
       await ctx.db.insert("santa_assignments", {
         room_id: room._id,
@@ -467,7 +469,11 @@ export const runDraw = mutation({
       });
     }
 
-    await ctx.db.patch(game._id, { status: "drawn", drawn_at: now });
+    await ctx.db.patch(game._id, {
+      status: "drawn",
+      drawn_at: now,
+      draw_reset_at: undefined,
+    });
 
     return { success: true, message: "Draw complete! 🎁" };
   },
@@ -493,7 +499,11 @@ export const resetDraw = mutation({
       await ctx.db.delete(assignment._id);
     }
 
-    await ctx.db.patch(game._id, { status: "lobby", drawn_at: undefined });
+    await ctx.db.patch(game._id, {
+      status: "lobby",
+      drawn_at: undefined,
+      draw_reset_at: game.status === "drawn" ? Math.max(Date.now(), game.drawn_at ?? 0) : game.draw_reset_at,
+    });
     return null;
   },
 });
@@ -586,7 +596,11 @@ export const kickParticipant = mutation({
       for (const assignment of assignments) {
         await ctx.db.delete(assignment._id);
       }
-      await ctx.db.patch(game._id, { status: "lobby", drawn_at: undefined });
+      await ctx.db.patch(game._id, {
+        status: "lobby",
+        drawn_at: undefined,
+        draw_reset_at: Math.max(Date.now(), game.drawn_at ?? 0),
+      });
       drawReset = true;
     }
 

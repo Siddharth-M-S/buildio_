@@ -6,6 +6,8 @@ import { Toaster } from "@workspace/ui/components/sonner";
 import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
 
+import { EmailSignIn } from "@/components/email-sign-in";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { Navbar } from "@/components/navbar";
 import { Providers } from "@/components/providers";
 
@@ -28,6 +30,20 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const googleEnabled = Boolean(
+    process.env.GOOGLE_CLIENT_ID &&
+      process.env.GOOGLE_CLIENT_SECRET &&
+      process.env.SANTA_APP_ORIGIN &&
+      (process.env.SANTA_GOOGLE_BRIDGE_SECRET?.length ?? 0) >= 32,
+  );
+
+  const emailEnabled = Boolean(
+    process.env.SANTA_APP_ORIGIN &&
+      process.env.RESEND_API_KEY &&
+      process.env.SANTA_OTP_FROM_EMAIL &&
+      (process.env.SANTA_EMAIL_BRIDGE_SECRET?.length ?? 0) >= 32,
+  );
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -39,6 +55,12 @@ export default function RootLayout({
             <div className="p-2 md:p-4">
               <section className="sm:min-h-[calc(100svh-5rem)] min-h-[calc(100svh-3rem)] rounded-lg border border-border bg-background p-2 md:py-6 md:px-4">
                 <Navbar />
+                {(googleEnabled || emailEnabled) && (
+                  <div className="flex flex-wrap justify-end gap-2 px-2 pb-2">
+                    {googleEnabled && <GoogleSignIn />}
+                    {emailEnabled && <EmailSignIn />}
+                  </div>
+                )}
                 <PageTransition effect="stack">{children}</PageTransition>
               </section>
             </div>

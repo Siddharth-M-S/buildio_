@@ -1,0 +1,121 @@
+import { createHmac, randomInt, randomUUID } from "node:crypto";
+
+import { api } from "@workspace/games-convex-backend/convex/_generated/api";
+import { ConvexHttpClient } from "convex/browser";
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+
+const emailBody = z.object({
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+  guestToken: z.string().max(128).optional(),
+  challengeId: z.uuid().optional(),
+  code: z
+    .string()
+    .regex(/^\d{6}$/)
+    .optional(),
+});
+
+function reply(body: object, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
+}
+
+export async function POST(request: NextRequest) {
+  const origin = process.env.SANTA_APP_ORIGIN;
+  const bridgeSecret = process.env.SANTA_EMAIL_BRIDGE_SECRET;
+  const resendKey = process.env.RESEND_API_KEY;
+  const from = process.env.SANTA_OTP_FROM_EMAIL;
+  const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
+  if (!origin || request.headers.get("origin") !== origin) {
+    return reply({ error: "This request must come from Secret Santa." }, 403);
+  }
+  if (
+    !bridgeSecret ||
+    bridgeSecret.length < 32 ||
+    !resendKey ||
+    !from ||
+    !convexUrl
+  ) {
+    return reply({ error: "Email sign-in is unavailable." }, 503);
+  }
+
+  const body = emailBody.safeParse(await request.json().catch(() => null));
+  if (
+    !body.success ||
+    Boolean(body.data.code) !== Boolean(body.data.challengeId)
+  ) {
+    return reply(
+      {
+        error:
+          "Enter a valid email address and, if requested, a six-digit code.",
+      },
+      400,
+    );
+  }
+
+  const { email, guestToken } = body.data;
+  const challengeId = body.data.challengeId ?? randomUUID();
+  const code =
+    body.data.code ?? randomInt(0, 1_000_000).toString().padStart(6, "0");
+  const digest = createHmac("sha256", bridgeSecret)
+    .update(JSON.stringify([challengeId, email, code]))
+    .digest("hex");
+  const client = new ConvexHttpClient(convexUrl);
+  const args = {
+    bridgeSecret,
+    challengeId,
+    email,
+    digest,
+    guestToken: guestToken || undefined,
+  };
+
+  try {
+    if (body.data.code) {
+      const token = await client.mutation(api.santaEmail.verifyCode, args);
+      return token
+        ? reply({ token })
+        : reply(
+            {
+              error:
+                "This code is invalid, expired, or can’t be used with this profile.",
+            },
+            400,
+          );
+    }
+
+    const allowed = await client.mutation(api.santaEmail.requestCode, args);
+    if (!allowed)
+      return reply(
+        { error: "Too many codes requested. Try again later." },
+        429,
+      );
+    const sent = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": `secret-santa-otp/${challengeId}`,
+      },
+      body: JSON.stringify({
+        from,
+        to: [email],
+        subject: "Your Secret Santa sign-in code",
+        text: `Your Secret Santa code is ${code}. It expires in 10 minutes. If you did not request it, you can ignore this email.`,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!sent.ok)
+      return reply(
+        { error: "Could not send a code. Try again in a minute." },
+        502,
+      );
+    return reply({ challengeId });
+  } catch {
+    return reply(
+      { error: "Email sign-in could not be completed. Try again." },
+      502,
+    );
+  }
+}

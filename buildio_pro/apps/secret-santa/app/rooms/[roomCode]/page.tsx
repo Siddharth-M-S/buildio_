@@ -6,9 +6,11 @@ import { Button } from "@workspace/ui/components/button";
 import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { AssignmentChat } from "@/components/assignment-chat";
 import { DrawControl } from "@/components/draw-control";
+import { ExchangeDetails } from "@/components/exchange-details";
 import { MyMatchCard } from "@/components/my-match-card";
 import { PairingReveal } from "@/components/pairing-reveal";
 import { Participants } from "@/components/participants";
@@ -91,6 +93,8 @@ function RoomSession({
   const [attempt, setAttempt] = useState(0);
   const joinRoom = useMutation(api.rooms.joinRoom);
   const initializeGame = useMutation(api.secretSanta.initializeGame);
+  const markViewed = useMutation(api.santaExchange.markViewed);
+  const matchRef = useRef<HTMLDivElement>(null);
   const gameState = useQuery(
     api.secretSanta.getGameState,
     entry.status === "joined" ? { roomCode, userToken } : "skip",
@@ -130,6 +134,25 @@ function RoomSession({
       active = false;
     };
   }, [attempt, initializeGame, joinRoom, roomCode, userToken]);
+
+  const assignmentId = gameState?.success && gameState.my_recipient
+    ? gameState.reveal?.assignmentId
+    : undefined;
+
+  useEffect(() => {
+    const card = matchRef.current;
+    if (!assignmentId || !card) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      void markViewed({ roomCode, userToken, assignmentId }).catch(() => {
+        // The assignment may have expired while the room was updating.
+      });
+    }, { threshold: 0.25 });
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [assignmentId, markViewed, roomCode, userToken]);
 
   function retry() {
     setEntry({ status: "joining" });
@@ -172,18 +195,35 @@ function RoomSession({
               maxBudget={gameState?.max_budget}
             />
           ) : null}
-          <MyMatchCard
-            status={isDrawn ? "drawn" : "lobby"}
-            myRecipientUsername={myRecipientUsername}
-          />
+          {!isDrawn && gameState.draw_reset_at !== undefined && (
+            <p role="status" className="rounded-lg border border-border bg-muted p-4 text-sm">
+              The draw was reset. Previous matches have expired. A new match
+              will appear here after the host draws again.
+            </p>
+          )}
+          <div ref={matchRef}>
+            <MyMatchCard
+              status={isDrawn ? "drawn" : "lobby"}
+              myRecipientUsername={myRecipientUsername}
+            />
+          </div>
           {isDrawn && myRecipientUsername ? (
             <RecipientWishlist myRecipientUsername={myRecipientUsername} />
           ) : null}
+          {isDrawn && myRecipientUsername && gameState.drawn_at !== undefined && (
+            <AssignmentChat
+              key={gameState.drawn_at}
+              roomCode={roomCode}
+              userToken={userToken}
+              drawnAt={gameState.drawn_at}
+            />
+          )}
           <WishlistEditor />
         </div>
 
         <div className="space-y-4">
           <Participants />
+          <ExchangeDetails roomCode={roomCode} userToken={userToken} isHost={isHost} />
           {gameState.reveal && (
             <PairingReveal
               roomCode={roomCode}

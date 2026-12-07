@@ -55,4 +55,11 @@ crons.interval(
   {},
 );
 
+crons.interval(
+  "prune expired Secret Santa email codes",
+  { hours: 1 },
+  internal.santaEmail.pruneCodes,
+  {},
+);
+
 export default crons;

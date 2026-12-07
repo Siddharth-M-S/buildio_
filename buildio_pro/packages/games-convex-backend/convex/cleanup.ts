@@ -213,6 +213,7 @@ export const deleteOldSantaData = internalMutation({
         v.literal("santa_wishlist_items"),
         v.literal("santa_assignments"),
         v.literal("santa_games"),
+        v.literal("santa_chat"),
       ),
     ),
     cursor: v.optional(v.string()),
@@ -228,8 +229,15 @@ export const deleteOldSantaData = internalMutation({
       .paginate({ cursor: args.cursor ?? null, numItems: 100 });
 
     for (const row of batch.page) {
-      const retainedSince =
-        "drawn_at" in row ? (row.drawn_at ?? row.created_at) : row.created_at;
+      const game = "status" in row ? row : "room_id" in row
+        ? await ctx.db.query("santa_games").withIndex("by_room", (q) =>
+            q.eq("room_id", row.room_id)).unique()
+        : null;
+      const exchangeAt = game?.exchange_date ? Date.parse(game.exchange_date) : 0;
+      const retainedSince = Math.max(
+        "status" in row ? (row.drawn_at ?? row.created_at) : row.created_at,
+        exchangeAt,
+      );
       if (retainedSince < cutoff) await ctx.db.delete(row._id);
     }
 
@@ -239,12 +247,13 @@ export const deleteOldSantaData = internalMutation({
         cursor: batch.continueCursor,
         cutoff,
       });
-    } else if (phase !== "santa_games") {
+    } else if (phase !== "santa_chat") {
       await ctx.scheduler.runAfter(0, internal.cleanup.deleteOldSantaData, {
-        phase:
-          phase === "santa_wishlist_items"
-            ? "santa_assignments"
-            : "santa_games",
+        phase: ({
+          santa_wishlist_items: "santa_assignments",
+          santa_assignments: "santa_games",
+          santa_games: "santa_chat",
+        } as const)[phase],
         cutoff,
       });
     }

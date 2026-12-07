@@ -90,8 +90,24 @@ test(
     await assert.rejects(kick(third, third), /host can't be kicked/);
     await assert.rejects(kick(third, owner), /room owner can't be kicked/);
     await reset(third);
-    assert.equal((await state(third)).status, "lobby");
-    assert.equal((await kick(third, guest)).kicked, true);
+    const resetStates = await Promise.all(players.map(state));
+    for (const snapshot of resetStates) {
+      assert.equal(snapshot.status, "lobby");
+      assert.ok(snapshot.draw_reset_at > 0);
+      assert.equal(snapshot.draw_reset_at, resetStates[0].draw_reset_at);
+      assert.equal(snapshot.my_recipient, undefined);
+    }
+
+    assert.equal((await draw(third)).success, true);
+    assert.equal((await state(owner)).draw_reset_at, undefined);
+    assert.deepEqual(await kick(third, guest), {
+      kicked: true,
+      draw_reset: true,
+    });
+    const remainingPlayerState = await state(owner);
+    assert.equal(remainingPlayerState.status, "lobby");
+    assert.ok(remainingPlayerState.draw_reset_at > 0);
+    assert.equal(remainingPlayerState.my_recipient, undefined);
     await transfer(third, owner);
     assert.equal((await state(owner)).room.hostId, owner.userId);
   },

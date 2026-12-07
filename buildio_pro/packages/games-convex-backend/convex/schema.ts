@@ -188,6 +188,8 @@ export default defineSchema({
     room_id: v.id("rooms"),
     status: v.union(v.literal("lobby"), v.literal("drawn")),
     drawn_at: v.optional(v.number()),
+    draw_reset_at: v.optional(v.number()),
+    exchange_date: v.optional(v.string()),
     min_budget: v.optional(v.number()), // suggested minimum gift spend
     max_budget: v.optional(v.number()), // suggested maximum gift spend
     created_at: v.number(),
@@ -201,11 +203,42 @@ export default defineSchema({
     santa_user_id: v.id("users"),
     recipient_user_id: v.id("users"),
     reveal_version: v.optional(v.number()),
+    viewed_at: v.optional(v.number()),
     created_at: v.number(),
   })
     .index("by_room", ["room_id"])
     .index("by_room_and_santa", ["room_id", "santa_user_id"])
+    .index("by_room_and_recipient", ["room_id", "recipient_user_id"])
     .index("by_created_at", ["created_at"]),
+
+  santa_chat: defineTable({
+    assignmentId: v.id("santa_assignments"),
+    senderRole: v.union(v.literal("santa"), v.literal("recipient")),
+    text: v.string(),
+    created_at: v.number(),
+  }).index("by_assignment", ["assignmentId"]).index("by_created_at", ["created_at"]),
+
+  santa_google_accounts: defineTable({
+    subject: v.string(),
+    userId: v.id("users"),
+  }).index("by_subject", ["subject"]).index("by_user", ["userId"]),
+
+  santa_email_accounts: defineTable({
+    email: v.string(),
+    userId: v.id("users"),
+  }).index("by_email", ["email"]).index("by_user", ["userId"]),
+
+  santa_email_codes: defineTable({
+    challengeId: v.string(),
+    email: v.string(),
+    digest: v.string(),
+    userId: v.optional(v.id("users")),
+    createdAt: v.number(),
+    attempts: v.number(),
+    used: v.boolean(),
+  }).index("by_challenge", ["challengeId"])
+    .index("by_email", ["email", "createdAt"])
+    .index("by_created_at", ["createdAt"]),
 
   // Gift ideas added by a participant for their own wishlist
   santa_wishlist_items: defineTable({
