@@ -22,6 +22,7 @@ import {
   type SubmitEvent,
 } from "react";
 
+import { useRoomConfig } from "../lib/room-config";
 import { displayNameSchema } from "../lib/validators";
 
 export function RenameUserDialog({
@@ -37,6 +38,7 @@ export function RenameUserDialog({
   token: string;
   menuTriggerRef: RefObject<HTMLButtonElement | null>;
 }>) {
+  const { app } = useRoomConfig();
   const renameUser = useMutation(api.user.renameUser);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
@@ -67,7 +69,7 @@ export function RenameUserDialog({
     setSaving(true);
     setError("");
     try {
-      await renameUser({ token, name: parsed.data });
+      await renameUser({ app, token, name: parsed.data });
       close();
     } catch (failure) {
       setError(

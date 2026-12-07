@@ -18,7 +18,7 @@ export const getPreviewTarget = internalQuery({
   args: {
     roomCode: v.string(),
     userToken: v.string(),
-    itemId: v.id("santa_wishlist_items"),
+    itemId: v.id("santa_room_wishlist_items"),
   },
   returns: v.union(v.null(), v.object({ itemLink: v.string() })),
   handler: async (ctx, args) => {
@@ -43,14 +43,15 @@ export const getPreviewTarget = internalQuery({
 
 export const savePreviewImage = internalMutation({
   args: {
-    itemId: v.id("santa_wishlist_items"),
+    itemId: v.id("santa_room_wishlist_items"),
     itemLink: v.string(),
     imageUrl: v.string(),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
     const item = await ctx.db.get(args.itemId);
-    if (!item || item.item_link !== args.itemLink || item.item_image) return null;
+    if (!item || item.item_link !== args.itemLink || item.item_image)
+      return null;
 
     await ctx.db.patch(args.itemId, { item_image: args.imageUrl });
     return null;
@@ -71,8 +72,12 @@ function extractImageTag(html: string): string | null {
   for (const tag of metaTags) {
     const content = contentOf(tag);
     if (!content) continue;
-    if (["og:image", "og:image:url", "og:image:secure_url"].includes(keyOf(tag)) &&
-      content) {
+    if (
+      ["og:image", "og:image:url", "og:image:secure_url"].includes(
+        keyOf(tag),
+      ) &&
+      content
+    ) {
       return content;
     }
   }
@@ -100,7 +105,7 @@ export const fetchLinkPreview = action({
   args: {
     roomCode: v.string(),
     userToken: v.string(),
-    itemId: v.id("santa_wishlist_items"),
+    itemId: v.id("santa_room_wishlist_items"),
   },
   returns: v.null(),
   handler: async (ctx, args) => {

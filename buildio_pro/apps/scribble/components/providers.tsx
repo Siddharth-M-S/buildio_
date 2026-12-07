@@ -13,7 +13,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
       enableColorScheme
     >
-      <SharedProviders>
+      <SharedProviders app="scribble">
         <ClickEffectProvider>{children}</ClickEffectProvider>
       </SharedProviders>
     </NextThemesProvider>

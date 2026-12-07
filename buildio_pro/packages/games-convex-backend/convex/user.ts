@@ -1,49 +1,17 @@
 import { ConvexError, v } from "convex/values";
 
-import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
+import {
+  findRoom,
+  guestId,
+  insertMembership,
+  memberId,
+  requireRoomAppsReady,
+  roomApp,
+  roomTables,
+} from "./lib/roomApp";
+import { guestEmoji, guestProfileFields } from "./lib/guestProfile.schema";
 import { getUserFromToken } from "./utils";
-
-const profileEmojiValidator = v.union(
-  v.literal("😊"),
-  v.literal("😃"),
-  v.literal("😎"),
-  v.literal("🤓"),
-  v.literal("😇"),
-  v.literal("🤖"),
-  v.literal("👻"),
-  v.literal("🐶"),
-  v.literal("🐱"),
-  v.literal("🐰"),
-  v.literal("🥳"),
-  v.literal("🤩"),
-  v.literal("🥰"),
-  v.literal("😈"),
-  v.literal("🥸"),
-  v.literal("🤠"),
-  v.literal("👽"),
-  v.literal("💩"),
-  v.literal("🐸"),
-  v.literal("🦊"),
-  v.literal("🐼"),
-  v.literal("🐵"),
-  v.literal("🦄"),
-  v.literal("🐻"),
-  v.literal("🐯"),
-  v.literal("🦁"),
-  v.literal("🐨"),
-  v.literal("🐷"),
-  v.literal("🐙"),
-  v.literal("🦋"),
-);
-
-const roleValidator = v.union(
-  v.literal("frontend"),
-  v.literal("backend"),
-  v.literal("mobile"),
-  v.literal("qa"),
-  v.literal("ba"),
-);
 
 function validateDisplayName(value: string) {
   const name = value.trim();
@@ -55,23 +23,26 @@ function validateDisplayName(value: string) {
 
 export const createUser = mutation({
   args: {
+    app: roomApp,
     name: v.string(),
     roomCode: v.optional(v.string()),
-    role: v.optional(roleValidator),
+    role: guestProfileFields.role,
   },
   returns: v.object({
     success: v.boolean(),
     message: v.string(),
     token: v.string(),
-    userId: v.id("users"),
-    teamId: v.optional(v.id("teams")),
+    userId: guestId,
+    teamId: v.optional(memberId),
   }),
 
   handler: async (ctx, args) => {
+    requireRoomAppsReady();
     const name = validateDisplayName(args.name);
     const token = globalThis.crypto.randomUUID();
     const now = Date.now();
-    const userId = await ctx.db.insert("users", {
+    const tables = roomTables[args.app];
+    const userId = await ctx.db.insert(tables.guests, {
       username: name,
       user_token: token,
       created_at: now,
@@ -80,21 +51,12 @@ export const createUser = mutation({
     });
 
     let message = "User created successfully";
-    let teamId: Id<"teams"> | undefined;
+    let teamId: typeof memberId.type | undefined;
 
-    if (args.roomCode) {
-      const roomCode = args.roomCode;
-      const room = await ctx.db
-        .query("rooms")
-        .withIndex("by_room_code", (q) => q.eq("room_code", roomCode))
-        .unique();
-
-      if (room && room.game !== "scribble") {
-        teamId = await ctx.db.insert("teams", {
-          roomId: room._id,
-          userId,
-          created_at: now,
-        });
+    if (args.roomCode && args.app !== "scribble") {
+      const room = await findRoom(ctx, args.app, args.roomCode);
+      if (room) {
+        teamId = await insertMembership(ctx, args.app, room._id, userId, now);
         message = "User created and joined room successfully";
       } else {
         message =
@@ -114,14 +76,15 @@ export const createUser = mutation({
 
 export const getUserByToken = query({
   args: {
+    app: roomApp,
     token: v.string(),
   },
   returns: v.union(
     v.object({
-      id: v.id("users"),
+      id: guestId,
       username: v.string(),
-      emoji: v.optional(profileEmojiValidator),
-      role: v.optional(roleValidator),
+      emoji: guestProfileFields.emoji,
+      role: guestProfileFields.role,
       success: v.literal(true),
       message: v.string(),
       isFound: v.literal(true),
@@ -134,19 +97,28 @@ export const getUserByToken = query({
   ),
 
   handler: async (ctx, args) => {
-    const user = await getUserFromToken(ctx, args.token);
+    const user = await getUserFromToken(
+      ctx,
+      roomTables[args.app].guests,
+      args.token,
+    );
     return user;
   },
 });
 
 export const setProfileEmoji = mutation({
   args: {
+    app: roomApp,
     token: v.string(),
-    emoji: profileEmojiValidator,
+    emoji: guestEmoji,
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const user = await getUserFromToken(ctx, args.token);
+    const user = await getUserFromToken(
+      ctx,
+      roomTables[args.app].guests,
+      args.token,
+    );
     if (!user.success || !user.id) {
       throw new Error("User not found");
     }
@@ -157,10 +129,14 @@ export const setProfileEmoji = mutation({
 });
 
 export const renameUser = mutation({
-  args: { token: v.string(), name: v.string() },
+  args: { app: roomApp, token: v.string(), name: v.string() },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const user = await getUserFromToken(ctx, args.token);
+    const user = await getUserFromToken(
+      ctx,
+      roomTables[args.app].guests,
+      args.token,
+    );
     if (!user.success) {
       throw new ConvexError("Your guest session has expired.");
     }
@@ -175,13 +151,18 @@ export const renameUser = mutation({
 
 export const setUserRole = mutation({
   args: {
+    app: roomApp,
     token: v.string(),
     // Optional so passing undefined (or omitting) clears the role.
-    role: v.optional(roleValidator),
+    role: guestProfileFields.role,
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const user = await getUserFromToken(ctx, args.token);
+    const user = await getUserFromToken(
+      ctx,
+      roomTables[args.app].guests,
+      args.token,
+    );
     if (!user.success || !user.id) {
       throw new Error("User not found");
     }

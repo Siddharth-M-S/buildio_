@@ -27,7 +27,7 @@ import {
 
 const roomArgs = { roomCode: v.string(), userToken: v.string() };
 
-const player = v.object({ id: v.id("users"), name: v.string() });
+const player = v.object({ id: v.id("scribble_guests"), name: v.string() });
 const phase = v.union(
   v.literal("drawing"),
   v.literal("reveal"),
@@ -40,12 +40,12 @@ export const getState = query({
     roomName: v.string(),
     roomCode: v.string(),
     isHost: v.boolean(),
-    hostId: v.id("users"),
+    hostId: v.id("scribble_guests"),
     hostName: v.string(),
-    ownerId: v.id("users"),
+    ownerId: v.id("scribble_guests"),
     members: v.array(
       v.object({
-        id: v.id("users"),
+        id: v.id("scribble_guests"),
         name: v.string(),
         emoji: v.optional(v.string()),
         isHost: v.boolean(),
@@ -55,7 +55,7 @@ export const getState = query({
     match: v.union(
       v.null(),
       v.object({
-        id: v.id("scribble_matches"),
+        id: v.id("scribble_room_matches"),
         phase,
         drawer: player,
         canvasId: v.string(),
@@ -70,7 +70,7 @@ export const getState = query({
         guessed: v.boolean(),
         scores: v.array(
           v.object({
-            id: v.id("users"),
+            id: v.id("scribble_guests"),
             name: v.string(),
             emoji: v.optional(v.string()),
             count: v.number(),
@@ -95,7 +95,7 @@ export const getState = query({
       await Promise.all(
         Array.from(
           profileIds,
-          async (id) => [id, await ctx.db.get("users", id)] as const,
+          async (id) => [id, await ctx.db.get("scribble_guests", id)] as const,
         ),
       ),
     );
@@ -158,9 +158,9 @@ export const getState = query({
 export const start = mutation({
   args: {
     ...roomArgs,
-    previousMatchId: v.union(v.id("scribble_matches"), v.null()),
+    previousMatchId: v.union(v.id("scribble_room_matches"), v.null()),
   },
-  returns: v.id("scribble_matches"),
+  returns: v.id("scribble_room_matches"),
   handler: async (ctx, args) => {
     const { room } = await requireScribbleHost(ctx, args);
     const previous = await getMatch(ctx, room._id);
@@ -185,7 +185,7 @@ export const start = mutation({
       throw new ConvexError("At least two guests must have the room open.");
     }
 
-    const settings = await getScribbleSettings(ctx, room.room_code);
+    const settings = await getScribbleSettings(ctx, room._id);
     const rounds = Number.isInteger(settings?.rounds)
       ? Math.min(20, Math.max(1, settings!.rounds))
       : 1;
@@ -200,7 +200,7 @@ export const start = mutation({
     const endsAt = now + turnTimeMs;
 
     if (previous) await ctx.db.delete(previous._id);
-    const id = await ctx.db.insert("scribble_matches", {
+    const id = await ctx.db.insert("scribble_room_matches", {
       roomId: room._id,
       phase: "drawing",
       players,
@@ -219,12 +219,15 @@ export const start = mutation({
   },
 });
 
-async function finishMatch(ctx: MutationCtx, match: Doc<"scribble_matches">) {
+async function finishMatch(
+  ctx: MutationCtx,
+  match: Doc<"scribble_room_matches">,
+) {
   await ctx.db.patch(match._id, { phase: "finished", endsAt: Date.now() });
 }
 
 export const stop = mutation({
-  args: { ...roomArgs, id: v.id("scribble_matches") },
+  args: { ...roomArgs, id: v.id("scribble_room_matches") },
   returns: v.null(),
   handler: async (ctx, args) => {
     const { room } = await requireScribbleHost(ctx, args);
@@ -238,14 +241,16 @@ export const stop = mutation({
 
 export const advance = internalMutation({
   args: {
-    id: v.id("scribble_matches"),
+    id: v.union(v.id("scribble_room_matches"), v.id("scribble_matches")),
     turnIndex: v.number(),
     phase: v.union(v.literal("drawing"), v.literal("reveal")),
     endsAt: v.number(),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const match = await ctx.db.get(args.id);
+    const id = ctx.db.normalizeId("scribble_room_matches", args.id);
+    if (!id) return null;
+    const match = await ctx.db.get(id);
     if (
       !match ||
       match.turnIndex !== args.turnIndex ||
@@ -256,7 +261,7 @@ export const advance = internalMutation({
 
     const now = Date.now();
     if (now < args.endsAt) {
-      await schedulePhase(ctx, args);
+      await schedulePhase(ctx, { ...args, id });
       return null;
     }
 

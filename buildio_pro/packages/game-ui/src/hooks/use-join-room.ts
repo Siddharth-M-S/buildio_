@@ -10,7 +10,7 @@ import { useRoomConfig } from "../lib/room-config";
 import { useUserStore } from "../lib/store/user.store";
 
 export function useJoinRoom() {
-  const { basePath } = useRoomConfig();
+  const { app, basePath } = useRoomConfig();
   const { userToken } = useUserStore();
 
   const convex = useConvex();
@@ -33,6 +33,7 @@ export function useJoinRoom() {
 
       try {
         const checkResult = await convex.query(api.rooms.checkRoomExists, {
+          app,
           roomCode,
         });
 
@@ -42,6 +43,7 @@ export function useJoinRoom() {
         }
 
         const joinResult = await convex.mutation(api.rooms.joinRoom, {
+          app,
           roomCode,
           userToken,
         });
@@ -61,7 +63,7 @@ export function useJoinRoom() {
         setIsJoining(false);
       }
     },
-    [convex, router, userToken, basePath],
+    [app, convex, router, userToken, basePath],
   );
 
   return { joinRoom, isJoining };

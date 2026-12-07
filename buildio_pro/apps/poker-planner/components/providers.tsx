@@ -5,7 +5,6 @@ import { Providers as SharedProviders } from "@workspace/game-ui/components/prov
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import * as React from "react";
 
-
 export function Providers({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -17,7 +16,7 @@ export function Providers({
       disableTransitionOnChange
       enableColorScheme
     >
-      <SharedProviders basePath="room">
+      <SharedProviders app="poker" basePath="room">
         <ClickEffectProvider>{children}</ClickEffectProvider>
       </SharedProviders>
     </NextThemesProvider>

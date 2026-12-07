@@ -6,7 +6,7 @@ import { useAction } from "convex/react";
 import React from "react";
 
 type WishlistItem = {
-  _id: Id<"santa_wishlist_items">;
+  _id: Id<"santa_room_wishlist_items">;
   item_link?: string | null;
   item_image?: string | null;
 };

@@ -42,7 +42,7 @@ export function Room() {
       const result = await createRoom({
         userToken,
         roomName,
-        game: "scribble",
+        app: "scribble",
       });
       if (result.success && result.roomCode) {
         router.push(`/rooms/${result.roomCode}`);

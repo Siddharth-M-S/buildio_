@@ -14,7 +14,7 @@ import { useRoomConfig } from "../lib/room-config";
 import { useUserStore } from "../lib/store/user.store";
 
 export function JoinRoomForm() {
-  const { basePath } = useRoomConfig();
+  const { app, basePath } = useRoomConfig();
   const { userToken } = useUserStore();
   const { joinRoom, isJoining } = useJoinRoom();
   const createRoomMutation = useMutation(api.rooms.createRoom);
@@ -50,7 +50,11 @@ export function JoinRoomForm() {
 
     setCreating(true);
     try {
-      const result = await createRoomMutation({ roomName: roomCode, userToken });
+      const result = await createRoomMutation({
+        app,
+        roomName: roomCode,
+        userToken,
+      });
 
       if (result.success) {
         toast.success(result.message);

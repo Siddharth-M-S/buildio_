@@ -6,7 +6,6 @@ import {
   findScribbleRoom,
   getMembership,
   getRecentMembers,
-  getScribbleSettings,
   isPresent,
   MAX_ROOM_PLAYERS,
   reassignAbsentScribbleHost,
@@ -19,8 +18,8 @@ const roomArgs = { roomCode: v.string(), userToken: v.string() };
 
 async function checkCapacity(
   ctx: MutationCtx,
-  room: Doc<"rooms">,
-  membership: Doc<"teams"> | null,
+  room: Doc<"scribble_rooms">,
+  membership: Doc<"scribble_room_members"> | null,
   now: number,
 ) {
   if (isPresent(membership?.scribbleSeenAt, now)) return;
@@ -39,7 +38,7 @@ export const enter = mutation({
   args: roomArgs,
   returns: v.null(),
   handler: async (ctx, args) => {
-    const user = await getUserFromToken(ctx, args.userToken);
+    const user = await getUserFromToken(ctx, "scribble_guests", args.userToken);
     if (!user.success)
       throw new ConvexError("Choose a display name to continue.");
     const room = await findScribbleRoom(ctx, args.roomCode);
@@ -52,14 +51,13 @@ export const enter = mutation({
     if (membership) {
       await ctx.db.patch(membership._id, { scribbleSeenAt: now });
     } else {
-      await ctx.db.insert("teams", {
+      await ctx.db.insert("scribble_room_members", {
         roomId: room._id,
         userId: user.id,
         created_at: now,
         scribbleSeenAt: now,
       });
     }
-    if (!room.game) await ctx.db.patch(room._id, { game: "scribble" });
     await reassignAbsentScribbleHost(ctx, room, user.id, now);
     return null;
   },
@@ -80,7 +78,7 @@ export const heartbeat = mutation({
 });
 
 export const transferHost = mutation({
-  args: { ...roomArgs, targetUserId: v.id("users") },
+  args: { ...roomArgs, targetUserId: v.id("scribble_guests") },
   returns: v.null(),
   handler: async (ctx, args) => {
     const { room, user } = await requireScribbleHost(ctx, args);
@@ -89,7 +87,7 @@ export const transferHost = mutation({
     if (!isPresent(recipient?.scribbleSeenAt, Date.now())) {
       throw new ConvexError("Choose a guest who is online in this room.");
     }
-    await ctx.db.patch("rooms", room._id, {
+    await ctx.db.patch("scribble_rooms", room._id, {
       scribbleHostId: args.targetUserId,
     });
     return null;
@@ -100,23 +98,17 @@ export const recentRooms = query({
   args: { userToken: v.string() },
   returns: v.array(v.object({ code: v.string(), name: v.string() })),
   handler: async (ctx, args) => {
-    const user = await getUserFromToken(ctx, args.userToken);
+    const user = await getUserFromToken(ctx, "scribble_guests", args.userToken);
     if (!user.success) return [];
     const memberships = await ctx.db
-      .query("teams")
-      .withIndex("by_user", (q) => q.eq("userId", user.id))
+      .query("scribble_room_members")
+      .withIndex("by_user_and_created_at", (q) => q.eq("userId", user.id))
       .order("desc")
       .take(50);
     const rooms = await Promise.all(
       memberships.map(async (membership) => {
         const room = await ctx.db.get(membership.roomId);
         if (!room) return null;
-        if (
-          room.game !== "scribble" &&
-          !(await getScribbleSettings(ctx, room.room_code))
-        ) {
-          return null;
-        }
         return { code: room.room_code, name: room.room_name };
       }),
     );

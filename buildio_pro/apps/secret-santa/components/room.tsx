@@ -23,12 +23,12 @@ function RoomList() {
   const { userToken } = useUserStore();
   const joinedRooms = useQuery(
     api.rooms.listJoinedRooms,
-    userToken ? { userToken } : "skip",
+    userToken ? { app: "santa", userToken } : "skip",
   );
 
   const createdRooms = useQuery(
     api.rooms.getUserRooms,
-    userToken ? { userToken } : "skip",
+    userToken ? { app: "santa", userToken } : "skip",
   );
 
   if (!userToken) {

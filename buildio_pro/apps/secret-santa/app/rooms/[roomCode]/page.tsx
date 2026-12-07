@@ -67,10 +67,10 @@ function RoomEntryStatus({
           </Button>
         )}
         {exitHref === "/rooms" && (
-          <Button variant="outline" nativeButton={false}
-            render={
-              <Link href="/rooms">Back to rooms</Link>
-            }
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link href="/rooms">Back to rooms</Link>}
           />
         )}
       </div>
@@ -101,7 +101,7 @@ function RoomSession({
 
     async function enterRoom() {
       try {
-        const result = await joinRoom({ roomCode, userToken });
+        const result = await joinRoom({ app: "santa", roomCode, userToken });
         if (!active) return;
         if (!result.success) {
           setEntry({

@@ -1,5 +1,6 @@
 "use client";
 
+import type { RoomApp } from "@workspace/games-convex-backend/convex/lib/roomApp";
 import { TooltipProvider } from "@workspace/ui/components/tooltip";
 import * as React from "react";
 
@@ -14,15 +15,17 @@ import { ConvexClientProvider } from "./convex-provider";
  */
 export function Providers({
   children,
+  app,
   basePath = "rooms",
 }: Readonly<{
   children: React.ReactNode;
+  app: RoomApp;
   /** Route prefix for room pages, without leading/trailing slashes. */
   basePath?: string;
 }>) {
   return (
     <ConvexClientProvider>
-      <RoomConfigProvider basePath={basePath}>
+      <RoomConfigProvider app={app} basePath={basePath}>
         <UserStoreProvider>
           <TooltipProvider>{children}</TooltipProvider>
         </UserStoreProvider>

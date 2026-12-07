@@ -20,7 +20,7 @@ import { ParticipantCard } from "@/components/participant-card";
 import { ParticipantWishlistDialog } from "@/components/participant-wishlist-dialog";
 
 type WishlistParticipant = {
-  user_id: Id<"users">;
+  user_id: Id<"santa_guests">;
   username: string;
 };
 
@@ -44,7 +44,10 @@ export function Participants() {
   const [wishlistParticipant, setWishlistParticipant] =
     useState<WishlistParticipant | null>(null);
 
-  const handleTransfer = async (userId: Id<"users">, username: string) => {
+  const handleTransfer = async (
+    userId: Id<"santa_guests">,
+    username: string,
+  ) => {
     if (
       transferring ||
       !window.confirm(
@@ -68,7 +71,7 @@ export function Participants() {
     }
   };
 
-  const handleKick = async (userId: Id<"users">, username: string) => {
+  const handleKick = async (userId: Id<"santa_guests">, username: string) => {
     const isDrawn = gameState?.status === "drawn";
     const drawnWarning = isDrawn
       ? " The draw will be reset — everyone will need a new match."

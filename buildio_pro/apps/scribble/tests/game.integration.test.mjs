@@ -22,13 +22,13 @@ test(
     const client = new ConvexHttpClient(target.origin);
     const [host, guesser, lateGuest, outsider] = await Promise.all(
       ["Host", "Guesser", "Late guest", "Outsider"].map((name) =>
-        client.mutation(api.user.createUser, { name }),
+        client.mutation(api.user.createUser, { app: "scribble", name }),
       ),
     );
     const { roomCode } = await client.mutation(api.rooms.createRoom, {
       roomName: "Scribble integration test",
       userToken: host.token,
-      game: "scribble",
+      app: "scribble",
     });
     assert.ok(roomCode);
 
@@ -57,13 +57,16 @@ test(
     const settings = { rounds: 2, timer: 30, list_of_words: ["Tree House"] };
     const setEmoji = (emoji) =>
       client.mutation(api.user.setProfileEmoji, {
+        app: "scribble",
         token: guesser.token,
         emoji,
       });
     const emojiOf = (players, guest = guesser) =>
       players.find(({ id }) => id === guest.userId)?.emoji;
 
-    await assert.rejects(client.mutation(api.user.createUser, { name: " " }));
+    await assert.rejects(
+      client.mutation(api.user.createUser, { app: "scribble", name: " " }),
+    );
     await enter(host);
     await assert.rejects(start(), /At least two/);
     await enter(guesser);

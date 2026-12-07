@@ -46,7 +46,7 @@ const POKER_CARDS = [
 export function PokerCards({
   storyId,
 }: Readonly<{
-  storyId: Id<"stories"> | null;
+  storyId: Id<"poker_stories"> | null;
 }>) {
   const [selectedCard, setSelectedCard] = React.useState<number | null>(null);
   const [isVoting, setIsVoting] = React.useState(false);

@@ -25,16 +25,21 @@ test(
 
     const [host, viewer, recipient, lateJoiner] = await Promise.all(
       ["Host", "Viewer", "Recipient", "Late joiner"].map((name) =>
-        client.mutation(api.user.createUser, { name }),
+        client.mutation(api.user.createUser, { app: "santa", name }),
       ),
     );
     const { roomCode } = await client.mutation(api.rooms.createRoom, {
+      app: "santa",
       userToken: host.token,
       roomName: "Secret Santa wishlist test",
     });
     const { roomCode: otherRoomCode } = await client.mutation(
       api.rooms.createRoom,
-      { userToken: lateJoiner.token, roomName: "Other wishlist room" },
+      {
+        app: "santa",
+        userToken: lateJoiner.token,
+        roomName: "Other wishlist room",
+      },
     );
     assert.ok(roomCode);
     assert.ok(otherRoomCode);
@@ -51,6 +56,7 @@ test(
       );
     const join = async (user, code = roomCode) => {
       const result = await client.mutation(api.rooms.joinRoom, {
+        app: "santa",
         ...args(user),
         roomCode: code,
       });

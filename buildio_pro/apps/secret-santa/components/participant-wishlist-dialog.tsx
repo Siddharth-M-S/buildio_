@@ -14,7 +14,7 @@ import { useQuery } from "convex/react";
 
 import { WishItemRow } from "@/components/wish-item-row";
 
-type Participant = { user_id: Id<"users">; username: string };
+type Participant = { user_id: Id<"santa_guests">; username: string };
 
 export function ParticipantWishlistDialog({
   roomCode,

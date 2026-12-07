@@ -1,6 +1,5 @@
 "use client";
 
-
 import { JoinRoomForm } from "@workspace/game-ui/components/join-room-form";
 import { RoomLineItem } from "@workspace/game-ui/components/room-list-item";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
@@ -24,12 +23,12 @@ function RoomList() {
   const { userToken } = useUserStore();
   const joinedRooms = useQuery(
     api.rooms.listJoinedRooms,
-    userToken ? { userToken } : "skip",
+    userToken ? { app: "poker", userToken } : "skip",
   );
 
   const createdRooms = useQuery(
     api.rooms.getUserRooms,
-    userToken ? { userToken } : "skip",
+    userToken ? { app: "poker", userToken } : "skip",
   );
 
   if (!userToken) {

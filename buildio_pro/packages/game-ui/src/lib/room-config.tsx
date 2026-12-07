@@ -1,5 +1,6 @@
 "use client";
 
+import type { RoomApp } from "@workspace/games-convex-backend/convex/lib/roomApp";
 import * as React from "react";
 
 /**
@@ -7,18 +8,21 @@ import * as React from "react";
  * "/room/...", scribble and secret-santa use "/rooms/...". Shared room
  * components read the prefix from this context instead of hardcoding it.
  */
-const RoomConfigContext = React.createContext<{ basePath: string }>({
-  basePath: "rooms",
-});
+const RoomConfigContext = React.createContext<{
+  app: RoomApp;
+  basePath: string;
+} | null>(null);
 
 export function RoomConfigProvider({
   children,
+  app,
   basePath = "rooms",
 }: Readonly<{
   children: React.ReactNode;
+  app: RoomApp;
   basePath?: string;
 }>) {
-  const value = React.useMemo(() => ({ basePath }), [basePath]);
+  const value = React.useMemo(() => ({ app, basePath }), [app, basePath]);
 
   return (
     <RoomConfigContext.Provider value={value}>
@@ -28,5 +32,7 @@ export function RoomConfigProvider({
 }
 
 export function useRoomConfig() {
-  return React.useContext(RoomConfigContext);
+  const config = React.useContext(RoomConfigContext);
+  if (!config) throw new Error("Room config provider is missing.");
+  return config;
 }

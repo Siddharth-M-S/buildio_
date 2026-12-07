@@ -29,7 +29,7 @@ export function CreateRoomForm({
 }: Readonly<{
   onSuccess?: () => void;
 }>) {
-  const { basePath } = useRoomConfig();
+  const { app, basePath } = useRoomConfig();
   const { userToken } = useUserStore();
   const router = useRouter();
 
@@ -50,6 +50,7 @@ export function CreateRoomForm({
 
     try {
       const result = await createRoomMutation({
+        app,
         roomName: data.roomName,
         userToken,
       });

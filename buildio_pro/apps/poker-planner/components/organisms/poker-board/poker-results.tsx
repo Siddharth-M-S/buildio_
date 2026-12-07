@@ -14,7 +14,7 @@ import { PokerResultTable } from "./poker-table-result";
 export function PokerResults({
   storyId,
 }: Readonly<{
-  storyId: Id<"stories"> | null;
+  storyId: Id<"poker_stories"> | null;
 }>) {
   const { userToken } = useUserStore();
   const params = useParams();

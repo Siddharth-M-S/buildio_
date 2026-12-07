@@ -2,6 +2,7 @@ import { v } from "convex/values";
 
 import { internal } from "./_generated/api";
 import { internalMutation } from "./_generated/server";
+import { roomMigrationInProgress } from "./lib/roomApp";
 import { getMatch } from "./lib/scribbleMatch";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -15,24 +16,24 @@ export const deleteStaleStories = internalMutation({
   args: {},
   returns: v.null(),
   handler: async ({ db }) => {
+    if (roomMigrationInProgress()) return null;
     const cutoff = Date.now() - HOUR_MS;
 
-    const staleStories = await db
-      .query("stories")
-      .withIndex("created_at", (q) => q.lt("created_at", cutoff))
-      .collect();
+    const staleStories = db
+      .query("poker_stories")
+      .withIndex("created_at", (q) => q.lt("created_at", cutoff));
 
-    for (const story of staleStories) {
+    for await (const story of staleStories) {
       if (story.status !== "started") continue;
-      const points = await db
-        .query("storyPoints")
-        .withIndex("by_story", (q) => q.eq("storyId", story._id))
-        .collect();
-      for (const point of points) {
+      const points = db
+        .query("poker_story_points")
+        .withIndex("by_story", (q) => q.eq("storyId", story._id));
+      for await (const point of points) {
         await db.delete(point._id);
       }
       await db.delete(story._id);
     }
+    return null;
   },
 });
 
@@ -42,23 +43,23 @@ export const clearStoriesAndPoints = internalMutation({
   args: {},
   returns: v.null(),
   handler: async ({ db }) => {
+    if (roomMigrationInProgress()) return null;
     const cutoff = Date.now() - 21 * DAY_MS;
 
-    const oldStories = await db
-      .query("stories")
-      .withIndex("created_at", (q) => q.lt("created_at", cutoff))
-      .collect();
+    const oldStories = db
+      .query("poker_stories")
+      .withIndex("created_at", (q) => q.lt("created_at", cutoff));
 
-    for (const story of oldStories) {
-      const points = await db
-        .query("storyPoints")
-        .withIndex("by_story", (q) => q.eq("storyId", story._id))
-        .collect();
-      for (const point of points) {
+    for await (const story of oldStories) {
+      const points = db
+        .query("poker_story_points")
+        .withIndex("by_story", (q) => q.eq("storyId", story._id));
+      for await (const point of points) {
         await db.delete(point._id);
       }
       await db.delete(story._id);
     }
+    return null;
   },
 });
 
@@ -67,10 +68,11 @@ export const deleteOldChats = internalMutation({
   args: {},
   returns: v.null(),
   handler: async ({ db, scheduler }) => {
+    if (roomMigrationInProgress()) return null;
     const cutoff = Date.now() - DAY_MS;
 
     const oldChats = await db
-      .query("chats")
+      .query("scribble_messages")
       .withIndex("by_created_at", (q) => q.lt("created_at", cutoff))
       .take(SCRIBBLE_CLEANUP_BATCH);
     for (const chat of oldChats) {
@@ -87,10 +89,11 @@ export const deleteOldScribbleLines = internalMutation({
   args: {},
   returns: v.null(),
   handler: async ({ db, scheduler }) => {
+    if (roomMigrationInProgress()) return null;
     const cutoff = Date.now() - DAY_MS;
 
     const oldLines = await db
-      .query("scribble_lines")
+      .query("scribble_strokes")
       .withIndex("by_created_at", (q) =>
         q.gt("created_at", 0).lt("created_at", cutoff),
       )
@@ -111,9 +114,10 @@ export const deleteLegacyScribbleLines = internalMutation({
   },
   returns: v.null(),
   handler: async (ctx, args): Promise<null> => {
+    if (roomMigrationInProgress()) return null;
     const cutoff = args.cutoff ?? Date.now() - DAY_MS;
     const lines = await ctx.db
-      .query("scribble_lines")
+      .query("scribble_strokes")
       .withIndex("by_created_at", (q) =>
         q.eq("created_at", undefined).lt("_creationTime", cutoff),
       )
@@ -131,8 +135,6 @@ export const deleteLegacyScribbleLines = internalMutation({
       const room = await ctx.db.get(line.roomId);
       if (room) {
         const match = await getMatch(ctx, room._id);
-        // An unmarked room without a match might still have a legacy canvas.
-        if (!match && room.game !== "scribble") continue;
         if (match && match.canvasId === line.canvasId) continue;
       }
       await ctx.db.delete(line._id);
@@ -210,9 +212,9 @@ export const deleteOldSantaData = internalMutation({
   args: {
     phase: v.optional(
       v.union(
-        v.literal("santa_wishlist_items"),
-        v.literal("santa_assignments"),
-        v.literal("santa_games"),
+        v.literal("santa_room_wishlist_items"),
+        v.literal("santa_room_assignments"),
+        v.literal("santa_room_games"),
       ),
     ),
     cursor: v.optional(v.string()),
@@ -220,8 +222,9 @@ export const deleteOldSantaData = internalMutation({
   },
   returns: v.null(),
   handler: async (ctx, args): Promise<null> => {
+    if (roomMigrationInProgress()) return null;
     const cutoff = args.cutoff ?? Date.now() - 45 * DAY_MS;
-    const phase = args.phase ?? "santa_wishlist_items";
+    const phase = args.phase ?? "santa_room_wishlist_items";
     const batch = await ctx.db
       .query(phase)
       .withIndex("by_created_at", (q) => q.lt("created_at", cutoff))
@@ -239,12 +242,12 @@ export const deleteOldSantaData = internalMutation({
         cursor: batch.continueCursor,
         cutoff,
       });
-    } else if (phase !== "santa_games") {
+    } else if (phase !== "santa_room_games") {
       await ctx.scheduler.runAfter(0, internal.cleanup.deleteOldSantaData, {
         phase:
-          phase === "santa_wishlist_items"
-            ? "santa_assignments"
-            : "santa_games",
+          phase === "santa_room_wishlist_items"
+            ? "santa_room_assignments"
+            : "santa_room_games",
         cutoff,
       });
     }
@@ -258,10 +261,11 @@ export const deleteOldTeamReactions = internalMutation({
   args: {},
   returns: v.null(),
   handler: async ({ db }) => {
+    if (roomMigrationInProgress()) return null;
     const cutoff = Date.now() - DAY_MS;
 
     const oldReactions = await db
-      .query("team_reactions")
+      .query("poker_reactions")
       .withIndex("by_created_at", (q) => q.lt("created_at", cutoff))
       .collect();
     for (const reaction of oldReactions) {

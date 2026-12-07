@@ -24,18 +24,22 @@ test(
     t.after(() => Promise.all([ownerClient.close(), guestClient.close()]));
 
     const owner = await ownerClient.mutation(api.user.createUser, {
+      app: "santa",
       name: "Host",
     });
     const guest = await guestClient.mutation(api.user.createUser, {
+      app: "santa",
       name: "Guest",
     });
     const args = { userToken: owner.token };
     const { roomCode } = await ownerClient.mutation(api.rooms.createRoom, {
+      app: "santa",
       ...args,
       roomName: "Secret Santa emoji test",
     });
     assert.ok(roomCode);
     const { success } = await guestClient.mutation(api.rooms.joinRoom, {
+      app: "santa",
       roomCode,
       userToken: guest.token,
     });
@@ -61,6 +65,7 @@ test(
     const [[updatedRoster]] = await Promise.all([
       nextRoster(),
       guestClient.mutation(api.user.setProfileEmoji, {
+        app: "santa",
         token: guest.token,
         emoji: "🦊",
       }),

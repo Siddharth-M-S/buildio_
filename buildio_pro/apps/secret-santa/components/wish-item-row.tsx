@@ -12,7 +12,7 @@ import { ExternalLink, Gift, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 type WishItem = {
-  _id: Id<"santa_wishlist_items">;
+  _id: Id<"santa_room_wishlist_items">;
   item_text: string;
   item_link?: string | null;
   item_image?: string | null;
@@ -27,7 +27,7 @@ export function WishItemRow({
   item: WishItem;
   linkLabel: string;
   editAction?: ReactNode;
-  onRemove?: (itemId: Id<"santa_wishlist_items">) => void;
+  onRemove?: (itemId: Id<"santa_room_wishlist_items">) => void;
 }>) {
   return (
     <li className="flex items-center justify-between gap-2 rounded-xl border bg-accent px-3 py-2">

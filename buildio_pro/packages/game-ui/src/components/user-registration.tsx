@@ -57,7 +57,7 @@ export function UserRegistration({
       : className
         ? { className }
         : {};
-  const { basePath } = useRoomConfig();
+  const { app, basePath } = useRoomConfig();
   const { handleSetUserToken, userToken } = useUserStore();
   const router = useRouter();
   const pathname = usePathname();
@@ -84,6 +84,7 @@ export function UserRegistration({
   const onSubmit = async (data: CreateUserSchema) => {
     try {
       const res = await createUserMutation({
+        app,
         name: data.name,
         ...(joinOnRegister && typeof roomCode === "string" ? { roomCode } : {}),
         ...(data.role ? { role: data.role } : {}),

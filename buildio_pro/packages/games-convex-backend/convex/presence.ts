@@ -2,8 +2,9 @@ import { Presence } from "@convex-dev/presence";
 import { v } from "convex/values";
 
 import { components } from "./_generated/api";
-import type { Id } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
+import { findMembership, findRoom, roomTables } from "./lib/roomApp";
+import { getUserFromToken } from "./utils";
 
 export const presence = new Presence(components.presence);
 
@@ -19,11 +20,32 @@ export const heartbeat = mutation({
     sessionToken: v.string(),
   }),
   handler: async (ctx, { roomId, userId, sessionId, interval }) => {
-    if (!userId) {
-      throw new Error("Id not valid");
+    const [app, code] = roomId.split(":");
+    if ((app !== "poker" && app !== "scribble") || !code) {
+      throw new Error("Room not found");
     }
 
-    return await presence.heartbeat(ctx, roomId, userId, sessionId, interval);
+    // The presence hook sends the guest token in its userId argument.
+    const user = await getUserFromToken(ctx, roomTables[app].guests, userId);
+    const room = await findRoom(ctx, app, code);
+    if (
+      !user.success ||
+      !room ||
+      !(await findMembership(ctx, app, room._id, user.id))
+    ) {
+      throw new Error("Join the room before connecting to presence.");
+    }
+
+    // The hook's session ID also includes its userId argument. Store a digest
+    // so the guest credential never reaches the presence component.
+    const hash = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(sessionId),
+    );
+    const safeSessionId = Array.from(new Uint8Array(hash), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    return presence.heartbeat(ctx, room._id, user.id, safeSessionId, interval);
   },
 });
 
@@ -51,7 +73,10 @@ export const list = query({
           return null;
         }
 
-        const user = await ctx.db.get(p.userId as Id<"users">);
+        const guestId =
+          ctx.db.normalizeId("poker_guests", p.userId) ??
+          ctx.db.normalizeId("scribble_guests", p.userId);
+        const user = guestId && (await ctx.db.get(guestId));
         if (!user) {
           return null;
         }

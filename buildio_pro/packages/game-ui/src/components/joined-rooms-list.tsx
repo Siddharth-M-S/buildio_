@@ -3,14 +3,16 @@
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import { useQuery } from "convex/react";
 
+import { useRoomConfig } from "../lib/room-config";
 import { useUserStore } from "../lib/store/user.store";
 import { RoomListItem } from "./room-list-item";
 
 export function JoinedRoomsList() {
   const { userToken } = useUserStore();
+  const { app } = useRoomConfig();
   const rooms = useQuery(
     api.rooms.listJoinedRooms,
-    userToken ? { userToken } : "skip",
+    userToken ? { app, userToken } : "skip",
   );
 
   if (!userToken || !rooms?.success) {

@@ -20,15 +20,15 @@ import { PlayerHostAction } from "@/components/player-host-action";
 type PlayersProps = {
   match: ScribbleState["match"];
   members: ScribbleState["members"];
-  userId: Id<"users">;
+  userId: string;
   roomCode: string;
-  hostId: Id<"users">;
-  ownerId: Id<"users">;
+  hostId: Id<"scribble_guests">;
+  ownerId: Id<"scribble_guests">;
   isHost: boolean;
 };
 
 type RosterPlayer = {
-  id: Id<"users">;
+  id: Id<"scribble_guests">;
   name: string;
   emoji?: string;
   score: number | null;

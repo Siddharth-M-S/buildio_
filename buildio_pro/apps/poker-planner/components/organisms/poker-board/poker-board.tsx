@@ -20,7 +20,9 @@ export function PokerBoard() {
 
   const { userToken, user } = useUserStore();
   const { joinRoom } = useJoinRoom();
-  const [storyId, setStoryId] = React.useState<Id<"stories"> | null>(null);
+  const [storyId, setStoryId] = React.useState<Id<"poker_stories"> | null>(
+    null,
+  );
   const [cooldownRemainingMs, setCooldownRemainingMs] = React.useState(0);
 
   const startedStory = useQuery(api.stories.getStartedStory, {
@@ -29,7 +31,7 @@ export function PokerBoard() {
   });
   const roomDetails = useQuery(
     api.rooms.getRoomDetails,
-    userToken && roomCode ? { userToken, roomCode } : "skip",
+    userToken && roomCode ? { app: "poker", userToken, roomCode } : "skip",
   );
   const room = roomDetails?.room;
   const isHost = user?.success === true && user.id === room?.ownerId;

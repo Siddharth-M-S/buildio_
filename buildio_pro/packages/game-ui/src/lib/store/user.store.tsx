@@ -4,6 +4,8 @@ import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import { useQuery } from "convex/react";
 import React from "react";
 
+import { useRoomConfig } from "../room-config";
+
 export type User = ReturnType<typeof useQuery<typeof api.user.getUserByToken>>;
 
 const userStore = React.createContext<{
@@ -20,16 +22,23 @@ export const UserStoreProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
+  const { app } = useRoomConfig();
   const [userToken, setUserToken] = React.useState("");
 
   const user = useQuery(
     api.user.getUserByToken,
-    userToken ? { token: userToken } : "skip",
+    userToken ? { app, token: userToken } : "skip",
   );
 
-  if (user?.success === false && user.isFound === false) {
-    localStorage.removeItem("userToken");
-  }
+  React.useEffect(() => {
+    if (
+      user?.success === false &&
+      localStorage.getItem("userToken") === userToken
+    ) {
+      localStorage.removeItem("userToken");
+      setUserToken("");
+    }
+  }, [user, userToken]);
 
   const handleSetUserToken = React.useCallback(
     (token: string) => {

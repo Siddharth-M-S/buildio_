@@ -34,7 +34,7 @@ export function WishlistEditor() {
 
   useLinkPreviews(roomCode, userToken, items);
 
-  const handleRemove = async (itemId: Id<"santa_wishlist_items">) => {
+  const handleRemove = async (itemId: Id<"santa_room_wishlist_items">) => {
     try {
       await removeWishItem({
         roomCode,

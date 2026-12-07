@@ -10,7 +10,7 @@ import { api } from "../../../packages/games-convex-backend/convex/_generated/ap
 const url = process.env.SCRIBBLE_TEST_CONVEX_URL;
 
 test(
-  "Scribble transfers gameplay controls while preserving shared room ownership",
+  "Scribble transfers gameplay controls while preserving room ownership",
   {
     skip: !url && "Set SCRIBBLE_TEST_CONVEX_URL to a local Convex deployment",
     timeout: 70_000,
@@ -21,22 +21,34 @@ test(
     const client = new ConvexHttpClient(target.origin);
     const [owner, oldestGuest, anotherGuest, outsider] = await Promise.all(
       ["Owner", "First guest", "Another guest", "Outsider"].map((name) =>
-        client.mutation(api.user.createUser, { name }),
+        client.mutation(api.user.createUser, { app: "scribble", name }),
       ),
     );
 
+    const pokerOwner = await client.mutation(api.user.createUser, {
+      app: "poker",
+      name: "Poker owner",
+    });
     const regularRoom = await client.mutation(api.rooms.createRoom, {
-      roomName: "Shared room",
-      userToken: owner.token,
+      app: "poker",
+      roomName: "Poker room",
+      userToken: pokerOwner.token,
     });
     const getDetails = (roomCode) =>
       client.query(api.rooms.getRoomDetails, {
+        app: "scribble",
         roomCode,
         userToken: owner.token,
       });
+    assert.equal((await getDetails(regularRoom.roomCode)).success, false);
     assert.equal(
-      (await getDetails(regularRoom.roomCode)).room.ownerId,
-      owner.userId,
+      (
+        await client.query(api.user.getUserByToken, {
+          app: "scribble",
+          token: pokerOwner.token,
+        })
+      ).success,
+      false,
     );
     await assert.rejects(
       client.mutation(api.scribbleRooms.enter, {
@@ -49,7 +61,7 @@ test(
     const { roomCode } = await client.mutation(api.rooms.createRoom, {
       roomName: "Scribble host handoff",
       userToken: owner.token,
-      game: "scribble",
+      app: "scribble",
     });
     const args = (actor) => ({ roomCode, userToken: actor.token });
     const enter = (actor) =>

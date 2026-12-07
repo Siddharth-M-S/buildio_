@@ -84,18 +84,18 @@ export const DEFAULT_WORDS = [
 
 const REVEAL_MS = 3500;
 
-export function getMatch(ctx: QueryCtx, roomId: Id<"rooms">) {
+export function getMatch(ctx: QueryCtx, roomId: Id<"scribble_rooms">) {
   return ctx.db
-    .query("scribble_matches")
+    .query("scribble_room_matches")
     .withIndex("by_room", (q) => q.eq("roomId", roomId))
     .unique();
 }
 
-export function getDrawer(match: Doc<"scribble_matches">) {
+export function getDrawer(match: Doc<"scribble_room_matches">) {
   return match.players[match.turnIndex % match.players.length]!;
 }
 
-export function getTurnKey(match: Doc<"scribble_matches">) {
+export function getTurnKey(match: Doc<"scribble_room_matches">) {
   return `${match._id}:${match.turnIndex}`;
 }
 
@@ -122,7 +122,7 @@ export function buildPrompts(words: string[], count: number) {
 export async function schedulePhase(
   ctx: MutationCtx,
   match: {
-    id: Id<"scribble_matches">;
+    id: Id<"scribble_room_matches">;
     turnIndex: number;
     phase: "drawing" | "reveal";
     endsAt: number;
@@ -137,7 +137,7 @@ export async function schedulePhase(
 
 export async function revealTurn(
   ctx: MutationCtx,
-  match: Doc<"scribble_matches">,
+  match: Doc<"scribble_room_matches">,
 ): Promise<void> {
   const endsAt = Date.now() + REVEAL_MS;
   await ctx.db.patch(match._id, { phase: "reveal", endsAt });
@@ -151,8 +151,8 @@ export async function revealTurn(
 
 export async function recordGuess(
   ctx: MutationCtx,
-  match: Doc<"scribble_matches">,
-  userId: Id<"users">,
+  match: Doc<"scribble_room_matches">,
+  userId: Id<"scribble_guests">,
 ) {
   if (
     userId === getDrawer(match).id ||
@@ -175,8 +175,8 @@ export async function recordGuess(
 
 export async function requireDrawingTurn(
   ctx: MutationCtx,
-  roomId: Id<"rooms">,
-  userId: Id<"users">,
+  roomId: Id<"scribble_rooms">,
+  userId: Id<"scribble_guests">,
   canvasId: string,
 ) {
   const match = await getMatch(ctx, roomId);

@@ -1,4 +1,3 @@
-import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
 import { useChangeEmphasis } from "@workspace/ui/hooks/use-change-emphasis";
 import { cn } from "@workspace/ui/lib/utils";
 import { Timer } from "lucide-react";
@@ -18,7 +17,7 @@ export function GameStatus({
   startGame,
 }: {
   match: ScribbleState["match"];
-  userId: Id<"users">;
+  userId: string;
   now: number;
   roomMenu: ReactNode;
   startGame: StartGameProps;

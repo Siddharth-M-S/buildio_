@@ -2,11 +2,29 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 import { guestProfileFields } from "./lib/guestProfile.schema";
+import { roomApp, roomId } from "./lib/roomApp";
 import { pokerTables } from "./lib/poker.schema";
 import { santaTables } from "./lib/santa.schema";
 import { scribbleTables } from "./lib/scribble.schema";
 
 export default defineSchema({
+  room_migrations: defineTable({
+    legacyRoomId: v.id("rooms"),
+    app: roomApp,
+    roomId,
+    phase: v.number(),
+    cursor: v.union(v.string(), v.null()),
+    done: v.boolean(),
+    story: v.optional(
+      v.object({
+        legacyStoryId: v.id("stories"),
+        storyId: v.id("poker_stories"),
+        cursor: v.union(v.string(), v.null()),
+        last: v.boolean(),
+      }),
+    ),
+  }).index("by_legacy_room_and_app", ["legacyRoomId", "app"]),
+
   users: defineTable({
     username: v.string(),
     user_token: v.string(),

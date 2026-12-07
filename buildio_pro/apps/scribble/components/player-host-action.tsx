@@ -25,7 +25,7 @@ export function PlayerHostAction({
   guest,
 }: {
   roomCode: string;
-  guest: { id: Id<"users">; name: string };
+  guest: { id: Id<"scribble_guests">; name: string };
 }) {
   const { userToken } = useUserStore();
   const transferHost = useMutation(api.scribbleRooms.transferHost);

@@ -21,10 +21,11 @@ test(
     const client = new ConvexHttpClient(target.origin);
     const [owner, guest, third, outsider] = await Promise.all(
       ["Owner", "Guest", "Third", "Outsider"].map((name) =>
-        client.mutation(api.user.createUser, { name }),
+        client.mutation(api.user.createUser, { app: "santa", name }),
       ),
     );
     const { roomCode } = await client.mutation(api.rooms.createRoom, {
+      app: "santa",
       userToken: owner.token,
       roomName: "Secret Santa host transfer test",
     });
@@ -55,7 +56,10 @@ test(
 
     await client.mutation(api.secretSanta.initializeGame, args(owner));
     for (const user of [guest, third]) {
-      const joined = await client.mutation(api.rooms.joinRoom, args(user));
+      const joined = await client.mutation(api.rooms.joinRoom, {
+        ...args(user),
+        app: "santa",
+      });
       assert.equal(joined.success, true);
     }
     assert.equal((await state(guest)).room.hostId, owner.userId);

@@ -17,11 +17,15 @@ export const createStory = mutation({
   returns: v.object({
     success: v.boolean(),
     message: v.string(),
-    storyId: v.optional(v.id("stories")),
+    storyId: v.optional(v.id("poker_stories")),
   }),
   handler: async (ctx, args) => {
     // Validate user token
-    const userResult = await getUserFromToken(ctx, args.userToken);
+    const userResult = await getUserFromToken(
+      ctx,
+      "poker_guests",
+      args.userToken,
+    );
     if (!userResult.success || !userResult.id) {
       return {
         success: false,
@@ -32,7 +36,7 @@ export const createStory = mutation({
 
     // Find room by code
     const room = await ctx.db
-      .query("rooms")
+      .query("poker_rooms")
       .withIndex("by_room_code", (q) => q.eq("room_code", args.roomCode))
       .unique();
     if (!room) {
@@ -60,7 +64,7 @@ export const createStory = mutation({
     }
 
     const activeStory = await ctx.db
-      .query("stories")
+      .query("poker_stories")
       .withIndex("by_room_status", (q) =>
         q.eq("roomId", room._id).eq("status", "started"),
       )
@@ -76,7 +80,7 @@ export const createStory = mutation({
       args.description || `Description for ${finalTitle}`;
 
     // Create story
-    const storyId = await ctx.db.insert("stories", {
+    const storyId = await ctx.db.insert("poker_stories", {
       title: finalTitle,
       description: finalDescription,
       status: "started",
@@ -95,17 +99,21 @@ export const createStory = mutation({
 
 export const completeStory = mutation({
   args: {
-    storyId: v.id("stories"),
+    storyId: v.id("poker_stories"),
     userToken: v.string(),
   },
   returns: v.object({
     success: v.boolean(),
     message: v.string(),
-    storyId: v.optional(v.id("stories")),
+    storyId: v.optional(v.id("poker_stories")),
   }),
   handler: async (ctx, args) => {
     // Validate user token
-    const userResult = await getUserFromToken(ctx, args.userToken);
+    const userResult = await getUserFromToken(
+      ctx,
+      "poker_guests",
+      args.userToken,
+    );
     if (!userResult.success) {
       return {
         success: false,
@@ -162,13 +170,13 @@ export const getStartedStory = query({
     message: v.string(),
     story: v.optional(
       v.object({
-        _id: v.id("stories"),
+        _id: v.id("poker_stories"),
         title: v.string(),
         description: v.optional(v.string()),
         status: v.union(v.literal("started"), v.literal("completed")),
-        roomId: v.id("rooms"),
+        roomId: v.id("poker_rooms"),
         created_at: v.number(),
-        created_by: v.id("users"),
+        created_by: v.id("poker_guests"),
       }),
     ),
     // When the room can start another game, and the server clock the client
@@ -178,7 +186,11 @@ export const getStartedStory = query({
   }),
   handler: async (ctx, args) => {
     // Validate user token
-    const userResult = await getUserFromToken(ctx, args.userToken);
+    const userResult = await getUserFromToken(
+      ctx,
+      "poker_guests",
+      args.userToken,
+    );
     if (!userResult.success) {
       return {
         success: false,
@@ -189,7 +201,7 @@ export const getStartedStory = query({
 
     // Find room by code
     const room = await ctx.db
-      .query("rooms")
+      .query("poker_rooms")
       .withIndex("by_room_code", (q) => q.eq("room_code", args.roomCode))
       .unique();
     if (!room) {
@@ -212,7 +224,7 @@ export const getStartedStory = query({
 
     // Find started story in room
     const story = await ctx.db
-      .query("stories")
+      .query("poker_stories")
       .withIndex("by_room_status", (q) =>
         q.eq("roomId", room._id).eq("status", "started"),
       )

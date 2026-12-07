@@ -8,7 +8,7 @@ import {
   recordGuess,
 } from "./lib/scribbleMatch";
 import { requireScribbleMember } from "./lib/scribbleRoom";
-import { getUserFromToken } from "./utils";
+import { getUserFromToken, isRoomMember } from "./utils";
 
 const MAX_MESSAGE_LENGTH = 1000;
 const MAX_REACTION_LENGTH = 64;
@@ -18,10 +18,10 @@ export const getMessages = query({
   args: { roomCode: v.string(), userToken: v.string() },
   returns: v.array(
     v.object({
-      _id: v.id("chats"),
+      _id: v.id("scribble_messages"),
       _creationTime: v.number(),
-      roomId: v.id("rooms"),
-      userId: v.id("users"),
+      roomId: v.id("scribble_rooms"),
+      userId: v.id("scribble_guests"),
       message: v.string(),
       isGuess: v.optional(v.boolean()),
       created_at: v.number(),
@@ -33,7 +33,7 @@ export const getMessages = query({
 
     // Cap history shipped to subscribers: most recent messages only.
     const messages = await ctx.db
-      .query("chats")
+      .query("scribble_messages")
       .withIndex("by_room", (q) => q.eq("roomId", room._id))
       .order("desc")
       .take(MAX_MESSAGES_RETURNED);
@@ -81,7 +81,7 @@ export const sendMessage = mutation({
     const { room, user } = await requireScribbleMember(ctx, args);
     const now = Date.now();
     const recent = await ctx.db
-      .query("chats")
+      .query("scribble_messages")
       .withIndex("by_room_and_user_and_created_at", (q) =>
         q
           .eq("roomId", room._id)
@@ -105,7 +105,7 @@ export const sendMessage = mutation({
       if (!isGuess) return "hidden";
     }
 
-    await ctx.db.insert("chats", {
+    await ctx.db.insert("scribble_messages", {
       roomId: room._id,
       userId: user.id,
       message: isGuess ? "Guessed the drawing!" : message,
@@ -123,26 +123,28 @@ export const getTeamReactions = query({
   },
   returns: v.array(
     v.object({
-      _id: v.id("team_reactions"),
+      _id: v.id("poker_reactions"),
       _creationTime: v.number(),
-      roomId: v.id("rooms"),
-      userId: v.id("users"),
+      roomId: v.id("poker_rooms"),
+      userId: v.id("poker_guests"),
       reaction: v.string(),
     }),
   ),
   handler: async (ctx, args) => {
-    const user = await getUserFromToken(ctx, args.userToken);
+    const user = await getUserFromToken(ctx, "poker_guests", args.userToken);
     if (!user.success || !user.id) throw new Error("User not found");
 
     const room = await ctx.db
-      .query("rooms")
+      .query("poker_rooms")
       .withIndex("by_room_code", (q) => q.eq("room_code", args.roomCode))
       .unique();
 
-    if (!room) throw new Error("Room not found");
+    if (!room || !(await isRoomMember(ctx, room._id, user.id))) {
+      throw new Error("Room not found");
+    }
 
     const reactions = await ctx.db
-      .query("team_reactions")
+      .query("poker_reactions")
       .withIndex("by_room", (q) => q.eq("roomId", room._id))
       .order("desc")
       .take(20); // Grab the 20 most recent reactions
@@ -174,17 +176,19 @@ export const createTeamReaction = mutation({
       );
     }
 
-    const user = await getUserFromToken(ctx, args.userToken);
+    const user = await getUserFromToken(ctx, "poker_guests", args.userToken);
     if (!user.success || !user.id) throw new Error("User not found");
 
     const room = await ctx.db
-      .query("rooms")
+      .query("poker_rooms")
       .withIndex("by_room_code", (q) => q.eq("room_code", args.roomCode))
       .unique();
 
-    if (!room) throw new Error("Room not found");
+    if (!room || !(await isRoomMember(ctx, room._id, user.id))) {
+      throw new Error("Room not found");
+    }
 
-    await ctx.db.insert("team_reactions", {
+    await ctx.db.insert("poker_reactions", {
       roomId: room._id,
       userId: user.id,
       reaction: args.reaction,

@@ -13,17 +13,18 @@ export function Participants() {
   const params = useParams();
   const roomCode = params?.roomCode ?? "unknown-room";
 
-  const { user, userToken } = useUserStore();
+  const { userToken } = useUserStore();
 
   const roomDetails = useQuery(api.rooms.getRoomDetails, {
+    app: "scribble",
     userToken,
     roomCode: roomCode as string,
   });
 
   const presenceState = usePresence(
     api.presence,
-    roomCode as string,
-    user?.success === true ? user.id : "",
+    `scribble:${roomCode}`,
+    userToken,
   );
 
   if (!presenceState) {

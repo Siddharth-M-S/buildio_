@@ -21,10 +21,11 @@ test(
     const client = new ConvexHttpClient(target.origin);
     const [host, guest, third, lateGuest] = await Promise.all(
       ["Host", "Guest", "Third", "Late guest"].map((name) =>
-        client.mutation(api.user.createUser, { name }),
+        client.mutation(api.user.createUser, { app: "santa", name }),
       ),
     );
     const { roomCode } = await client.mutation(api.rooms.createRoom, {
+      app: "santa",
       userToken: host.token,
       roomName: "Secret Santa pairing reveal test",
     });
@@ -33,7 +34,8 @@ test(
     const args = (user) => ({ roomCode, userToken: user.token });
     const state = (user) =>
       client.query(api.secretSanta.getGameState, args(user));
-    const join = (user) => client.mutation(api.rooms.joinRoom, args(user));
+    const join = (user) =>
+      client.mutation(api.rooms.joinRoom, { ...args(user), app: "santa" });
     const draw = () => client.mutation(api.secretSanta.runDraw, args(host));
     const setConsent = (user, { assignmentId, version }, approved = true) =>
       client.mutation(api.secretSanta.setRevealConsent, {

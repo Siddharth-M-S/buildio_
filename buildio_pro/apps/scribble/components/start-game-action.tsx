@@ -16,7 +16,7 @@ export type StartGameProps = {
   isHost: boolean;
   hostName: string;
   onlineCount: number;
-  previousMatchId: Id<"scribble_matches"> | null;
+  previousMatchId: Id<"scribble_room_matches"> | null;
 };
 
 export function StartGameAction({
@@ -71,7 +71,11 @@ export function StartGameAction({
           onClick={() => void handleStart()}
         >
           <Play aria-hidden />
-          {pending ? "Starting…" : previousMatchId ? "Play again" : "Start game"}
+          {pending
+            ? "Starting…"
+            : previousMatchId
+              ? "Play again"
+              : "Start game"}
         </Button>
       </div>
       {onlineCount < 2 && (

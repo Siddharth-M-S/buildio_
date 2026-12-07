@@ -16,7 +16,7 @@ export function Participants({
   storyId,
   ownerId,
 }: Readonly<{
-  storyId: Id<"stories"> | null;
+  storyId: Id<"poker_stories"> | null;
   ownerId?: string;
 }>) {
   const params = useParams();
@@ -27,8 +27,8 @@ export function Participants({
 
   const presenceState = usePresence(
     api.presence,
-    roomCode as string,
-    userId ?? "",
+    `poker:${roomCode}`,
+    userToken,
   );
 
   const roomStoryPoints = useQuery(
@@ -49,9 +49,12 @@ export function Participants({
   };
   const participantList = React.useMemo<Participant[]>(
     () =>
-      presenceState?.map((p) => ({ ...p, hasVoted: voters.has(p.userId) })) ??
-      [],
-    [presenceState, voters],
+      presenceState
+        ?.map((p) => ({ ...p, hasVoted: voters.has(p.userId) }))
+        .sort(
+          (a, b) => Number(b.userId === userId) - Number(a.userId === userId),
+        ) ?? [],
+    [presenceState, userId, voters],
   );
 
   if (!presenceState) {

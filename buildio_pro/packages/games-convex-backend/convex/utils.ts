@@ -1,23 +1,31 @@
-import type { QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
+import type { QueryCtx } from "./_generated/server";
+import { requireRoomAppsReady, roomTables, type RoomApp } from "./lib/roomApp";
 
 export async function isRoomMember(
   ctx: QueryCtx,
-  roomId: Id<"rooms">,
-  userId: Id<"users">,
+  roomId: Id<"poker_rooms">,
+  userId: Id<"poker_guests">,
 ) {
   const membership = await ctx.db
-    .query("teams")
+    .query("poker_room_members")
     .withIndex("by_room_and_user", (q) =>
       q.eq("roomId", roomId).eq("userId", userId),
     )
-    .unique();
+    .first();
   return membership !== null;
 }
 
-export const getUserFromToken = async (ctx: QueryCtx, token: string) => {
+type GuestTable = (typeof roomTables)[RoomApp]["guests"];
+
+export async function getUserFromToken<Table extends GuestTable>(
+  ctx: QueryCtx,
+  table: Table,
+  token: string,
+) {
+  requireRoomAppsReady();
   const user = await ctx.db
-    .query("users")
+    .query(table as GuestTable)
     .withIndex("by_user_token", (q) => q.eq("user_token", token))
     .unique();
   if (!user) {
@@ -29,11 +37,11 @@ export const getUserFromToken = async (ctx: QueryCtx, token: string) => {
   }
   return {
     success: true as const,
-    id: user._id,
+    id: user._id as Id<Table>,
     username: user.username,
-    ...(user.emoji ? { emoji: user.emoji } : {}),
-    ...(user.role ? { role: user.role } : {}),
+    emoji: user.emoji,
+    role: user.role,
     message: "User found.",
     isFound: true as const,
   };
-};
+}

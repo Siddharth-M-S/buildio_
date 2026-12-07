@@ -40,7 +40,7 @@ export const getStrokes = query({
     const match = await getMatch(ctx, room._id);
     if (match?.canvasId !== args.canvasId) return [];
     const strokes = await ctx.db
-      .query("scribble_lines")
+      .query("scribble_strokes")
       .withIndex("by_room_and_canvas", (q) =>
         q.eq("roomId", room._id).eq("canvasId", args.canvasId),
       )
@@ -94,7 +94,7 @@ export const saveStroke = mutation({
       args.canvasId,
     );
     const existing = await ctx.db
-      .query("scribble_lines")
+      .query("scribble_strokes")
       .withIndex("by_room_and_canvas_and_stroke", (q) =>
         q
           .eq("roomId", room._id)
@@ -122,7 +122,7 @@ export const saveStroke = mutation({
     }
 
     const { id: strokeId, ...data } = stroke;
-    await ctx.db.insert("scribble_lines", {
+    await ctx.db.insert("scribble_strokes", {
       ...data,
       strokeId,
       roomId: room._id,
@@ -169,7 +169,7 @@ export const getGameSettings = query({
   handler: async (ctx, args) => {
     const { room, isHost } = await requireScribbleMember(ctx, args);
     if (!isHost) return null;
-    const settings = await getScribbleSettings(ctx, room.room_code);
+    const settings = await getScribbleSettings(ctx, room._id);
     return settings
       ? {
           rounds: Math.min(20, Math.max(1, Math.trunc(settings.rounds) || 1)),
@@ -220,12 +220,12 @@ export const updateGameSettings = mutation({
       timer: args.timer,
       list_of_words: [...words.values()],
     };
-    const settings = await getScribbleSettings(ctx, room.room_code);
+    const settings = await getScribbleSettings(ctx, room._id);
     if (settings) {
       await ctx.db.patch(settings._id, fields);
     } else {
-      await ctx.db.insert("scribble_games", {
-        room_code: room.room_code,
+      await ctx.db.insert("scribble_room_settings", {
+        roomId: room._id,
         ...fields,
         score: {},
         created_at: Date.now(),

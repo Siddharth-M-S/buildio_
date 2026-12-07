@@ -15,16 +15,20 @@ const MAX_BUDGET_VALUE = 100_000_000;
 
 async function getRoomOrThrow(ctx: QueryCtx, roomCode: string) {
   const room = await ctx.db
-    .query("rooms")
+    .query("santa_rooms")
     .withIndex("by_room_code", (q) => q.eq("room_code", roomCode))
     .unique();
   if (!room) throw new Error("Room not found");
   return room;
 }
 
-function getMembership(ctx: QueryCtx, roomId: Id<"rooms">, userId: Id<"users">) {
+function getMembership(
+  ctx: QueryCtx,
+  roomId: Id<"santa_rooms">,
+  userId: Id<"santa_guests">,
+) {
   return ctx.db
-    .query("teams")
+    .query("santa_room_members")
     .withIndex("by_room_and_user", (q) =>
       q.eq("roomId", roomId).eq("userId", userId),
     )
@@ -37,9 +41,8 @@ export async function requireRoomMember(
   ctx: QueryCtx,
   roomCode: string,
   userToken: string,
-): Promise<{ room: Doc<"rooms">; userId: Id<"users"> }> {
-
-  const user = await getUserFromToken(ctx, userToken);
+): Promise<{ room: Doc<"santa_rooms">; userId: Id<"santa_guests"> }> {
+  const user = await getUserFromToken(ctx, "santa_guests", userToken);
   if (!user.success || !user.id) throw new Error("Unauthorized");
 
   const room = await getRoomOrThrow(ctx, roomCode);
@@ -51,16 +54,16 @@ export async function requireRoomMember(
 }
 
 // All santa_assignments docs for a room, in creation order.
-async function listAssignments(ctx: QueryCtx, roomId: Id<"rooms">) {
+async function listAssignments(ctx: QueryCtx, roomId: Id<"santa_rooms">) {
   return ctx.db
-    .query("santa_assignments")
+    .query("santa_room_assignments")
     .withIndex("by_room", (q) => q.eq("room_id", roomId))
     .collect();
 }
 
 // Ids of everyone covered by a set of assignments (both santas and recipients).
 function coveredUserIds(
-  assignments: Doc<"santa_assignments">[],
+  assignments: Doc<"santa_room_assignments">[],
 ): Set<string> {
   const covered = new Set<string>();
   for (const assignment of assignments) {
@@ -70,9 +73,9 @@ function coveredUserIds(
   return covered;
 }
 
-async function getGame(ctx: QueryCtx, roomId: Id<"rooms">) {
+async function getGame(ctx: QueryCtx, roomId: Id<"santa_rooms">) {
   return ctx.db
-    .query("santa_games")
+    .query("santa_room_games")
     .withIndex("by_room", (q) => q.eq("room_id", roomId))
     .unique();
 }
@@ -131,11 +134,11 @@ export const getGameState = query({
     message: v.string(),
     room: v.optional(
       v.object({
-        _id: v.id("rooms"),
+        _id: v.id("santa_rooms"),
         room_name: v.string(),
         room_code: v.string(),
-        ownerId: v.id("users"),
-        hostId: v.id("users"),
+        ownerId: v.id("santa_guests"),
+        hostId: v.id("santa_guests"),
         created_at: v.number(),
       }),
     ),
@@ -146,7 +149,7 @@ export const getGameState = query({
     max_budget: v.optional(v.number()),
     participants: v.array(
       v.object({
-        user_id: v.id("users"),
+        user_id: v.id("santa_guests"),
         username: v.string(),
         emoji: v.optional(v.string()),
         is_owner: v.boolean(),
@@ -154,14 +157,14 @@ export const getGameState = query({
     ),
     my_recipient: v.optional(
       v.object({
-        user_id: v.id("users"),
+        user_id: v.id("santa_guests"),
         username: v.string(),
       }),
     ),
     reveal: v.optional(
       v.object({
         version: v.number(),
-        assignmentId: v.optional(v.id("santa_assignments")),
+        assignmentId: v.optional(v.id("santa_room_assignments")),
         approved: v.boolean(),
         approvedCount: v.number(),
         participantCount: v.number(),
@@ -169,8 +172,8 @@ export const getGameState = query({
         pairings: v.optional(
           v.array(
             v.object({
-              santaId: v.id("users"),
-              recipientId: v.id("users"),
+              santaId: v.id("santa_guests"),
+              recipientId: v.id("santa_guests"),
             }),
           ),
         ),
@@ -178,7 +181,7 @@ export const getGameState = query({
     ),
   }),
   handler: async (ctx, args) => {
-    const user = await getUserFromToken(ctx, args.userToken);
+    const user = await getUserFromToken(ctx, "santa_guests", args.userToken);
     if (!user.success || !user.id) {
       return {
         success: false,
@@ -190,7 +193,7 @@ export const getGameState = query({
     }
 
     const room = await ctx.db
-      .query("rooms")
+      .query("santa_rooms")
       .withIndex("by_room_code", (q) => q.eq("room_code", args.roomCode))
       .unique();
     if (!room) {
@@ -220,19 +223,19 @@ export const getGameState = query({
 
     // Read one extra membership so a capped roster can never count as unanimous.
     const teams = await ctx.db
-      .query("teams")
+      .query("santa_room_members")
       .withIndex("by_room", (q) => q.eq("roomId", room._id))
       .take(MAX_PARTICIPANTS + 1);
     teams.sort((a, b) => a.created_at - b.created_at);
 
     const participants: {
-      user_id: Id<"users">;
+      user_id: Id<"santa_guests">;
       username: string;
       emoji?: string;
       is_owner: boolean;
     }[] = [];
     for (const team of teams.slice(0, MAX_PARTICIPANTS)) {
-      const member: Doc<"users"> | null = await ctx.db.get(team.userId);
+      const member: Doc<"santa_guests"> | null = await ctx.db.get(team.userId);
       if (member) {
         participants.push({
           user_id: member._id,
@@ -321,9 +324,9 @@ export const initializeGame = mutation({
     roomCode: v.string(),
     userToken: v.string(),
   },
-  returns: v.union(v.id("santa_games"), v.null()),
+  returns: v.union(v.id("santa_room_games"), v.null()),
   handler: async (ctx, args) => {
-    const user = await getUserFromToken(ctx, args.userToken);
+    const user = await getUserFromToken(ctx, "santa_guests", args.userToken);
     if (!user.success || !user.id) throw new Error("Unauthorized");
 
     const room = await getRoomOrThrow(ctx, args.roomCode);
@@ -332,7 +335,7 @@ export const initializeGame = mutation({
     const existing = await getGame(ctx, room._id);
     if (existing) return existing._id;
 
-    return ctx.db.insert("santa_games", {
+    return ctx.db.insert("santa_room_games", {
       room_id: room._id,
       status: "lobby",
       created_at: Date.now(),
@@ -344,14 +347,11 @@ export const transferHost = mutation({
   args: {
     roomCode: v.string(),
     userToken: v.string(),
-    targetUserId: v.id("users"),
+    targetUserId: v.id("santa_guests"),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
     const { room, hostId } = await requireHost(ctx, args);
-    if (room.game === "scribble") {
-      throw new Error("Secret Santa room not found");
-    }
     if (args.targetUserId === hostId) return null;
 
     const [membership, recipient] = await Promise.all([
@@ -374,7 +374,7 @@ export const setRevealConsent = mutation({
   args: {
     roomCode: v.string(),
     userToken: v.string(),
-    assignmentId: v.id("santa_assignments"),
+    assignmentId: v.id("santa_room_assignments"),
     version: v.number(),
     approved: v.boolean(),
   },
@@ -424,7 +424,7 @@ export const runDraw = mutation({
     if (!game) throw new Error("Game not initialized");
 
     const teams = await ctx.db
-      .query("teams")
+      .query("santa_room_members")
       .withIndex("by_room", (q) => q.eq("roomId", room._id))
       .take(MAX_PARTICIPANTS);
     if (teams.length < MIN_PARTICIPANTS) {
@@ -459,7 +459,7 @@ export const runDraw = mutation({
 
     const now = Date.now();
     for (let i = 0; i < memberIds.length; i++) {
-      await ctx.db.insert("santa_assignments", {
+      await ctx.db.insert("santa_room_assignments", {
         room_id: room._id,
         santa_user_id: memberIds[i]!,
         recipient_user_id: memberIds[perm[i]!]!,
@@ -486,7 +486,7 @@ export const resetDraw = mutation({
     if (!game) throw new Error("Game not initialized");
 
     const assignments = await ctx.db
-      .query("santa_assignments")
+      .query("santa_room_assignments")
       .withIndex("by_room", (q) => q.eq("room_id", room._id))
       .collect();
     for (const assignment of assignments) {
@@ -544,7 +544,7 @@ export const kickParticipant = mutation({
   args: {
     roomCode: v.string(),
     userToken: v.string(),
-    targetUserId: v.id("users"),
+    targetUserId: v.id("santa_guests"),
   },
   returns: v.object({
     kicked: v.boolean(),
@@ -563,7 +563,7 @@ export const kickParticipant = mutation({
     if (!membership) throw new Error("That user is not a participant");
 
     const teams = await ctx.db
-      .query("teams")
+      .query("santa_room_members")
       .withIndex("by_room", (q) => q.eq("roomId", room._id))
       .take(MAX_PARTICIPANTS);
     if (teams.length - 1 < MIN_PARTICIPANTS) {
@@ -580,7 +580,7 @@ export const kickParticipant = mutation({
     const game = await getGame(ctx, room._id);
     if (game && game.status === "drawn") {
       const assignments = await ctx.db
-        .query("santa_assignments")
+        .query("santa_room_assignments")
         .withIndex("by_room", (q) => q.eq("room_id", room._id))
         .collect();
       for (const assignment of assignments) {
@@ -629,7 +629,7 @@ export const addWishItem = mutation({
     const fields = validateWishItem(args.itemText, args.itemLink);
 
     const existing = await ctx.db
-      .query("santa_wishlist_items")
+      .query("santa_room_wishlist_items")
       .withIndex("by_room_and_owner", (q) =>
         q.eq("room_id", room._id).eq("owner_user_id", userId),
       )
@@ -638,7 +638,7 @@ export const addWishItem = mutation({
       throw new Error(`You can add up to ${MAX_ITEMS_PER_PERSON} items`);
     }
 
-    await ctx.db.insert("santa_wishlist_items", {
+    await ctx.db.insert("santa_room_wishlist_items", {
       room_id: room._id,
       owner_user_id: userId,
       ...fields,
@@ -652,7 +652,7 @@ export const updateWishItem = mutation({
   args: {
     roomCode: v.string(),
     userToken: v.string(),
-    itemId: v.id("santa_wishlist_items"),
+    itemId: v.id("santa_room_wishlist_items"),
     itemText: v.string(),
     itemLink: v.optional(v.string()),
   },
@@ -683,7 +683,7 @@ export const removeWishItem = mutation({
   args: {
     roomCode: v.string(),
     userToken: v.string(),
-    itemId: v.id("santa_wishlist_items"),
+    itemId: v.id("santa_room_wishlist_items"),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -693,7 +693,7 @@ export const removeWishItem = mutation({
       args.userToken,
     );
 
-    const item: Doc<"santa_wishlist_items"> | null = await ctx.db.get(
+    const item: Doc<"santa_room_wishlist_items"> | null = await ctx.db.get(
       args.itemId,
     );
     if (!item || item.room_id !== room._id) {
@@ -710,7 +710,7 @@ export const removeWishItem = mutation({
 
 const wishlistItems = v.array(
   v.object({
-    _id: v.id("santa_wishlist_items"),
+    _id: v.id("santa_room_wishlist_items"),
     item_text: v.string(),
     item_link: v.optional(v.string()),
     item_image: v.optional(v.string()),
@@ -720,11 +720,11 @@ const wishlistItems = v.array(
 
 async function listWishlistItems(
   ctx: QueryCtx,
-  roomId: Id<"rooms">,
-  ownerId: Id<"users">,
+  roomId: Id<"santa_rooms">,
+  ownerId: Id<"santa_guests">,
 ) {
   const items = await ctx.db
-    .query("santa_wishlist_items")
+    .query("santa_room_wishlist_items")
     .withIndex("by_room_and_owner", (q) =>
       q.eq("room_id", roomId).eq("owner_user_id", ownerId),
     )
@@ -762,11 +762,15 @@ export const getParticipantWishlist = query({
   args: {
     roomCode: v.string(),
     userToken: v.string(),
-    targetUserId: v.id("users"),
+    targetUserId: v.id("santa_guests"),
   },
   returns: v.union(wishlistItems, v.null()),
   handler: async (ctx, args) => {
-    const { room } = await requireRoomMember(ctx, args.roomCode, args.userToken);
+    const { room } = await requireRoomMember(
+      ctx,
+      args.roomCode,
+      args.userToken,
+    );
     const target = await getMembership(ctx, room._id, args.targetUserId);
     if (!target) return null;
 
@@ -789,7 +793,7 @@ export const getWishlistOfRecipient = query({
     );
 
     const assignment = await ctx.db
-      .query("santa_assignments")
+      .query("santa_room_assignments")
       .withIndex("by_room_and_santa", (q) =>
         q.eq("room_id", room._id).eq("santa_user_id", userId),
       )

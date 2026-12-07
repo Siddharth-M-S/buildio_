@@ -26,6 +26,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { PROFILE_EMOJIS } from "../lib/emoji";
+import { useRoomConfig } from "../lib/room-config";
 import { useUserStore } from "../lib/store/user.store";
 import { ROLES, ROLE_LABELS } from "../lib/validators";
 import { useClickEffect } from "./click-effect-provider";
@@ -51,6 +52,7 @@ export function UserCard({
 }>) {
   const { userToken, user } = useUserStore();
   const { effect, setEffect, enabled: clickEffectAvailable } = useClickEffect();
+  const { app } = useRoomConfig();
   const setProfileEmoji = useMutation(api.user.setProfileEmoji);
   const setUserRole = useMutation(api.user.setUserRole);
   const [open, setOpen] = useState(false);
@@ -68,7 +70,7 @@ export function UserCard({
   const saveEmoji = async () => {
     setIsSaving(true);
     try {
-      await setProfileEmoji({ token: userToken, emoji: selectedEmoji });
+      await setProfileEmoji({ app, token: userToken, emoji: selectedEmoji });
       setOpen(false);
       toast.success("Profile emoji updated");
     } catch {
@@ -138,6 +140,7 @@ export function UserCard({
                       ? undefined
                       : (value as (typeof ROLES)[number]);
                   setUserRole({
+                    app,
                     token: userToken,
                     ...(role ? { role } : {}),
                   }).catch(() => toast.error("Could not update your role"));

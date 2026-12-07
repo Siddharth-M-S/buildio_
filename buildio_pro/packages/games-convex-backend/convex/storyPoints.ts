@@ -6,18 +6,18 @@ import { getUserFromToken, isRoomMember } from "./utils";
 
 export const captureStoryPoint = mutation({
   args: {
-    storyId: v.id("stories"),
+    storyId: v.id("poker_stories"),
     storypoint: v.union(v.number(), v.string()),
     token: v.string(),
   },
   returns: v.object({
     success: v.boolean(),
     message: v.string(),
-    storyPointId: v.optional(v.id("storyPoints")),
+    storyPointId: v.optional(v.id("poker_story_points")),
   }),
   handler: async (ctx, args) => {
     // Validate user token
-    const userResult = await getUserFromToken(ctx, args.token);
+    const userResult = await getUserFromToken(ctx, "poker_guests", args.token);
     if (!userResult.success || !userResult?.id) {
       return {
         success: false,
@@ -44,7 +44,7 @@ export const captureStoryPoint = mutation({
     }
 
     const existing = await ctx.db
-      .query("storyPoints")
+      .query("poker_story_points")
       .withIndex("by_story_and_user", (q) =>
         q.eq("storyId", args.storyId).eq("userId", userId),
       )
@@ -55,7 +55,7 @@ export const captureStoryPoint = mutation({
       storyPointId = existing._id;
       await ctx.db.patch(existing._id, { story_point: args.storypoint });
     } else {
-      storyPointId = await ctx.db.insert("storyPoints", {
+      storyPointId = await ctx.db.insert("poker_story_points", {
         userId,
         storyId: args.storyId,
         story_point: args.storypoint,
@@ -73,7 +73,7 @@ export const captureStoryPoint = mutation({
 
 export const getStoryPoints = query({
   args: {
-    storyId: v.id("stories"),
+    storyId: v.id("poker_stories"),
     token: v.string(),
   },
   returns: v.object({
@@ -82,7 +82,7 @@ export const getStoryPoints = query({
     storyPoints: v.optional(
       v.array(
         v.object({
-          userId: v.id("users"),
+          userId: v.id("poker_guests"),
           username: v.string(),
           story_point: v.optional(v.union(v.number(), v.string())),
           isCurrentUser: v.boolean(),
@@ -92,7 +92,11 @@ export const getStoryPoints = query({
   }),
   handler: async (ctx, args) => {
     // Validate user token
-    const currentUserResult = await getUserFromToken(ctx, args.token);
+    const currentUserResult = await getUserFromToken(
+      ctx,
+      "poker_guests",
+      args.token,
+    );
     if (!currentUserResult.success || !currentUserResult.id) {
       return {
         success: false,
@@ -115,7 +119,7 @@ export const getStoryPoints = query({
     }
 
     const storyPoints = ctx.db
-      .query("storyPoints")
+      .query("poker_story_points")
       .withIndex("by_story", (q) => q.eq("storyId", args.storyId));
 
     const result = [];
@@ -145,7 +149,7 @@ export const getStoryPoints = query({
 export const getStoryPointsStats = query({
   args: {
     token: v.string(),
-    storyId: v.optional(v.id("stories")),
+    storyId: v.optional(v.id("poker_stories")),
     roomCode: v.optional(v.string()),
   },
   returns: v.object({
@@ -164,7 +168,11 @@ export const getStoryPointsStats = query({
   }),
   handler: async (ctx, args) => {
     // Validate user token
-    const currentUserResult = await getUserFromToken(ctx, args.token);
+    const currentUserResult = await getUserFromToken(
+      ctx,
+      "poker_guests",
+      args.token,
+    );
     if (!currentUserResult.success) {
       return {
         success: false,
@@ -173,7 +181,7 @@ export const getStoryPointsStats = query({
     }
 
     let storyId = args.storyId;
-    let room: Doc<"rooms"> | null = null;
+    let room: Doc<"poker_rooms"> | null = null;
 
     if (storyId) {
       // Validate story exists and is completed
@@ -203,7 +211,7 @@ export const getStoryPointsStats = query({
     } else if (args.roomCode) {
       // Get room from roomCode
       room = await ctx.db
-        .query("rooms")
+        .query("poker_rooms")
         .withIndex("by_room_code", (q) => q.eq("room_code", args.roomCode!))
         .unique();
       if (!room) {
@@ -222,7 +230,7 @@ export const getStoryPointsStats = query({
 
       // Get the last completed story in the room
       const lastStory = await ctx.db
-        .query("stories")
+        .query("poker_stories")
         .withIndex("by_room_status", (q) =>
           q.eq("roomId", room!._id).eq("status", "completed"),
         )
@@ -243,7 +251,7 @@ export const getStoryPointsStats = query({
     }
 
     const storyPoints = ctx.db
-      .query("storyPoints")
+      .query("poker_story_points")
       .withIndex("by_story", (q) => q.eq("storyId", storyId));
 
     const pointCounts = new Map<string, number>();
