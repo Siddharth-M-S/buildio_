@@ -1,7 +1,20 @@
 import { v } from "convex/values";
 
+import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { QueryCtx, mutation, query } from "./_generated/server";
+import {
+  internalMutation,
+  mutation,
+  query,
+  type MutationCtx,
+  type QueryCtx,
+} from "./_generated/server";
+import { roomMigrationInProgress } from "./lib/roomApp";
+import {
+  cancelPendingDraw,
+  getDrawScheduleState,
+  validateDrawTime,
+} from "./lib/santaDrawSchedule";
 import { getUserFromToken } from "./utils";
 
 // Input caps so wishlists stay small and queries stay bounded.
@@ -22,7 +35,7 @@ async function getRoomOrThrow(ctx: QueryCtx, roomCode: string) {
   return room;
 }
 
-function getMembership(
+export function getMembership(
   ctx: QueryCtx,
   roomId: Id<"santa_rooms">,
   userId: Id<"santa_guests">,
@@ -73,7 +86,7 @@ function coveredUserIds(
   return covered;
 }
 
-async function getGame(ctx: QueryCtx, roomId: Id<"santa_rooms">) {
+export async function getGame(ctx: QueryCtx, roomId: Id<"santa_rooms">) {
   return ctx.db
     .query("santa_room_games")
     .withIndex("by_room", (q) => q.eq("room_id", roomId))
@@ -147,6 +160,10 @@ export const getGameState = query({
     pending_participants: v.number(),
     min_budget: v.optional(v.number()),
     max_budget: v.optional(v.number()),
+    drawSchedule: v.optional(
+      v.object({ scheduledAt: v.number(), timeZone: v.string() }),
+    ),
+    drawScheduleError: v.optional(v.string()),
     participants: v.array(
       v.object({
         user_id: v.id("santa_guests"),
@@ -220,6 +237,10 @@ export const getGameState = query({
     const game = await getGame(ctx, room._id);
     const status = game?.status ?? "lobby";
     const hostId = room.santaHostId ?? room.ownerId;
+    const { drawSchedule, drawScheduleError } = await getDrawScheduleState(
+      ctx,
+      game,
+    );
 
     // Read one extra membership so a capped roster can never count as unanimous.
     const teams = await ctx.db
@@ -292,6 +313,8 @@ export const getGameState = query({
       pending_participants: pendingParticipants,
       min_budget: game?.min_budget,
       max_budget: game?.max_budget,
+      drawSchedule,
+      drawScheduleError: user.id === hostId ? drawScheduleError : undefined,
       participants,
       my_recipient: recipient
         ? { user_id: recipient._id, username: recipient.username }
@@ -406,13 +429,56 @@ export const setRevealConsent = mutation({
   },
 });
 
-// Host-only draw. A redraw is rejected unless at least one participant joined
-// after the last draw and isn't covered by it. Builds a fair random
-// derangement and bulk-inserts the assignments.
+function listDrawMembers(ctx: QueryCtx, roomId: Id<"santa_rooms">) {
+  return ctx.db
+    .query("santa_room_members")
+    .withIndex("by_room", (q) => q.eq("roomId", roomId))
+    .take(MAX_PARTICIPANTS + 1);
+}
+
+function drawRosterError(count: number) {
+  if (count < MIN_PARTICIPANTS) {
+    return `Need at least ${MIN_PARTICIPANTS} participants to run the draw`;
+  }
+  if (count > MAX_PARTICIPANTS) {
+    return `The draw supports at most ${MAX_PARTICIPANTS} participants`;
+  }
+}
+
+async function commitDraw(
+  ctx: MutationCtx,
+  game: Doc<"santa_room_games">,
+  memberIds: Id<"santa_guests">[],
+  oldAssignments: Doc<"santa_room_assignments">[],
+) {
+  const perm = derange(memberIds.length);
+  for (const assignment of oldAssignments) {
+    await ctx.db.delete(assignment._id);
+  }
+
+  const now = Date.now();
+  for (let i = 0; i < memberIds.length; i++) {
+    await ctx.db.insert("santa_room_assignments", {
+      room_id: game.room_id,
+      santa_user_id: memberIds[i]!,
+      recipient_user_id: memberIds[perm[i]!]!,
+      created_at: now,
+    });
+  }
+
+  await ctx.db.patch(game._id, {
+    status: "drawn",
+    drawn_at: now,
+    drawSchedule: undefined,
+    drawScheduleFailure: undefined,
+  });
+}
+
 export const runDraw = mutation({
   args: {
     roomCode: v.string(),
     userToken: v.string(),
+    intent: v.optional(v.union(v.literal("initial"), v.literal("redraw"))),
   },
   returns: v.object({
     success: v.boolean(),
@@ -423,25 +489,29 @@ export const runDraw = mutation({
     const game = await getGame(ctx, room._id);
     if (!game) throw new Error("Game not initialized");
 
-    const teams = await ctx.db
-      .query("santa_room_members")
-      .withIndex("by_room", (q) => q.eq("roomId", room._id))
-      .take(MAX_PARTICIPANTS);
-    if (teams.length < MIN_PARTICIPANTS) {
-      return {
-        success: false,
-        message: `Need at least ${MIN_PARTICIPANTS} participants to run the draw`,
-      };
+    // Older clients omit intent. Once scheduling is enabled for this room, an
+    // implicit request must never overwrite assignments after an automatic draw.
+    const intent =
+      args.intent ??
+      (game.drawScheduleRevision === undefined
+        ? game.status === "drawn"
+          ? "redraw"
+          : "initial"
+        : "initial");
+    if (intent === "initial" && game.status === "drawn") {
+      return { success: false, message: "The draw has already run" };
+    }
+    if (intent === "redraw" && game.status !== "drawn") {
+      return { success: false, message: "Run the initial draw first" };
     }
 
+    const teams = await listDrawMembers(ctx, room._id);
+    const rosterError = drawRosterError(teams.length);
+    if (rosterError) return { success: false, message: rosterError };
+
     const memberIds = teams.map((team) => team.userId);
-
-    // Re-draw support: drop the previous round before inserting new pairs.
     const oldAssignments = await listAssignments(ctx, room._id);
-
-    // A redraw only makes sense when someone new joined after the last draw.
-    // Reject it while every current member is already covered by the draw.
-    if (game.status === "drawn") {
+    if (intent === "redraw") {
       const covered = coveredUserIds(oldAssignments);
       if (memberIds.every((id) => covered.has(id))) {
         return {
@@ -452,24 +522,110 @@ export const runDraw = mutation({
       }
     }
 
-    const perm = derange(memberIds.length);
-    for (const assignment of oldAssignments) {
-      await ctx.db.delete(assignment._id);
+    await commitDraw(ctx, game, memberIds, oldAssignments);
+    await cancelPendingDraw(ctx, game);
+    return { success: true, message: "Draw complete! 🎁" };
+  },
+});
+
+export const scheduleDraw = mutation({
+  args: {
+    roomCode: v.string(),
+    userToken: v.string(),
+    scheduledAt: v.number(),
+    timeZone: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { room } = await requireHost(ctx, args);
+    const game = await getGame(ctx, room._id);
+    if (!game || game.status !== "lobby") {
+      throw new Error("You can only schedule a draw in the lobby");
     }
 
-    const now = Date.now();
-    for (let i = 0; i < memberIds.length; i++) {
-      await ctx.db.insert("santa_room_assignments", {
-        room_id: room._id,
-        santa_user_id: memberIds[i]!,
-        recipient_user_id: memberIds[perm[i]!]!,
-        created_at: now,
+    const { scheduledAt } = args;
+    const { cutoffAt, timeZone } = validateDrawTime(
+      scheduledAt,
+      args.timeZone,
+      Date.now(),
+    );
+    const revision = (game.drawScheduleRevision ?? 0) + 1;
+
+    await cancelPendingDraw(ctx, game);
+    const jobId: Id<"_scheduled_functions"> = await ctx.scheduler.runAt(
+      scheduledAt,
+      internal.secretSanta.runScheduledDraw,
+      { gameId: game._id, revision },
+    );
+    await ctx.db.patch(game._id, {
+      drawSchedule: { scheduledAt, timeZone, cutoffAt, jobId },
+      drawScheduleRevision: revision,
+      drawScheduleFailure: undefined,
+    });
+    return null;
+  },
+});
+
+export const cancelDrawSchedule = mutation({
+  args: { roomCode: v.string(), userToken: v.string() },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { room } = await requireHost(ctx, args);
+    const game = await getGame(ctx, room._id);
+    if (game?.status === "lobby") {
+      await cancelPendingDraw(ctx, game);
+      await ctx.db.patch(game._id, {
+        drawSchedule: undefined,
+        drawScheduleFailure: undefined,
       });
     }
+    return null;
+  },
+});
 
-    await ctx.db.patch(game._id, { status: "drawn", drawn_at: now });
+export const runScheduledDraw = internalMutation({
+  args: { gameId: v.id("santa_room_games"), revision: v.number() },
+  returns: v.null(),
+  handler: async (ctx, { gameId, revision }) => {
+    const game = await ctx.db.get(gameId);
+    const schedule = game?.drawSchedule;
+    const now = Date.now();
+    if (
+      !schedule ||
+      game.status !== "lobby" ||
+      game.drawScheduleRevision !== revision ||
+      now < schedule.scheduledAt ||
+      !(await ctx.db.get(game.room_id))
+    ) {
+      return null;
+    }
 
-    return { success: true, message: "Draw complete! 🎁" };
+    let message = roomMigrationInProgress()
+      ? "The scheduled draw was skipped during maintenance."
+      : undefined;
+    if (!message && now >= schedule.cutoffAt) {
+      message =
+        "The scheduled draw was skipped because the Christmas cutoff passed.";
+    }
+    if (!message) {
+      const teams = await listDrawMembers(ctx, game.room_id);
+      message = drawRosterError(teams.length);
+      if (!message) {
+        await commitDraw(
+          ctx,
+          game,
+          teams.map((team) => team.userId),
+          await listAssignments(ctx, game.room_id),
+        );
+        return null;
+      }
+    }
+
+    await ctx.db.patch(gameId, {
+      drawSchedule: undefined,
+      drawScheduleFailure: { attemptedAt: now, message },
+    });
+    return null;
   },
 });
 

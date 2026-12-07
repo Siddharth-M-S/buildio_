@@ -208,6 +208,13 @@ export const purgeLegacyScribbleGameState = internalMutation({
 
 // Sweep Secret Santa data in bounded pages. Keep the cutoff fixed across the
 // scheduled continuations so each daily sweep uses one consistent age limit.
+const nextSantaCleanupPhase = {
+  santa_room_wishlist_items: "santa_room_assignments",
+  santa_room_assignments: "santa_room_games",
+  santa_room_games: "santa_room_messages",
+  santa_room_messages: undefined,
+} as const;
+
 export const deleteOldSantaData = internalMutation({
   args: {
     phase: v.optional(
@@ -215,6 +222,7 @@ export const deleteOldSantaData = internalMutation({
         v.literal("santa_room_wishlist_items"),
         v.literal("santa_room_assignments"),
         v.literal("santa_room_games"),
+        v.literal("santa_room_messages"),
       ),
     ),
     cursor: v.optional(v.string()),
@@ -232,22 +240,22 @@ export const deleteOldSantaData = internalMutation({
 
     for (const row of batch.page) {
       const retainedSince =
-        "drawn_at" in row ? (row.drawn_at ?? row.created_at) : row.created_at;
+        "status" in row
+          ? Math.max(
+              row.created_at,
+              row.drawn_at ?? 0,
+              row.drawSchedule?.scheduledAt ?? 0,
+              row.drawScheduleFailure?.attemptedAt ?? 0,
+            )
+          : row.created_at;
       if (retainedSince < cutoff) await ctx.db.delete(row._id);
     }
 
-    if (!batch.isDone) {
+    const nextPhase = batch.isDone ? nextSantaCleanupPhase[phase] : phase;
+    if (nextPhase !== undefined) {
       await ctx.scheduler.runAfter(0, internal.cleanup.deleteOldSantaData, {
-        phase,
-        cursor: batch.continueCursor,
-        cutoff,
-      });
-    } else if (phase !== "santa_room_games") {
-      await ctx.scheduler.runAfter(0, internal.cleanup.deleteOldSantaData, {
-        phase:
-          phase === "santa_room_wishlist_items"
-            ? "santa_room_assignments"
-            : "santa_room_games",
+        phase: nextPhase,
+        cursor: batch.isDone ? undefined : batch.continueCursor,
         cutoff,
       });
     }

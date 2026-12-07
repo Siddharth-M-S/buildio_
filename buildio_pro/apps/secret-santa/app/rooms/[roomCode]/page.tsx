@@ -14,6 +14,7 @@ import { PairingReveal } from "@/components/pairing-reveal";
 import { Participants } from "@/components/participants";
 import { RecipientWishlist } from "@/components/recipient-wishlist";
 import { RoomHeader } from "@/components/room-header";
+import { SantaChat } from "@/components/santa-chat";
 import { WishlistEditor } from "@/components/wishlist-editor";
 
 type EntryState =
@@ -155,12 +156,27 @@ function RoomSession({
   }
 
   const isHost = gameState.room?.hostId === userId;
-  const isDrawn = gameState?.status === "drawn";
-  const myRecipientUsername = gameState?.my_recipient?.username;
+  const isDrawn = gameState.status === "drawn";
+  const myRecipientUsername = gameState.my_recipient?.username;
+  const assignmentId = gameState.reveal?.assignmentId;
+  const schedule = gameState.drawSchedule;
 
   return (
     <div className="flex w-full flex-col gap-4 space-y-4 p-2 md:p-8 min-h-[calc(100vh-10rem)]">
       <RoomHeader />
+      {schedule && (
+        <p className="text-sm text-muted-foreground" role="status">
+          Draw scheduled for{" "}
+          <time dateTime={new Date(schedule.scheduledAt).toISOString()}>
+            {new Intl.DateTimeFormat(undefined, {
+              dateStyle: "medium",
+              timeStyle: "short",
+              timeZone: schedule.timeZone,
+            }).format(schedule.scheduledAt)}{" "}
+            ({schedule.timeZone.replaceAll("_", " ")})
+          </time>
+        </p>
+      )}
 
       <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
@@ -170,6 +186,8 @@ function RoomSession({
               pendingParticipants={gameState?.pending_participants ?? 0}
               minBudget={gameState?.min_budget}
               maxBudget={gameState?.max_budget}
+              drawSchedule={schedule}
+              drawScheduleError={gameState.drawScheduleError}
             />
           ) : null}
           <MyMatchCard
@@ -194,6 +212,15 @@ function RoomSession({
           )}
         </div>
       </div>
+      {isDrawn && assignmentId && myRecipientUsername && (
+        <SantaChat
+          key={assignmentId}
+          roomCode={roomCode}
+          userToken={userToken}
+          assignmentId={assignmentId}
+          recipientName={myRecipientUsername}
+        />
+      )}
     </div>
   );
 }

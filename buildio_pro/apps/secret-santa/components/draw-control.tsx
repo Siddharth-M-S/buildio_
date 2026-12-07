@@ -28,15 +28,20 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { DrawBudgetControl } from "@/components/draw-budget-control";
+import { DrawScheduleControl } from "@/components/draw-schedule-control";
 
 export function DrawControl({
   status,
   pendingParticipants,
+  drawSchedule,
+  drawScheduleError,
   minBudget,
   maxBudget,
 }: Readonly<{
   status: "lobby" | "drawn";
   pendingParticipants: number;
+  drawSchedule?: { scheduledAt: number; timeZone: string };
+  drawScheduleError?: string;
   minBudget?: number;
   maxBudget?: number;
 }>) {
@@ -54,13 +59,14 @@ export function DrawControl({
   const dialogOpener = useRef<HTMLButtonElement>(null);
   const dialogCancel = useRef<HTMLButtonElement>(null);
 
-  const handleRunDraw = async () => {
+  const handleRunDraw = async (intent: "initial" | "redraw") => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
       const result = await runDraw({
         roomCode: roomCode as string,
         userToken,
+        intent,
       });
       if (result.success) {
         toast.success(result.message);
@@ -114,7 +120,7 @@ export function DrawControl({
         <Button
           onClick={(event) => {
             if (status === "lobby") {
-              void handleRunDraw();
+              void handleRunDraw("initial");
               return;
             }
             dialogOpener.current = event.currentTarget;
@@ -176,7 +182,7 @@ export function DrawControl({
               onClick={() => {
                 const action = confirmAction;
                 setConfirmAction(null);
-                if (action === "redraw") void handleRunDraw();
+                if (action === "redraw") void handleRunDraw("redraw");
                 if (action === "reset") void handleResetDraw();
               }}
             >
@@ -185,6 +191,15 @@ export function DrawControl({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {status === "lobby" && (
+        <DrawScheduleControl
+          roomCode={roomCode as string}
+          userToken={userToken}
+          schedule={drawSchedule}
+          error={drawScheduleError}
+          isDrawing={isSubmitting}
+        />
+      )}
       <DrawBudgetControl minBudget={minBudget} maxBudget={maxBudget} />
     </Card>
   );

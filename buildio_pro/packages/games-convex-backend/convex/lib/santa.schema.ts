@@ -2,6 +2,7 @@ import { defineTable } from "convex/server";
 import { v } from "convex/values";
 
 import { guestProfileFields } from "./guestProfile.schema";
+import { santaChatReaction } from "./santaChatReaction";
 
 export const santaTables = {
   santa_guests: defineTable({
@@ -35,6 +36,18 @@ export const santaTables = {
     room_id: v.id("santa_rooms"),
     status: v.union(v.literal("lobby"), v.literal("drawn")),
     drawn_at: v.optional(v.number()),
+    drawSchedule: v.optional(
+      v.object({
+        scheduledAt: v.number(),
+        timeZone: v.string(),
+        cutoffAt: v.number(),
+        jobId: v.id("_scheduled_functions"),
+      }),
+    ),
+    drawScheduleRevision: v.optional(v.number()),
+    drawScheduleFailure: v.optional(
+      v.object({ attemptedAt: v.number(), message: v.string() }),
+    ),
     min_budget: v.optional(v.number()), // suggested minimum gift spend
     max_budget: v.optional(v.number()), // suggested maximum gift spend
     created_at: v.number(),
@@ -51,6 +64,16 @@ export const santaTables = {
   })
     .index("by_room", ["room_id"])
     .index("by_room_and_santa", ["room_id", "santa_user_id"])
+    .index("by_room_and_recipient", ["room_id", "recipient_user_id"])
+    .index("by_created_at", ["created_at"]),
+
+  santa_room_messages: defineTable({
+    assignment_id: v.id("santa_room_assignments"),
+    message: v.string(),
+    created_at: v.number(),
+    reaction: v.optional(santaChatReaction),
+  })
+    .index("by_assignment_and_created_at", ["assignment_id", "created_at"])
     .index("by_created_at", ["created_at"]),
 
   santa_room_wishlist_items: defineTable({

@@ -1,14 +1,31 @@
 'use client';
 
+import { LogoutBtn } from "@workspace/game-ui/components/logout-btn";
+import { ModeToggle } from "@workspace/game-ui/components/mode-toggle";
 import { Navbar as SharedNavbar } from "@workspace/game-ui/components/navbar";
+import { UserCard } from "@workspace/game-ui/components/user-card";
 import { Effect } from "@workspace/ui/components/animate-ui/primitives/effects/effect";
 import { SplittingText } from "@workspace/ui/components/animate-ui/primitives/texts/splitting";
 import Link from "next/link";
 
+import { MusicControl } from "./music-control";
+import { Snowfall } from "./snowfall";
+
 export function Navbar() {
   return (
     <SharedNavbar
-      className="flex w-full items-center justify-between px-2 py-1"
+      className="flex w-full flex-wrap items-center justify-between gap-y-2 px-2 py-1 max-sm:[&>div]:flex-wrap max-sm:[&>div]:gap-1"
+      right={
+        <>
+          <div className="empty:hidden max-sm:[&>button]:mr-0">
+            <UserCard />
+          </div>
+          <MusicControl />
+          <Snowfall />
+          <ModeToggle />
+          <LogoutBtn />
+        </>
+      }
       brand={
         <Link href={"/"}>
           <div className="flex items-center gap-2.5">
