@@ -19,6 +19,17 @@ const directoryClient = axios.create({
   paramsSerializer: { encode: encodeURIComponent },
 });
 
+directoryClient.interceptors.response.use(undefined, (error: unknown) => {
+  if (axios.isAxiosError(error)) {
+    console.error("Pluxee directory request failed", {
+      path: error.config?.url,
+      code: error.code,
+      status: error.response?.status,
+    });
+  }
+  throw error;
+});
+
 export const directoryCityParam = z.string().trim().min(1).max(maxCityLength);
 
 const directoryCities = z.object({

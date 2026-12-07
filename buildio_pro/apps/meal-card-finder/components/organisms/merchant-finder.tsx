@@ -35,6 +35,7 @@ function Directory() {
   const { data, isPending, isError, isFetching, refetch } = useQuery(
     merchantQuery(search),
   );
+  const directoryUrl = endpoints.directory.link(search.city, search.name);
 
   function selectCity(city: string) {
     if (city !== search.city) {
@@ -147,28 +148,40 @@ function Directory() {
               )}
             </p>
           </div>
-          <a
-            className="source-link"
-            href={endpoints.directory.link(search.city, search.name)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Pluxee directory <ExternalLink size={16} aria-hidden="true" />
-          </a>
+          {!isError && (
+            <a
+              className="source-link"
+              href={directoryUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Pluxee directory <ExternalLink size={16} aria-hidden="true" />
+            </a>
+          )}
         </div>
 
         {isError && (
           <div className="status-panel" role="alert">
             <h3>Couldn’t load the directory</h3>
-            <p>Try again or open the Pluxee directory directly.</p>
-            <Button
-              className="page-button"
-              type="button"
-              disabled={isFetching}
-              onClick={() => void refetch()}
-            >
-              Try again
-            </Button>
+            <div className="directory-actions">
+              <a
+                className="source-link"
+                href={directoryUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open Pluxee directory{" "}
+                <ExternalLink size={16} aria-hidden="true" />
+              </a>
+              <Button
+                className="page-button"
+                type="button"
+                disabled={isFetching}
+                onClick={() => void refetch()}
+              >
+                Try again
+              </Button>
+            </div>
           </div>
         )}
 

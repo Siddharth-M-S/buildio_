@@ -419,7 +419,11 @@ h2 {
   color: var(--muted);
   font-size: 0.95rem;
 }
-.status-panel .page-button {
+.directory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
   margin-top: 0.75rem;
 }
 
