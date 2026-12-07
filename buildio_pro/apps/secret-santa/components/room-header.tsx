@@ -39,10 +39,10 @@ export function RoomHeader() {
           : null;
 
   return (
-    <div className="flex w-full items-center justify-between gap-1">
-      <div className="flex items-center gap-2">
+    <div className="flex w-full flex-wrap items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <div
-          className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-bold text-primary"
+          className="flex min-w-0 items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-bold text-primary"
           onMouseEnter={() => snowflakeRef.current?.startAnimation()}
           onMouseLeave={() => snowflakeRef.current?.stopAnimation()}
         >
@@ -51,7 +51,7 @@ export function RoomHeader() {
             size={16}
             className="text-primary"
           />
-          {gameState?.room?.room_name}
+          <span className="wrap-anywhere">{gameState?.room?.room_name}</span>
         </div>
         {budgetLabel ? (
           <Badge

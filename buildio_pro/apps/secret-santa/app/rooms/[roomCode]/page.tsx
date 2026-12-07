@@ -164,6 +164,15 @@ function RoomSession({
   return (
     <div className="flex w-full flex-col gap-4 space-y-4 p-2 md:p-8 min-h-[calc(100vh-10rem)]">
       <RoomHeader />
+      {isDrawn && assignmentId && myRecipientUsername && (
+        <SantaChat
+          key={assignmentId}
+          roomCode={roomCode}
+          userToken={userToken}
+          assignmentId={assignmentId}
+          recipientName={myRecipientUsername}
+        />
+      )}
       {schedule && (
         <p className="text-sm text-muted-foreground" role="status">
           Draw scheduled for{" "}
@@ -212,15 +221,6 @@ function RoomSession({
           )}
         </div>
       </div>
-      {isDrawn && assignmentId && myRecipientUsername && (
-        <SantaChat
-          key={assignmentId}
-          roomCode={roomCode}
-          userToken={userToken}
-          assignmentId={assignmentId}
-          recipientName={myRecipientUsername}
-        />
-      )}
     </div>
   );
 }
