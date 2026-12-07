@@ -1,6 +1,6 @@
 import { ConvexError, v } from "convex/values";
 
-import { mutation } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { getUserFromToken } from "./utils";
 
 // Convex provides process.env in its default runtime without the Node types.
@@ -17,6 +17,22 @@ function validBridgeSecret(value: string) {
   }
   return difference === 0;
 }
+
+export const isLinked = query({
+  args: { userToken: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { userToken }) => {
+    const user = await getUserFromToken(ctx, userToken);
+    if (!user.success) return false;
+
+    return Boolean(
+      await ctx.db
+        .query("santa_google_accounts")
+        .withIndex("by_user", (q) => q.eq("userId", user.id))
+        .unique(),
+    );
+  },
+});
 
 export const complete = mutation({
   args: {

@@ -201,6 +201,11 @@ test(
     };
     const complete = (input) =>
       client.mutation(api.santaGoogle.complete, input);
+    const isLinked = (userToken) =>
+      client.query(api.santaGoogle.isLinked, { userToken });
+
+    assert.equal(await isLinked("invalid"), false);
+    assert.equal(await isLinked(host.token), false);
 
     await assert.rejects(
       complete({ ...identity, bridgeSecret: "wrong" }),
@@ -215,6 +220,8 @@ test(
       host.token,
     );
     assert.equal(await complete(identity), host.token);
+    assert.equal(await isLinked(host.token), true);
+    assert.equal(await isLinked(guest.token), false);
     await assert.rejects(
       complete({ ...identity, guestToken: guest.token }),
       /another profile/,
@@ -236,5 +243,6 @@ test(
     const newToken = await complete(firstSignIn);
     assert.notEqual(newToken, host.token);
     assert.equal(await complete(firstSignIn), newToken);
+    assert.equal(await isLinked(newToken), true);
   },
 );
