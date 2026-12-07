@@ -78,6 +78,12 @@ test(
     });
     const list = (credentials, view) =>
       client.query(listMessages, listArgs(credentials, view));
+    const unread = async (credentials, view) =>
+      (await client.query(api.santaChat.getUnread, credentials))[view];
+    const markRead = (credentials, view, through) => {
+      const args = { ...credentials, view, through };
+      return client.mutation(api.santaChat.markRead, args);
+    };
     const transfer = (from, to) =>
       client.mutation(api.secretSanta.transferHost, {
         ...args(from),
@@ -120,6 +126,8 @@ test(
     }
     assert.equal((await state(host)).reveal.pairings.length, 3);
     await assert.rejects(list(outsider, "myMatch"), /not a member/);
+    await assert.rejects(unread(outsider, "myMatch"), /not a member/);
+    await assert.rejects(markRead(outsider, "myMatch", 1), /not a member/);
     await assert.rejects(send(outsider, "Outsider"), /not a member/);
     await assert.rejects(send(forged, "Forged by the host"), /unavailable/);
     await assert.rejects(
@@ -148,6 +156,11 @@ test(
       message,
     ]);
     assert.deepEqual(Object.keys(message).sort(), ["createdAt", "id", "text"]);
+    const unreadOne = { count: 1, latest: 1 };
+    assert.equal((await unread(recipientChat, "mySanta")).count, 0);
+    assert.equal((await unread(forged, "myMatch")).count, 0);
+    await markRead(forged, "myMatch", 1);
+    assert.deepEqual(await unread(santaChat, "myMatch"), unreadOne);
     assert.deepEqual((await list(forged, "myMatch")).page, []);
     assert.deepEqual((await list(credentials(host), "mySanta")).page, []);
     assert.deepEqual((await list(credentials(host), "myMatch")).page, []);
@@ -159,12 +172,17 @@ test(
     );
     await react(santaChat, message.id, "👍");
     await outbox.waitFor(([row]) => row?.reaction === "👍");
+    await react(santaChat, message.id, "👍");
+    assert.deepEqual(await unread(recipientChat, "mySanta"), unreadOne);
     await react(santaChat, message.id, "🎁");
     await outbox.waitFor(([row]) => row?.reaction === "🎁");
     await react(santaChat, message.id, null);
     await outbox.waitFor(
       ([row]) => row?.id === message.id && row.reaction === undefined,
     );
+    assert.equal((await unread(recipientChat, "mySanta")).count, 2);
+    await markRead(recipientChat, "mySanta", 2);
+    assert.equal((await unread(recipientChat, "mySanta")).count, 0);
     assert.equal(
       (await list(recipientChat, "mySanta")).page[0].reaction,
       undefined,
@@ -173,6 +191,14 @@ test(
     outbox.stop();
 
     await send(recipientChat, "Second hint");
+    await assert.rejects(
+      markRead(santaChat, "myMatch", 0.5),
+      /Invalid Santa chat read position/,
+    );
+    await markRead(santaChat, "myMatch", 1);
+    await markRead(santaChat, "myMatch", 0);
+    assert.equal((await unread(santaChat, "myMatch")).count, 1);
+    await markRead(santaChat, "myMatch", 100);
     const newest = await client.query(
       listMessages,
       listArgs(recipientChat, "mySanta", 1),
@@ -187,6 +213,7 @@ test(
     for (const text of ["Third", "Fourth", "Fifth"])
       await send(recipientChat, text);
     await assert.rejects(send(recipientChat, "Too fast"), /moment/);
+    assert.equal((await unread(santaChat, "myMatch")).count, 3);
 
     const otherRoom = await createRoom();
     const crossRoom = { ...credentials(host), roomCode: otherRoom.roomCode };
@@ -209,6 +236,7 @@ test(
     });
     const newSanta = await fresh(santa);
     assert.deepEqual((await list(newSanta, "myMatch")).page, []);
+    assert.equal((await unread(newSanta, "myMatch")).count, 0);
     await assert.rejects(react(newSanta, message.id, "👀"), /unavailable/);
 
     const lateChat = await fresh(late);

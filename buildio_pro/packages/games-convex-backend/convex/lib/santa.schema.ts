@@ -4,6 +4,8 @@ import { v } from "convex/values";
 import { guestProfileFields } from "./guestProfile.schema";
 import { santaChatReaction } from "./santaChatReaction";
 
+const chatActivity = v.object({ latest: v.number(), seen: v.number() });
+
 export const santaTables = {
   santa_guests: defineTable({
     username: v.string(),
@@ -61,6 +63,8 @@ export const santaTables = {
     recipient_user_id: v.id("santa_guests"),
     reveal_version: v.optional(v.number()),
     created_at: v.number(),
+    chat_messages: v.optional(chatActivity),
+    chat_reactions: v.optional(chatActivity),
   })
     .index("by_room", ["room_id"])
     .index("by_room_and_santa", ["room_id", "santa_user_id"])
