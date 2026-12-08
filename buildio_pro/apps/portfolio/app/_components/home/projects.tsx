@@ -2,7 +2,6 @@
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
-  Card,
   CardContent,
   CardDescription,
   CardFooter,
@@ -19,6 +18,7 @@ import { FaGithub } from "react-icons/fa6";
 import { GrDeploy } from "react-icons/gr";
 
 import projectData from "./data/projects";
+import ProjectReveal from "./project-reveal";
 
 const featuredProjectOrder = [
   "project-poker",
@@ -97,7 +97,7 @@ export default function Projects() {
               featuredProjectOrder.indexOf(b.id),
           )
           .map((item) => (
-            <Card key={`project-${item.project_title}`} className="relative">
+            <ProjectReveal key={item.id}>
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <div className="col-span-2">
                   <CardHeader className="pb-3">
@@ -146,7 +146,7 @@ export default function Projects() {
                   </CardFooter>
                 </div>
               </div>
-            </Card>
+            </ProjectReveal>
           ))}
       </div>
     </section>

@@ -1,8 +1,8 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
+import { type LucideIcon, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { type ComponentProps, useSyncExternalStore } from "react";
+import { type ComponentProps, type ReactNode, useSyncExternalStore } from "react";
 
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -48,12 +48,17 @@ type ThemeButtonProps = Pick<
 
 type ThemeToggleProps = ThemeButtonProps & {
   transition?: (update: () => void) => void;
+  renderIcon?: (
+    Icon: LucideIcon,
+    mode: (typeof modes)[number]["value"],
+  ) => ReactNode;
 };
 
 export function ThemeToggle({
   className,
   size = "icon",
   transition,
+  renderIcon,
 }: ThemeToggleProps) {
   const { available, current, disabled, mounted, setTheme } = useThemeControl();
   const index = current ? available.indexOf(current) : -1;
@@ -79,7 +84,11 @@ export function ThemeToggle({
         else update();
       }}
     >
-      <Icon aria-hidden="true" />
+      {renderIcon ? (
+        renderIcon(Icon, (mounted && current?.value) || "system")
+      ) : (
+        <Icon aria-hidden="true" />
+      )}
     </Button>
   );
 }

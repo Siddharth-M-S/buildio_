@@ -46,7 +46,7 @@ export default function Intro() {
               src={"/profile.webp"}
               width={400}
               height={400}
-              className="h-auto w-full rounded-lg"
+              className="h-auto w-full rounded-lg motion-safe:animate-[portfolio-portrait-in_220ms_ease-out]"
               unoptimized={true}
               priority={true}
             />

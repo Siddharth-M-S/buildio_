@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip";
 import { cn } from "@workspace/ui/lib/utils";
+import { Check } from "lucide-react";
 import React from "react";
 import { toast } from "sonner";
 import { useCopyToClipboard } from "usehooks-ts";
@@ -18,9 +19,32 @@ export default function ContactIcons({
   className,
 }: Readonly<{ className?: string }>) {
   const [, copy] = useCopyToClipboard();
+  const [copiedContact, setCopiedContact] = React.useState<string | null>(null);
+  const copiedTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mounted = React.useRef(true);
 
-  function handleCopy(text: string) {
-    copy(text);
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (copiedTimer.current) clearTimeout(copiedTimer.current);
+    };
+  }, []);
+
+  async function handleCopy(text: string) {
+    const copied = await copy(text);
+    if (!mounted.current) return;
+    if (!copied) {
+      toast.error("Could not copy to your clipboard");
+      return;
+    }
+
+    setCopiedContact(text);
+    if (copiedTimer.current) clearTimeout(copiedTimer.current);
+    copiedTimer.current = setTimeout(() => {
+      setCopiedContact(null);
+      copiedTimer.current = null;
+    }, 1400);
     toast(`Copied to your clipboard: ${text}`);
   }
 
@@ -39,7 +63,14 @@ export default function ContactIcons({
                   onClick={() => handleCopy(item.contact_value)}
                   aria-label={item.contact_value}
                 >
-                  <item.contact_icon className="size-5" />
+                  {copiedContact === item.contact_value ? (
+                    <Check
+                      aria-hidden="true"
+                      className="size-5 text-primary motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150"
+                    />
+                  ) : (
+                    <item.contact_icon aria-hidden="true" className="size-5" />
+                  )}
                 </button>
               }
             />

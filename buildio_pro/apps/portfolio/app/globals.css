@@ -3,3 +3,9 @@
 
 /* Import the theme styles */
 @import "../node_modules/@workspace/theme/portfolio-theme.css";
+
+@keyframes portfolio-portrait-in {
+  from {
+    opacity: 0.8;
+  }
+}
