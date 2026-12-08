@@ -12,6 +12,11 @@ import {
   DialogTrigger,
 } from "@workspace/ui/components/dialog";
 import { Input } from "@workspace/ui/components/input";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip";
 import { ListPlus, Pencil } from "lucide-react";
 import { useId, useState, type SubmitEvent } from "react";
 import { toast } from "sonner";
@@ -134,14 +139,20 @@ export function WishItemForm({
         setOpen(nextOpen);
       }}
     >
-      <DialogTrigger
-        render={<Button type="button" variant="ghost" size="icon-sm" />}
-        className="shrink-0 cursor-pointer"
-        aria-label={`Edit ${item.item_text}`}
-        title="Edit item"
-      >
-        <Pencil />
-      </DialogTrigger>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <DialogTrigger
+              render={<Button type="button" variant="ghost" size="icon-sm" />}
+              className="shrink-0 cursor-pointer"
+              aria-label={`Edit ${item.item_text}`}
+            />
+          }
+        >
+          <Pencil />
+        </TooltipTrigger>
+        <TooltipContent>Edit item</TooltipContent>
+      </Tooltip>
       <DialogContent showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>Edit wishlist item</DialogTitle>

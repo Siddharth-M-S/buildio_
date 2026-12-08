@@ -1,6 +1,11 @@
 "use client";
 
 import { Button } from "@workspace/ui/components/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip";
 import { Volume2, VolumeX } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -40,16 +45,30 @@ export function MusicControl() {
         onEnded={() => setPlaying(false)}
         onError={() => setPlaying(false)}
       />
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        aria-label={playing ? "Mute Christmas music" : "Play Christmas music"}
-        title={playing ? "Mute Christmas music" : "Play Christmas music"}
-        onClick={togglePlayback}
-      >
-        {playing ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-      </Button>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={
+                playing ? "Mute Christmas music" : "Play Christmas music"
+              }
+              onClick={togglePlayback}
+            >
+              {playing ? (
+                <Volume2 aria-hidden="true" />
+              ) : (
+                <VolumeX aria-hidden="true" />
+              )}
+            </Button>
+          }
+        />
+        <TooltipContent>
+          {playing ? "Mute Christmas music" : "Play Christmas music"}
+        </TooltipContent>
+      </Tooltip>
     </>
   );
 }

@@ -27,8 +27,8 @@ export function RoomHeader({ children }: { children?: ReactNode }) {
   );
 
   return (
-    <div className="flex w-full flex-wrap items-center justify-between gap-2">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <div className="flex w-full flex-col gap-2">
+      <div className="flex min-w-0 items-center justify-between gap-2">
         <div
           className="flex min-w-0 items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-bold text-primary"
           onMouseEnter={() => snowflakeRef.current?.startAnimation()}
@@ -50,19 +50,25 @@ export function RoomHeader({ children }: { children?: ReactNode }) {
           </Badge>
         )}
       </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <CopyBtn
-          text={roomCode as string}
-          size="sm"
-          variant="outline"
-          className="h-9 cursor-pointer"
-          tooltipText="Copy room code to share"
-        >
-          <Copy />
-          Copy code
-        </CopyBtn>
-        <ShareBtn size="icon" variant="outline" aria-label="Copy share link" />
-        {children}
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <div className="flex shrink-0 items-center gap-2">
+          <CopyBtn
+            text={roomCode as string}
+            size="sm"
+            variant="outline"
+            className="h-9 cursor-pointer"
+            tooltipText="Copy room code to share"
+          >
+            <Copy />
+            Copy code
+          </CopyBtn>
+          <ShareBtn
+            size="icon"
+            variant="outline"
+            aria-label="Copy share link"
+          />
+        </div>
+        <div className="ml-auto shrink-0">{children}</div>
       </div>
     </div>
   );

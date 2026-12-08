@@ -7,6 +7,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@workspace/ui/components/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip";
 import { SmilePlus } from "lucide-react";
 import { useState } from "react";
 
@@ -47,23 +52,29 @@ export function SantaReactionPicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button
-            type="button"
-            variant={currentReaction ? "outline" : "ghost"}
-            size="icon-sm"
-            aria-label={triggerLabel}
-            title={triggerLabel}
-          />
-        }
-      >
-        {currentReaction ? (
-          <span aria-hidden="true">{currentReaction}</span>
-        ) : (
-          <SmilePlus aria-hidden="true" />
-        )}
-      </PopoverTrigger>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <PopoverTrigger
+              render={
+                <Button
+                  type="button"
+                  variant={currentReaction ? "outline" : "ghost"}
+                  size="icon-sm"
+                  aria-label={triggerLabel}
+                />
+              }
+            />
+          }
+        >
+          {currentReaction ? (
+            <span aria-hidden="true">{currentReaction}</span>
+          ) : (
+            <SmilePlus aria-hidden="true" />
+          )}
+        </TooltipTrigger>
+        <TooltipContent>{triggerLabel}</TooltipContent>
+      </Tooltip>
       <PopoverContent
         align="start"
         side="top"
@@ -74,24 +85,31 @@ export function SantaReactionPicker({
           const selected = currentReaction === reaction;
           const label = reactionLabels[reaction];
           return (
-            <Button
-              key={reaction}
-              type="button"
-              variant={selected ? "secondary" : "ghost"}
-              size="icon-lg"
-              className="text-lg"
-              aria-label={label}
-              aria-pressed={selected}
-              aria-disabled={pending}
-              title={selected ? `Remove ${label} reaction` : label}
-              onClick={() => {
-                if (pending) return;
-                setOpen(false);
-                onSelect(selected ? null : reaction);
-              }}
-            >
-              <span aria-hidden="true">{reaction}</span>
-            </Button>
+            <Tooltip key={reaction}>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant={selected ? "secondary" : "ghost"}
+                    size="icon-lg"
+                    className="text-lg"
+                    aria-label={label}
+                    aria-pressed={selected}
+                    aria-disabled={pending}
+                    onClick={() => {
+                      if (pending) return;
+                      setOpen(false);
+                      onSelect(selected ? null : reaction);
+                    }}
+                  />
+                }
+              >
+                <span aria-hidden="true">{reaction}</span>
+              </TooltipTrigger>
+              <TooltipContent>
+                {selected ? `Remove ${label} reaction` : label}
+              </TooltipContent>
+            </Tooltip>
           );
         })}
       </PopoverContent>

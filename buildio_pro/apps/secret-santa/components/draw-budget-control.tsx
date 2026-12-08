@@ -73,12 +73,23 @@ export function DrawBudgetControl({
       >
         <PiggyBank className="size-4" /> Gift budget
       </h2>
-      <div className="flex flex-wrap gap-x-4 text-sm">
-        <span>Minimum: {minValue.toLocaleString()}</span>
-        <span>Maximum: {maxValue.toLocaleString()}</span>
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-foreground">
+        <span>
+          Minimum:{" "}
+          <strong className="font-semibold tabular-nums">
+            {minValue.toLocaleString()}
+          </strong>
+        </span>
+        <span>
+          Maximum:{" "}
+          <strong className="font-semibold tabular-nums">
+            {maxValue.toLocaleString()}
+          </strong>
+        </span>
       </div>
       <div className="space-y-2">
         <Slider
+          className="py-2 [&_[data-slot=slider-thumb]]:size-5 [&_[data-slot=slider-thumb]]:border-2 [&_[data-slot=slider-thumb]]:bg-background [&_[data-slot=slider-track]]:h-2 [&_[data-slot=slider-track]]:bg-foreground/50"
           aria-labelledby="gift-budget-heading"
           min={0}
           max={sliderMax}
@@ -89,7 +100,7 @@ export function DrawBudgetControl({
           }
         />
         <div
-          className="flex justify-between text-xs text-muted-foreground"
+          className="flex justify-between text-xs font-medium text-foreground tabular-nums"
           aria-hidden="true"
         >
           <span>0</span>

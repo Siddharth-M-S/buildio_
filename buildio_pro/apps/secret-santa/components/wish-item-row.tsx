@@ -5,7 +5,6 @@ import { Button } from "@workspace/ui/components/button";
 import {
   Tooltip,
   TooltipContent,
-  TooltipProvider,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip";
 import { ExternalLink, Gift, Trash2 } from "lucide-react";
@@ -52,37 +51,44 @@ export function WishItemRow({
       </span>
       <span className="flex shrink-0 items-center gap-1">
         {item.item_link && (
-          <a
-            href={item.item_link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-primary underline underline-offset-2 hover:opacity-80"
-            title={item.item_link}
-          >
-            <ExternalLink className="size-3.5" />
-            {linkLabel}
-          </a>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <a
+                  href={item.item_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs text-primary underline underline-offset-2 hover:opacity-80"
+                  aria-label={`${linkLabel}: ${item.item_link}`}
+                >
+                  <ExternalLink className="size-3.5" />
+                  {linkLabel}
+                </a>
+              }
+            />
+            <TooltipContent className="max-w-[min(20rem,70vw)] break-all whitespace-normal">
+              {item.item_link}
+            </TooltipContent>
+          </Tooltip>
         )}
         {editAction}
         {onRemove && (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => onRemove(item._id)}
-                    className="cursor-pointer shrink-0 hover:text-destructive"
-                    aria-label="Delete item"
-                  >
-                    <Trash2 />
-                  </Button>
-                }
-              />
-              <TooltipContent side="top">Delete</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => onRemove(item._id)}
+                  className="cursor-pointer shrink-0 hover:text-destructive"
+                  aria-label="Delete item"
+                >
+                  <Trash2 />
+                </Button>
+              }
+            />
+            <TooltipContent side="top">Delete</TooltipContent>
+          </Tooltip>
         )}
       </span>
     </li>
