@@ -27,7 +27,7 @@ export function MoreAppsFooter({ current, children }: MoreAppsProps) {
     <motion.footer
       initial={{ opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.4 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.6, ease: [0.21, 0.47, 0.32, 0.98] }}
       className="buildio-more-apps"
     >
