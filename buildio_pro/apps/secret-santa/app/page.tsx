@@ -1,5 +1,6 @@
 import { Button } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
+import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
@@ -90,6 +91,10 @@ function FloatingCard({
     </div>
   );
 }
+
+export const metadata: Metadata = {
+  alternates: { canonical: "https://secret-santa.buildio.pro" },
+};
 
 export default function Home() {
   return (

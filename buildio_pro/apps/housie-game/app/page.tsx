@@ -6,6 +6,7 @@ import {
   SnowfallShortcut,
 } from "@workspace/ui/components/snowfall";
 import { Dices } from "lucide-react";
+import type { Metadata } from "next";
 
 import HousieNumGenerator from "@/components/housie-num-generator";
 
@@ -15,6 +16,10 @@ const snowfallOptions = {
   storageKey: "housie:snowfall",
   startDay: 18,
 } as const;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "https://housie-picker.netlify.app" },
+};
 
 export default function Page() {
   return (

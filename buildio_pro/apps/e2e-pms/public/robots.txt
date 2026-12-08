@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /dashboard
+Disallow: /rfqs
+Disallow: /suppliers
+Disallow: /contracts
+Disallow: /tasks
+Disallow: /drafts
+Disallow: /settings
+Disallow: /ai-audit
+Disallow: /command-history
+
+Sitemap: https://buildio-e2e-pms.netlify.app/sitemap.xml

@@ -1,6 +1,7 @@
 {
   "expo": {
-    "name": "eggsy",
+    "name": "Eggsy",
+    "description": "A kitchen companion for tracking eggs while you cook. Set a count, mark eggs as used, and see how many remain.",
     "slug": "eggsy",
     "version": "1.0.0",
     "orientation": "portrait",

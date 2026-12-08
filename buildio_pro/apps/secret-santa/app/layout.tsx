@@ -21,10 +21,40 @@ const nunito = Nunito({
   display: "swap",
 });
 
+const title = "Secret Santa";
+const description =
+  "Organize gift exchanges with friends, family, and teams using shared wishlists, random draws, and private Santa chat.";
+
 export const metadata: Metadata = {
-  title: "Secret Santa",
-  description:
-    "Secret Santa by Buildio helps friends, families, and teams organize gift exchanges with shared wishlists, random draws, and private Santa chat.",
+  metadataBase: new URL("https://secret-santa.buildio.pro"),
+  applicationName: "Secret Santa",
+  title,
+  description,
+  manifest: "/manifest.json",
+  openGraph: {
+    title,
+    description,
+    siteName: "Secret Santa",
+    type: "website",
+    locale: "en_US",
+    images: [
+      {
+        url: "/social-preview.png",
+        width: 1200,
+        height: 630,
+        alt: "Secret Santa",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/social-preview.png"],
+  },
+  appleWebApp: {
+    title,
+  },
 };
 
 export default function RootLayout({
@@ -34,9 +64,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="apple-mobile-web-app-title" content="Secret Santa" />
-      </head>
       <body className={`${nunito.variable} font-sans antialiased`}>
         <Suspense>
           <ConvexAuthNextjsServerProvider>

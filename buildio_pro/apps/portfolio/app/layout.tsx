@@ -12,10 +12,40 @@ import "./globals.css";
 
 const comicNeue = Comic_Neue({ weight: "400", subsets: ["latin"] });
 
+const title = "Varun Teja K | Full Stack Engineer";
+const description =
+  "Full Stack Engineer building web applications with Next.js, React, Node.js, and AI-integrated systems. Explore my experience and projects.";
+
 export const metadata: Metadata = {
-  title: "Varun Teja K | Full Stack Engineer",
-  description:
-    "Full Stack Engineer with 5+ years of experience in Next.js, React, Node.js, and AI-driven systems.",
+  metadataBase: new URL("https://varunteja007006.netlify.app"),
+  applicationName: "Varun Teja K",
+  title,
+  description,
+  manifest: "/manifest.webmanifest",
+  openGraph: {
+    title,
+    description,
+    siteName: "Varun Teja K",
+    type: "website",
+    locale: "en_US",
+    images: [
+      {
+        url: "/social-preview.png",
+        width: 1200,
+        height: 630,
+        alt: "Varun Teja K",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/social-preview.png"],
+  },
+  appleWebApp: {
+    title: "Varun Teja K",
+  },
 };
 
 export default function RootLayout({
@@ -25,9 +55,6 @@ export default function RootLayout({
 }): React.ReactNode {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="apple-mobile-web-app-title" content="varunteja" />
-      </head>
       <body className={`${comicNeue.className} scroll-smooth antialiased`}>
         <Providers>
           <BloomContainer>

@@ -2,8 +2,12 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "varunteja",
-    short_name: "varunteja",
+    name: "Varun Teja K",
+    short_name: "Varun",
+    description: "Personal site of Varun Teja K, Full Stack Engineer.",
+    id: "/",
+    start_url: "/",
+    scope: "/",
     icons: [
       {
         src: "/web-app-manifest-192x192.png",

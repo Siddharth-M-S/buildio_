@@ -1,7 +1,12 @@
 import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
 import { MapPin, Utensils } from "lucide-react";
+import type { Metadata } from "next";
 
 import { MerchantFinder } from "@/components/organisms/merchant-finder";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "https://buildio-meal-card-finder.netlify.app" },
+};
 
 export default function Home() {
   return (

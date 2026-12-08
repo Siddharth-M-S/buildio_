@@ -21,13 +21,35 @@ const fontMono = Geist_Mono({
   variable: "--font-mono",
 });
 
+const title = "Billezy";
+const description =
+  "Split bills for shared group expenses. Track balances, see who owes whom, and settle up with friends.";
+
 export const metadata: Metadata = {
-  title: "Billezy",
-  description: "Split bills for shared group expenses. See who owes whom.",
+  metadataBase: new URL("https://billezy.buildio.pro"),
+  applicationName: "Billezy",
+  title,
+  description,
   manifest: "/manifest.json",
+  openGraph: {
+    title,
+    description,
+    siteName: "Billezy",
+    type: "website",
+    locale: "en_US",
+    images: [
+      { url: "/social-preview.png", width: 1200, height: 630, alt: "Billezy" },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/social-preview.png"],
+  },
   appleWebApp: {
+    title,
     capable: true,
-    title: "Billezy",
     statusBarStyle: "black-translucent",
   },
 };
@@ -46,9 +68,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="apple-mobile-web-app-title" content="Billezy" />
-      </head>
       <body
         className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased `}
       >
@@ -58,14 +77,20 @@ export default function RootLayout({
               aria-label="Main navigation"
               className="flex items-center gap-2"
             >
-              <Button variant="ghost" size="sm" nativeButton={false}
+              <Button
+                variant="ghost"
+                size="sm"
+                nativeButton={false}
                 render={
                   <Link href="/" aria-label="Billezy home">
                     <House aria-hidden="true" /> Billezy
                   </Link>
                 }
               />
-              <Button variant="outline" size="sm" nativeButton={false}
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
                 render={
                   <a href="/" target="_blank" rel="noopener noreferrer">
                     New split <ExternalLink aria-hidden="true" />

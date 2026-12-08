@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /rooms/
+Disallow: /rooms
+
+Sitemap: https://scribble.buildio.pro/sitemap.xml

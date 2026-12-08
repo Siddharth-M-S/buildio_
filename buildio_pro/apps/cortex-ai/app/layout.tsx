@@ -28,9 +28,30 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = "Cortex — AI-Powered RAG Chat";
+const description =
+  "Chat with your documents using retrieval-augmented generation, build AI agents, and extract structured data from documents.";
+
 export const metadata: Metadata = {
-  title: "Cortex — AI-Powered RAG Chat",
-  description: "Chat with your documents using retrieval-augmented generation.",
+  applicationName: "Cortex",
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    siteName: "Cortex",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title,
+    description:
+      "Chat with your documents using retrieval-augmented generation, build AI agents, and extract structured data from documents.",
+  },
+  appleWebApp: {
+    title: "Cortex",
+  },
 };
 
 export default function RootLayout({

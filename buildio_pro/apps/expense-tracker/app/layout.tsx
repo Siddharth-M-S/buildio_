@@ -24,10 +24,30 @@ const fontMono = Space_Mono({
   weight: "400",
 });
 
+const title = appConfig.name;
+const description =
+  "Track expenses and income, manage budgets, and understand your spending with statements and financial insights.";
+
 export const metadata: Metadata = {
-  title: appConfig.name,
-  description:
-    "Track your expenses, income, and budgets with ease. Free forever, no credit card required.",
+  applicationName: "Expense Tracker",
+  title,
+  description,
+  openGraph: {
+    title: "Expense Tracker",
+    description,
+    siteName: "Expense Tracker",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title: "Expense Tracker",
+    description:
+      "Track expenses and income, manage budgets, and understand your spending with statements and financial insights.",
+  },
+  appleWebApp: {
+    title: "Expense Tracker",
+  },
 };
 
 export default function RootLayout({

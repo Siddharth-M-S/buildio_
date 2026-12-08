@@ -96,7 +96,7 @@ export default function App() {
 				backgroundColor: isDark ? "#121212" : "#fff",
 			}}
 		>
-			<Stack.Screen options={{ headerShown: false }}></Stack.Screen>
+			<Stack.Screen options={{ title: "Eggsy", headerShown: false }} />
 			{tasks?.map(({ _id, text }) => (
 				<Text key={_id} style={{ color: isDark ? "#fff" : "#000" }}>
 					{text}

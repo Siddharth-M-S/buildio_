@@ -6,9 +6,35 @@ import { SiteShell } from "@/components/site-shell";
 
 import "./globals.css";
 
+const title = "Scribble";
+const description =
+  "Draw, guess, and play together in realtime. Create a private room, invite friends, and take turns drawing mystery words.";
+
 export const metadata: Metadata = {
-  title: "Scribble",
-  description: "Build something epic. Scribble",
+  metadataBase: new URL("https://scribble.buildio.pro"),
+  applicationName: "Scribble",
+  title,
+  description,
+  manifest: "/manifest.json",
+  openGraph: {
+    title,
+    description,
+    siteName: "Scribble",
+    type: "website",
+    locale: "en_US",
+    images: [
+      { url: "/social-preview.png", width: 1200, height: 630, alt: "Scribble" },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/social-preview.png"],
+  },
+  appleWebApp: {
+    title,
+  },
 };
 
 export default function RootLayout({
@@ -18,9 +44,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="apple-mobile-web-app-title" content="Scribble" />
-      </head>
       <body className="font-sans antialiased">
         <Providers>
           <SiteShell>{children}</SiteShell>

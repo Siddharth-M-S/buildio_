@@ -1,7 +1,7 @@
 {
   "name": "Billezy — Split group bills",
   "short_name": "Billezy",
-  "description": "Split bills for shared group expenses. See who owes whom.",
+  "description": "Split bills for shared group expenses. Track balances, see who owes whom, and settle up with friends.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0a",
@@ -19,5 +19,7 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "/",
+  "scope": "/"
 }

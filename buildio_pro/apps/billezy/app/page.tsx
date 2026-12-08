@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
+
 import { CreateGroupForm } from "@/components/create-group-form";
 import { RecentGroups } from "@/components/recent-groups";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "https://billezy.buildio.pro" },
+};
 
 export default function Page() {
   return (

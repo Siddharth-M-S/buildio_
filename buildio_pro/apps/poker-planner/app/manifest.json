@@ -17,5 +17,9 @@
   ],
   "theme_color": "#ffffff",
   "background_color": "#ffffff",
-  "display": "standalone"
+  "display": "standalone",
+  "description": "Estimate stories together with realtime planning poker. Create a room, invite your team, and reveal votes when everyone is ready.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/"
 }

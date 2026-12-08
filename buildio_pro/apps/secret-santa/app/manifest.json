@@ -1,6 +1,6 @@
 {
-  "name": "buildio.pro",
-  "short_name": "buildio",
+  "name": "Secret Santa",
+  "short_name": "Secret Santa",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -17,5 +17,9 @@
   ],
   "theme_color": "#ffffff",
   "background_color": "#ffffff",
-  "display": "standalone"
+  "display": "standalone",
+  "description": "Organize gift exchanges with friends, family, and teams using shared wishlists, random draws, and private Santa chat.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/"
 }

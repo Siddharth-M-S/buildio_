@@ -4,9 +4,29 @@ import "./globals.css";
 
 import { Providers } from "@/components/providers";
 
+const title = "Book";
+const description =
+  "Organize your reading, capture notes, and keep your ideas together in a personal book workspace.";
+
 export const metadata: Metadata = {
-  title: "Book",
-  description: "A Buildio.pro app.",
+  applicationName: "Book",
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    siteName: "Book",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title,
+    description,
+  },
+  appleWebApp: {
+    title,
+  },
 };
 
 export const viewport: Viewport = {

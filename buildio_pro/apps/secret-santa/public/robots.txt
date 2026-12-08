@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /rooms/
+Disallow: /rooms
+
+Sitemap: https://secret-santa.buildio.pro/sitemap.xml

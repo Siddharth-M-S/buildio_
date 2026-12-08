@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /room/
+Disallow: /room
+
+Sitemap: https://poker-planner.buildio.pro/sitemap.xml

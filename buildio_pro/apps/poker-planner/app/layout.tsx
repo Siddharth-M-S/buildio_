@@ -8,9 +8,40 @@ import { Providers } from "@/components/providers";
 
 import "./globals.css";
 
+const title = "Poker Planner";
+const description =
+  "Estimate stories together with realtime planning poker. Create a room, invite your team, and reveal votes when everyone is ready.";
+
 export const metadata: Metadata = {
-  title: "Poker Planner",
-  description: "Build something epic. Poker Planner",
+  metadataBase: new URL("https://poker-planner.buildio.pro"),
+  applicationName: "Poker Planner",
+  title,
+  description,
+  manifest: "/manifest.json",
+  openGraph: {
+    title,
+    description,
+    siteName: "Poker Planner",
+    type: "website",
+    locale: "en_US",
+    images: [
+      {
+        url: "/social-preview.png",
+        width: 1200,
+        height: 630,
+        alt: "Poker Planner",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/social-preview.png"],
+  },
+  appleWebApp: {
+    title,
+  },
 };
 
 export default function RootLayout({
@@ -20,9 +51,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="apple-mobile-web-app-title" content="Poker Planner" />
-      </head>
       <body className={`font-sans antialiased`}>
         <Providers>
           <main className="min-h-screen bg-secondary">

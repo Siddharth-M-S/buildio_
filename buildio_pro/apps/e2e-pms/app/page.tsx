@@ -7,6 +7,7 @@ import {
   Mic,
   PanelLeft,
 } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { exampleRfqCommand } from "@/lib/rfq-command";
@@ -60,6 +61,10 @@ function WorkspacePreview() {
     </div>
   );
 }
+
+export const metadata: Metadata = {
+  alternates: { canonical: "https://buildio-e2e-pms.netlify.app" },
+};
 
 export default function HomePage() {
   return (

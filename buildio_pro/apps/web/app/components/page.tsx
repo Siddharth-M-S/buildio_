@@ -10,6 +10,7 @@ import { Showcase } from "@/components/showcase/showcase";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://buildio.pro/components" },
   title: "Components | Buildio.pro",
   description:
     "Live showcase of the shared @workspace/ui component library: primitives, form controls, overlays, data display, feedback, and navigation.",
