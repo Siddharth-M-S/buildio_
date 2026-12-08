@@ -13,39 +13,52 @@ import {
 } from "@workspace/ui/components/dialog";
 import { ThemePreference } from "@workspace/ui/components/theme-toggle";
 import { cn } from "@workspace/ui/lib/utils";
-import { useRef, useState, type ReactNode } from "react";
+import { Check, LoaderCircle, Save } from "lucide-react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
-import { useUserStore } from "../lib/store/user.store";
+import { useProfileAutosave } from "../hooks/use-profile-autosave";
+import { useUserStore, type User } from "../lib/store/user.store";
 import { useClickEffect } from "./click-effect-provider";
-import { DisplayNameForm } from "./display-name-form";
-import {
-  ClickEffectPreference,
-  ProfileEmojiPreference,
-  RolePreference,
-} from "./profile-preferences";
+import { ProfileForm } from "./profile-form";
+import { ClickEffectPreference } from "./profile-preferences";
 
 const SECTIONS = ["Profile", "Appearance", "Click Effects"] as const;
 
-export function UserCard({
-  roomNoun = "room",
-  showRole = false,
-  appearance,
-  avatarVariant = "default",
-}: Readonly<{
+type UserCardProps = Readonly<{
   /** Where the profile emoji shows up, e.g. "poker room". */
   roomNoun?: string;
   /** Show the shared occupational role picker. */
   showRole?: boolean;
   appearance?: ReactNode;
   avatarVariant?: "default" | "primary";
-}>) {
+}>;
+
+export function UserCard(props: UserCardProps) {
   const { userToken, user } = useUserStore();
+  if (!userToken || !user?.success) return null;
+  return (
+    <UserProfileCard key={userToken} {...props} user={user} token={userToken} />
+  );
+}
+
+function UserProfileCard({
+  user,
+  token,
+  roomNoun = "room",
+  showRole = false,
+  appearance,
+  avatarVariant = "default",
+}: UserCardProps & { user: Extract<User, { success: true }>; token: string }) {
   const { enabled: clickEffectsAvailable } = useClickEffect();
   const [section, setSection] = useState<(typeof SECTIONS)[number]>("Profile");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-
-  if (!userToken || !user?.success) return null;
+  const formId = useId();
+  const profile = useProfileAutosave(
+    { name: user.username, emoji: user.emoji, role: user.role },
+    token,
+    showRole,
+  );
 
   const sections = clickEffectsAvailable ? SECTIONS : SECTIONS.slice(0, 2);
   const activeSection = sections.includes(section) ? section : "Profile";
@@ -120,17 +133,12 @@ export function UserCard({
             className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6"
           >
             <section hidden={activeSection !== "Profile"}>
-              <div className="grid gap-6">
-                <DisplayNameForm username={user.username} token={userToken} />
-                <ProfileEmojiPreference
-                  emoji={user.emoji}
-                  roomNoun={roomNoun}
-                  token={userToken}
-                />
-                {showRole && (
-                  <RolePreference role={user.role} token={userToken} />
-                )}
-              </div>
+              <ProfileForm
+                id={formId}
+                profile={profile}
+                roomNoun={roomNoun}
+                showRole={showRole}
+              />
             </section>
             {activeSection === "Appearance" && (
               <section className="grid gap-6" aria-label="Appearance">
@@ -141,10 +149,35 @@ export function UserCard({
             {activeSection === "Click Effects" && <ClickEffectPreference />}
           </div>
         </div>
-        <DialogFooter
-          className="shrink-0 border-t p-4 sm:px-6"
-          showCloseButton
-        />
+        <DialogFooter className="shrink-0 border-t p-4 sm:px-6" showCloseButton>
+          {activeSection === "Profile" && (
+            <Button
+              type="submit"
+              form={formId}
+              disabled={!profile.dirty || profile.status === "saving"}
+              aria-busy={profile.status === "saving"}
+              className="min-w-28"
+            >
+              {profile.status === "saving" ? (
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="animate-spin motion-reduce:animate-none"
+                />
+              ) : profile.status === "saved" ? (
+                <Check aria-hidden="true" />
+              ) : (
+                <Save aria-hidden="true" />
+              )}
+              <span role="status" aria-live="polite">
+                {profile.status === "saving"
+                  ? "Saving…"
+                  : profile.status === "saved"
+                    ? "Saved"
+                    : "Save"}
+              </span>
+            </Button>
+          )}
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

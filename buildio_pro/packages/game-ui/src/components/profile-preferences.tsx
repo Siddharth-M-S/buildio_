@@ -1,6 +1,5 @@
 "use client";
 
-import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import { Button } from "@workspace/ui/components/button";
 import { Label } from "@workspace/ui/components/label";
 import {
@@ -11,12 +10,9 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@workspace/ui/components/radio-group";
-import { useMutation } from "convex/react";
-import { useId, useState } from "react";
-import { toast } from "sonner";
+import { useId } from "react";
 
 import { PROFILE_EMOJIS } from "../lib/emoji";
-import { useRoomConfig } from "../lib/room-config";
 import { ROLES, ROLE_LABELS } from "../lib/validators";
 import { useClickEffect } from "./click-effect-provider";
 
@@ -34,33 +30,16 @@ const CLICK_EFFECTS = [
 export function ProfileEmojiPreference({
   emoji,
   roomNoun,
-  token,
+  onChange,
 }: {
   emoji?: ProfileEmoji;
   roomNoun: string;
-  token: string;
+  onChange: (emoji: ProfileEmoji) => void;
 }) {
-  const { app } = useRoomConfig();
-  const setProfileEmoji = useMutation(api.user.setProfileEmoji);
-  const [draft, setDraft] = useState<ProfileEmoji>();
-  const [saving, setSaving] = useState(false);
-  const selectedEmoji = draft ?? emoji ?? PROFILE_EMOJIS[0];
-
-  async function saveEmoji() {
-    setSaving(true);
-    try {
-      await setProfileEmoji({ app, token, emoji: selectedEmoji });
-      setDraft(undefined);
-      toast.success("Profile emoji updated");
-    } catch {
-      toast.error("Could not update your profile emoji");
-    } finally {
-      setSaving(false);
-    }
-  }
+  const selectedEmoji = emoji ?? PROFILE_EMOJIS[0];
 
   return (
-    <fieldset className="min-w-0" disabled={saving}>
+    <fieldset className="min-w-0">
       <legend className="text-sm font-medium">Profile emoji</legend>
       <p className="mt-2 text-sm text-muted-foreground">
         This emoji appears beside your name in the {roomNoun}.
@@ -74,58 +53,36 @@ export function ProfileEmojiPreference({
             aria-label={`Choose ${option}`}
             aria-pressed={selectedEmoji === option}
             className="h-11 px-0 text-2xl"
-            onClick={() => setDraft(option)}
+            onClick={() => onChange(option)}
           >
             {option}
           </Button>
         ))}
       </div>
-      <Button
-        type="button"
-        disabled={saving || selectedEmoji === emoji}
-        onClick={() => void saveEmoji()}
-      >
-        {saving ? "Saving…" : "Save profile emoji"}
-      </Button>
     </fieldset>
   );
 }
 
 export function RolePreference({
   role,
-  token,
+  onChange,
 }: {
   role?: Role;
-  token: string;
+  onChange: (role: Role | undefined) => void;
 }) {
-  const { app } = useRoomConfig();
   const selectId = useId();
-  const setUserRole = useMutation(api.user.setUserRole);
-  const [pendingRole, setPendingRole] = useState<Role | "" | null>(null);
-
-  async function saveRole(nextRole: Role | "") {
-    setPendingRole(nextRole);
-    try {
-      await setUserRole({
-        app,
-        token,
-        ...(nextRole ? { role: nextRole } : {}),
-      });
-    } catch {
-      toast.error("Could not update your role");
-    } finally {
-      setPendingRole(null);
-    }
-  }
 
   return (
     <div className="grid gap-2">
       <Label htmlFor={selectId}>Role</Label>
       <NativeSelect
         id={selectId}
-        value={pendingRole ?? role ?? ""}
-        disabled={pendingRole !== null}
-        onChange={(event) => void saveRole(event.target.value as Role | "")}
+        value={role ?? ""}
+        onChange={(event) =>
+          onChange(
+            event.target.value ? (event.target.value as Role) : undefined,
+          )
+        }
       >
         <NativeSelectOption value="">None</NativeSelectOption>
         {ROLES.map((option) => (
