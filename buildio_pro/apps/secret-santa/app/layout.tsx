@@ -5,6 +5,7 @@ import { Toaster } from "@workspace/ui/components/sonner";
 import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
 
+import { LegalLinks } from "@/components/legal-links";
 import { Navbar } from "@/components/navbar";
 import { Providers } from "@/components/providers";
 import { snowfallOptions } from "@/lib/snowfall";
@@ -49,6 +50,7 @@ export default function RootLayout({
           </main>
           <div className="pt-0 pb-4 px-2 md:pb-8 md:pt-0 md:px-4 bg-secondary">
             <div className="bg-background py-5 rounded-lg border border-border">
+              <LegalLinks />
               <MoreAppsFooter current="secret-santa" />
               <p className="mt-4 px-4 text-center text-xs text-muted-foreground">
                 <a
