@@ -1,4 +1,3 @@
-import { PageTransition } from "@workspace/ui/components/animate-ui/components/page-transition";
 import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
 import { SnowfallBackground } from "@workspace/ui/components/snowfall";
 import { Toaster } from "@workspace/ui/components/sonner";
@@ -76,7 +75,7 @@ export default function RootLayout({
                       className="-z-10 rounded-[inherit]"
                     />
                     <Navbar />
-                    <PageTransition effect="stack">{children}</PageTransition>
+                    {children}
                   </section>
                 </div>
               </main>
