@@ -30,7 +30,7 @@
   list-style: none;
 }
 
-.buildio-more-apps a {
+.buildio-more-apps-nav a {
   color: inherit;
   text-decoration: none;
 }
@@ -44,12 +44,12 @@
   border-radius: 999px;
 }
 
-.buildio-more-apps a:hover,
-.buildio-more-apps a:focus-visible {
+.buildio-more-apps-nav a:hover,
+.buildio-more-apps-nav a:focus-visible {
   text-decoration: underline;
 }
 
-.buildio-more-apps img {
+.buildio-more-apps-nav img {
   flex: none;
   object-fit: contain;
 }
