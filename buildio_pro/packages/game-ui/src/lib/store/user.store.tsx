@@ -19,11 +19,15 @@ const userStore = React.createContext<{
 
 export const UserStoreProvider = ({
   children,
+  authenticatedToken,
 }: {
   children: React.ReactNode;
+  /** An app-owned authenticated session takes priority over the guest token. */
+  authenticatedToken?: string;
 }) => {
   const { app } = useRoomConfig();
-  const [userToken, setUserToken] = React.useState("");
+  const [guestToken, setUserToken] = React.useState("");
+  const userToken = authenticatedToken ?? guestToken;
 
   const user = useQuery(
     api.user.getUserByToken,
@@ -33,12 +37,13 @@ export const UserStoreProvider = ({
   React.useEffect(() => {
     if (
       user?.success === false &&
+      authenticatedToken === undefined &&
       localStorage.getItem("userToken") === userToken
     ) {
       localStorage.removeItem("userToken");
       setUserToken("");
     }
-  }, [user, userToken]);
+  }, [user, userToken, authenticatedToken]);
 
   const handleSetUserToken = React.useCallback(
     (token: string) => {

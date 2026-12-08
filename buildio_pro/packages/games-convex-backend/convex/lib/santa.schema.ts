@@ -10,6 +10,7 @@ export const santaTables = {
   santa_guests: defineTable({
     username: v.string(),
     user_token: v.string(),
+    authProvider: v.optional(v.literal("google")),
     created_at: v.number(),
     last_active: v.optional(v.number()),
     ...guestProfileFields,

@@ -1,6 +1,5 @@
 "use client";
 
-import { LogoutBtn } from "@workspace/game-ui/components/logout-btn";
 import { ModeToggle } from "@workspace/game-ui/components/mode-toggle";
 import { Navbar as SharedNavbar } from "@workspace/game-ui/components/navbar";
 import { UserCard } from "@workspace/game-ui/components/user-card";
@@ -14,6 +13,7 @@ import {
 } from "@workspace/ui/components/snowfall";
 import Link from "next/link";
 
+import { SignOut } from "@/components/sign-out";
 import { snowfallOptions } from "@/lib/snowfall";
 
 import { MusicControl } from "./music-control";
@@ -40,7 +40,7 @@ export function Navbar() {
           <MusicControl />
           <SnowfallShortcut {...snowfallOptions} />
           <ModeToggle />
-          <LogoutBtn />
+          <SignOut />
         </>
       }
       brand={

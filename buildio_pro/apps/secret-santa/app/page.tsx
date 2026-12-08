@@ -1,5 +1,6 @@
-import { UserRegistration } from "@workspace/game-ui/components/user-registration";
+import { Button } from "@workspace/ui/components/button";
 import { cn } from "@workspace/ui/lib/utils";
+import Link from "next/link";
 import type { CSSProperties } from "react";
 
 const FLOATING_CARDS = [
@@ -109,34 +110,63 @@ export default function Home() {
             style={{ animationDelay: "100ms" }}
             className="animate-rise bg-linear-to-r from-primary from-35% via-primary/80 via-70% to-primary/50 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl lg:text-6xl"
           >
-            Draw names. Gift smarter.
+            Secret Santa, made simple.
           </h1>
           <p
             style={{ animationDelay: "200ms" }}
             className="animate-rise max-w-xl text-balance text-base text-muted-foreground sm:text-lg"
           >
-            Create a room, invite your friends, run the draw and share
-            wishlists. A cozier gift exchange starts with a single room.
+            Organize a gift exchange in one shared room. Invite your group,
+            collect wishlists, then draw names at a time that works for you.
           </p>
         </div>
 
-        <div
-          style={{ animationDelay: "300ms" }}
-          className="animate-rise mt-1 flex flex-col items-center gap-1.5"
-        >
-          <h2 className="text-lg font-semibold text-foreground">
-            Ready to play?
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Choose your display name and join the gift exchange.
+        <div className="max-w-2xl space-y-4 text-sm text-muted-foreground">
+          <p>
+            Create a room and invite participants with its room link. Everyone
+            can add wishlist ideas, see the group&apos;s wishlists, and get a
+            private match after the host runs the random draw. Private Santa
+            chats let participants exchange messages without revealing who they
+            are. Hosts can also schedule the draw to run automatically.
+          </p>
+          <p>
+            This information page is available without an account. Guest access
+            or Google sign-in is only needed to create or join a room.
           </p>
         </div>
 
-        <UserRegistration
-          animated
-          delayMs={400}
-          className="mx-auto w-full max-w-[calc(var(--container-sm)+2rem)] rounded-2xl border border-border/70 bg-card/80 p-6 text-left shadow-lg shadow-primary/5 backdrop-blur-md"
-        />
+        <div className="flex flex-col items-center gap-4">
+          <Button
+            size="lg"
+            nativeButton={false}
+            render={<Link href="/rooms" />}
+          >
+            Create or join a room
+          </Button>
+          <nav
+            aria-label="Legal and support"
+            className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm"
+          >
+            <Link
+              className="font-medium text-foreground underline underline-offset-4"
+              href="/privacy-policy"
+            >
+              Privacy policy
+            </Link>
+            <Link
+              className="font-medium text-foreground underline underline-offset-4"
+              href="/terms-and-conditions"
+            >
+              Terms and conditions
+            </Link>
+            <a
+              className="underline underline-offset-4"
+              href="mailto:varunteja007006@gmail.com"
+            >
+              Contact support
+            </a>
+          </nav>
+        </div>
       </div>
     </div>
   );

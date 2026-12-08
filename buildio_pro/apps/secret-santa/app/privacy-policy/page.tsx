@@ -26,10 +26,9 @@ export default function PrivacyPolicyPage() {
           Secret Santa uses the information needed to create an account and run
           gift-exchange rooms. Guest accounts have a browser-stored identifier
           and a profile name, with optional emoji and role preferences. If you
-          choose Google sign-in when available, the service receives basic
-          Google profile information, including your name and email address, to
-          create and recognize your account. Guest and Google profiles are
-          separate.
+          choose Google sign-in, the service receives basic Google profile
+          information, including your name and email address, to create and
+          recognize your account. Guest and Google profiles are separate.
         </p>
         <p className="mt-3">
           Room information can include room settings, participant profiles,
@@ -37,6 +36,36 @@ export default function PrivacyPolicyPage() {
           or reactions. Room members can see participant wishlists. Assignments
           and private conversations are shown according to the room features and
           access rules.
+        </p>
+      </section>
+      <section>
+        <h2>Google account data and permissions</h2>
+        <p>
+          Google sign-in requests only the openid, email, and profile
+          permissions. Google provides an account identifier, email address and
+          verification status, and, when available, your name, profile picture
+          URL, and Google Workspace domain. This information is processed to
+          verify your identity and recognize your account when you return. We do
+          not request access to Gmail, Google Drive, contacts, or calendars.
+        </p>
+        <p className="mt-3">
+          Convex stores the link between your Google account identifier and your
+          Secret Santa profile, together with authentication session data. Your
+          Google name is used as the initial room display name; you can change
+          your display name in the app. The app does not copy your Google email
+          address or picture into your room profile. Google sign-in data is used
+          only for authentication and account access, not for advertising, sale
+          to data brokers, or training AI models.
+        </p>
+        <p className="mt-3">
+          You can remove Secret Santa&apos;s access through your{" "}
+          <a href="https://myaccount.google.com/connections">
+            Google Account connections
+          </a>
+          . Removing access does not itself delete existing Secret Santa
+          profiles, room information, or account records. To request their
+          removal, use the contact instructions under Retention and deletion
+          requests below.
         </p>
       </section>
       <section>
@@ -53,14 +82,14 @@ export default function PrivacyPolicyPage() {
         <h2>Browser storage and service providers</h2>
         <p>
           Guest access stores its identifier in your browser&apos;s local
-          storage. When Google sign-in is available and you choose it, the
-          sign-in session uses an HTTP-only refresh cookie. These are used to
-          keep you signed in and associate your activity with the right profile.
+          storage. When you choose Google sign-in, the sign-in session uses an
+          HTTP-only refresh cookie. These are used to keep you signed in and
+          associate your activity with the right profile.
         </p>
         <p className="mt-3">
           The website is hosted through Netlify and account and room data are
-          handled by Convex. When available, Google is used only for sign-in;
-          Secret Santa does not request access to Gmail or Google Drive.
+          handled by Convex. Google is used only for sign-in; Secret Santa does
+          not request access to Gmail or Google Drive.
         </p>
       </section>
       <section>
@@ -110,9 +139,10 @@ export default function PrivacyPolicyPage() {
           eligible for automated cleanup once they are more than 45 days old.
           Game records may remain longer when later draw or scheduled-draw
           activity exists. Guest and Google profiles, room records, and
-          memberships are not covered by this cleanup and remain until a
-          separate removal process. The project does not promise a fixed time to
-          process requests.
+          memberships and Google account links are not covered by this cleanup
+          and remain until a separate removal process. Sign-in sessions are
+          managed separately and can expire or be ended by signing out. The
+          project does not promise a fixed time to process removal requests.
         </p>
       </section>
       <section>

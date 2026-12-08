@@ -1,6 +1,8 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
+
 import type { Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
-import { roomTables, type RoomApp } from "./lib/roomApp";
+import type { roomTables, RoomApp } from "./lib/roomApp";
 
 export async function isRoomMember(
   ctx: QueryCtx,
@@ -23,11 +25,15 @@ export async function getUserFromToken<Table extends GuestTable>(
   table: Table,
   token: string,
 ) {
-  const user = await ctx.db
-    .query(table as GuestTable)
-    .withIndex("by_user_token", (q) => q.eq("user_token", token))
-    .unique();
-  if (!user) {
+  const authUserId =
+    table === "santa_guests" ? await getAuthUserId<"santa_guests">(ctx) : null;
+  const user = authUserId
+    ? await ctx.db.get(authUserId)
+    : await ctx.db
+        .query(table as GuestTable)
+        .withIndex("by_user_token", (q) => q.eq("user_token", token))
+        .unique();
+  if (!user || (!authUserId && "authProvider" in user && user.authProvider)) {
     return {
       success: false as const,
       message: "User not found.",

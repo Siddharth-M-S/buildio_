@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as auth from "../auth.js";
 import type * as billArchive from "../billArchive.js";
 import type * as billEdits from "../billEdits.js";
 import type * as billHelpers from "../billHelpers.js";
@@ -29,6 +30,7 @@ import type * as linkPreview from "../linkPreview.js";
 import type * as presence from "../presence.js";
 import type * as rooms from "../rooms.js";
 import type * as santaChat from "../santaChat.js";
+import type * as santaUsers from "../santaUsers.js";
 import type * as scribble from "../scribble.js";
 import type * as scribbleMatch from "../scribbleMatch.js";
 import type * as scribbleRooms from "../scribbleRooms.js";
@@ -45,6 +47,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  auth: typeof auth;
   billArchive: typeof billArchive;
   billEdits: typeof billEdits;
   billHelpers: typeof billHelpers;
@@ -66,6 +69,7 @@ declare const fullApi: ApiFromModules<{
   presence: typeof presence;
   rooms: typeof rooms;
   santaChat: typeof santaChat;
+  santaUsers: typeof santaUsers;
   scribble: typeof scribble;
   scribbleMatch: typeof scribbleMatch;
   scribbleRooms: typeof scribbleRooms;
@@ -103,5 +107,7 @@ export declare const internal: FilterApi<
 >;
 
 export declare const components: {
+  auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
+  authGoogle: import("@convex-dev/auth/components/google/_generated/component.js").ComponentApi<"authGoogle">;
   presence: import("@convex-dev/presence/_generated/component.js").ComponentApi<"presence">;
 };
