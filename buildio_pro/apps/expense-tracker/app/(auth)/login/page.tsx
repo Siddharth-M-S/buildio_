@@ -166,10 +166,6 @@ export default async function Page() {
             </ul>
           </div>
         </div>
-
-        <p className="pb-2 text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} Expense Tracker. All rights reserved.
-        </p>
       </div>
     </div>
   );

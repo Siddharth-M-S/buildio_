@@ -15,10 +15,11 @@ export default function Page() {
         <p className="mb-6 text-lg text-muted-foreground">Track what you read.</p>
         <Button size="lg" nativeButton={false} render={<Link href="/home">Open my library</Link>} />
       </main>
-      <MoreAppsFooter current="book" />
-      <footer className="border-t border-border p-4 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} Buildio.pro
-      </footer>
+      <MoreAppsFooter current="book">
+        <p className="mt-6 border-t border-border p-4 text-center text-sm text-muted-foreground">
+          © {new Date().getFullYear()} Buildio.pro
+        </p>
+      </MoreAppsFooter>
     </div>
   );
 }

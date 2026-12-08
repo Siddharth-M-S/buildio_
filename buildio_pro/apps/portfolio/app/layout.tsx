@@ -1,4 +1,3 @@
-import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
 import { Toaster } from "@workspace/ui/components/sonner";
 import type { Metadata } from "next";
 import { Comic_Neue } from "next/font/google";
@@ -36,7 +35,6 @@ export default function RootLayout({
               <Navbar />
               <div className="flex-1 p-4">{children}</div>
               <Footer />
-              <MoreAppsFooter current="portfolio" />
             </div>
           </BloomContainer>
           <Toaster />

@@ -50,24 +50,27 @@ export default function RootLayout({
           </main>
           <div className="pt-0 pb-4 px-2 md:pb-8 md:pt-0 md:px-4 bg-secondary">
             <div className="bg-background py-5 rounded-lg border border-border">
-              <LegalLinks />
-              <MoreAppsFooter current="secret-santa" />
-              <p className="mt-4 px-4 text-center text-xs text-muted-foreground">
-                <a
-                  className="underline underline-offset-2"
-                  href="https://commons.wikimedia.org/wiki/File:Jingle_Bells_(Calm)_(ISRC_USUAN1100188).mp3"
-                >
-                  Jingle Bells (Calm)
-                </a>{" "}
-                by Kevin MacLeod (Incompetech),{" "}
-                <a
-                  className="underline underline-offset-2"
-                  href="https://creativecommons.org/licenses/by/3.0/"
-                >
-                  CC BY 3.0
-                </a>
-                . Volume adjusted and re-encoded.
-              </p>
+              <MoreAppsFooter current="secret-santa">
+                <div className="mt-6">
+                  <LegalLinks />
+                  <p className="mt-4 px-4 text-center text-xs text-muted-foreground">
+                    <a
+                      className="underline underline-offset-2"
+                      href="https://commons.wikimedia.org/wiki/File:Jingle_Bells_(Calm)_(ISRC_USUAN1100188).mp3"
+                    >
+                      Jingle Bells (Calm)
+                    </a>{" "}
+                    by Kevin MacLeod (Incompetech),{" "}
+                    <a
+                      className="underline underline-offset-2"
+                      href="https://creativecommons.org/licenses/by/3.0/"
+                    >
+                      CC BY 3.0
+                    </a>
+                    . Volume adjusted and re-encoded.
+                  </p>
+                </div>
+              </MoreAppsFooter>
             </div>
           </div>
           <Toaster position="top-center" />

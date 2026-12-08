@@ -1,17 +1,17 @@
+import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
 import { Copyright } from "lucide-react";
-import React from "react";
 
 import { appConfig } from "@/app/appConfig";
 
 export function Footer() {
   return (
-    <footer className="border-t bg-card">
-      <div className="container mx-auto px-4 flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
-        <p className="text-center flex items-center flex-row flex-wrap gap-1 text-sm leading-loose text-muted-foreground md:text-left">
+    <MoreAppsFooter current="expense-tracker">
+      <div className="mx-auto mt-6 flex min-h-16 items-center justify-center border-t px-4 pt-4">
+        <p className="flex flex-wrap items-center justify-center gap-1 text-center text-sm leading-loose text-muted-foreground">
           <Copyright className="h-4 w-4" /> {new Date().getFullYear()}{" "}
           {appConfig.name}. All rights reserved.
         </p>
       </div>
-    </footer>
+    </MoreAppsFooter>
   );
 }

@@ -1,6 +1,5 @@
 import React from "react";
 
-import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 
 export default function RootLayout({
@@ -10,7 +9,6 @@ export default function RootLayout({
     <>
       <Navbar />
       <main className="min-h-screen container">{children}</main>
-      <Footer />
     </>
   );
 }

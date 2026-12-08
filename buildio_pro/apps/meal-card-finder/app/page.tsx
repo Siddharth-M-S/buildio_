@@ -22,15 +22,16 @@ export default function Home() {
       </header>
       <main className="wrap finder">
         <MerchantFinder />
-        <footer className="footer">
+      </main>
+      <MoreAppsFooter current="meal-card-finder">
+        <div className="wrap footer">
           <MapPin size={18} aria-hidden="true" />
           <p>
             Listings come from Pluxee. Confirm acceptance with the outlet before
             visiting.
           </p>
-        </footer>
-      </main>
-      <MoreAppsFooter current="meal-card-finder" />
+        </div>
+      </MoreAppsFooter>
     </>
   );
 }

@@ -69,10 +69,11 @@ export default function Page() {
       </main>
 
       {/* Footer */}
-      <MoreAppsFooter current="web" />
-      <footer className="border-t border-border p-4 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} Buildio.pro — Crafted with ❤️
-      </footer>
+      <MoreAppsFooter current="web">
+        <p className="mt-6 border-t border-border p-4 text-center text-sm text-muted-foreground">
+          © {new Date().getFullYear()} Buildio.pro — Crafted with ❤️
+        </p>
+      </MoreAppsFooter>
     </div>
   );
 }

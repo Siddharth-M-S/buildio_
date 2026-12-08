@@ -1,9 +1,9 @@
-import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
 import { Toaster } from "@workspace/ui/components/sonner";
 import type { Metadata } from "next";
 import { DM_Sans, Space_Mono } from "next/font/google";
 
 import { appConfig } from "@/app/appConfig";
+import { Footer } from "@/components/footer";
 import { Providers } from "@/components/providers";
 
 import "./globals.css";
@@ -41,7 +41,7 @@ export default function RootLayout({
         className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} antialiased`}
       >
         <Providers>{children}</Providers>
-        <MoreAppsFooter current="expense-tracker" />
+        <Footer />
         <Toaster />
       </body>
     </html>
