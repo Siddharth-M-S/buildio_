@@ -169,7 +169,7 @@ export default function HousieNumGenerator() {
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-6">
-        <div className="flex flex-wrap items-center justify-center gap-3">
+        <div className="flex max-w-full flex-wrap items-center justify-center gap-3">
           <Select
             value={selectedVoice?.voiceURI ?? ""}
             onValueChange={(value) =>
@@ -179,7 +179,7 @@ export default function HousieNumGenerator() {
             }
             disabled={!speechAvailable || voices.length === 0}
           >
-            <SelectTrigger className="w-72">
+            <SelectTrigger className="w-72 max-w-full">
               <SelectValue
                 placeholder={
                   speechAvailable ? "Select a voice" : "Voice unavailable"

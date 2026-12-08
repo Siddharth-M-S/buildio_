@@ -43,10 +43,11 @@ export default function Page() {
       </main>
 
       {/* Footer */}
-      <MoreAppsFooter current="housie-game" />
-      <footer className="text-center mt-10 text-gray-500 p-4 text-sm border-t border-gray-800">
-        © {new Date().getFullYear()} Buildio.pro — Crafted with ❤️
-      </footer>
+      <MoreAppsFooter current="housie-game">
+        <p className="mt-6 border-t border-gray-800 p-4 text-center text-sm text-gray-500">
+          © {new Date().getFullYear()} Buildio.pro — Crafted with ❤️
+        </p>
+      </MoreAppsFooter>
     </div>
   );
 }

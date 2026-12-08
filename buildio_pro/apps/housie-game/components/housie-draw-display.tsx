@@ -29,7 +29,7 @@ export function HousieNumberBoard({
   const currentNumber = numbers.at(-1);
 
   return (
-    <div className="mt-6 grid grid-cols-10 gap-2 text-center">
+    <div className="mt-6 grid grid-cols-5 gap-2 text-center sm:grid-cols-10">
       {Array.from({ length: 100 }, (_, index) => {
         const number = index + 1;
         const isCurrent = number === currentNumber;

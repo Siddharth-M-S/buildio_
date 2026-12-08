@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 import { BUILDIO_APPS } from "@workspace/ui/apps";
 
@@ -10,9 +11,10 @@ import "./more-apps.css";
 type MoreAppsProps = {
   /** Slug of the app rendering the strip; hides that app's own pill. */
   current?: string;
+  children?: ReactNode;
 };
 
-export function MoreAppsFooter({ current }: MoreAppsProps) {
+export function MoreAppsFooter({ current, children }: MoreAppsProps) {
   const hub = BUILDIO_APPS.find((app) => app.slug === "web");
   const pills = BUILDIO_APPS.filter(
     (app) => app.slug !== "web" && app.slug !== current,
@@ -64,6 +66,7 @@ export function MoreAppsFooter({ current }: MoreAppsProps) {
           ))}
         </ul>
       </nav>
+      {children}
     </motion.footer>
   );
 }
