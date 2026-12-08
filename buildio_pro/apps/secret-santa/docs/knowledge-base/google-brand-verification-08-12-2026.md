@@ -14,7 +14,13 @@ The public homepage explains Secret Santa's gift-exchange features and links to 
 
 The privacy policy describes the Google permissions (`openid`, `email`, `profile`), received identity fields, account-link and session storage, uses, service providers, sharing, retention, revocation, and removal requests. The current backend creates a room profile using the Google name and stores the Google account link in the auth component; it does not copy Google email or picture into the room profile. No backend permissions or auth behavior changed for this verification fix.
 
-These changes are local until the frontend is published. They improve the verification submission; Google decides approval.
+These changes improve the verification submission; Google decides approval.
+
+## Release status
+
+Published on 8 December 2026 from [commit f498dd3](https://github.com/varunteja007006/buildio/commit/f498dd394eca38fc9833abdf1acfc26e668f0143). The shared Convex backend was deployed to production `next-condor-138`, followed by the [Secret Santa frontend](https://secret-santa.buildio.pro). [Netlify deployment logs](https://app.netlify.com/projects/secret-santa-0/deploys/6b181a24d8e67222b96e9e8b). Hosted builds remain stopped.
+
+Validation passed: all 12 workspace builds, Secret Santa lint, Web typecheck, backend typecheck, and the offline guest/Google authorization test. Nine integration tests require a local Convex instance and were skipped. After deployment, the public homepage, privacy policy, terms, and rooms route returned HTTP 200; the homepage and privacy disclosures matched the new content, and the production backend rejected an invalid guest credential. A real Google account sign-in, reload, and sign-out check remains pending, along with the Google console branding settings and re-verification.
 
 ## Required account setup
 
