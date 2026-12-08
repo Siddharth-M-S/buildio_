@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { BUILDIO_APPS } from "@workspace/ui/apps";
+import { Github } from "@workspace/ui/components/animate-ui/components/community/brand-icons";
 
 import "./more-apps.css";
 
@@ -49,7 +50,16 @@ export function MoreAppsFooter({ current, children }: MoreAppsProps) {
         <ul className="buildio-more-apps-links">
           {pills.map((app) => (
             <li key={app.slug}>
-              <a href={app.url} target="_blank" rel="noopener noreferrer">
+              <a
+                href={app.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={
+                  app.note === "source"
+                    ? `${app.name} source code on GitHub`
+                    : undefined
+                }
+              >
                 {app.icon && (
                   <Image
                     src={app.icon}
@@ -60,7 +70,9 @@ export function MoreAppsFooter({ current, children }: MoreAppsProps) {
                   />
                 )}
                 {app.name}
-                {app.note === "source" && <small>Source</small>}
+                {app.note === "source" && (
+                  <Github size={16} aria-hidden="true" focusable="false" />
+                )}
               </a>
             </li>
           ))}
