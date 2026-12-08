@@ -2,7 +2,11 @@
 
 import { type LucideIcon, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { type ComponentProps, type ReactNode, useSyncExternalStore } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useSyncExternalStore,
+} from "react";
 
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -108,9 +112,10 @@ export function ThemePreference() {
           if (typeof value === "string") setTheme(value);
         }}
       >
-        {available.map(({ value, label }) => (
+        {available.map(({ value, label, Icon }) => (
           <label key={value} className="flex items-center gap-2 py-1 text-sm">
             <RadioGroupItem value={value} />
+            <Icon aria-hidden="true" className="size-4" />
             {label}
           </label>
         ))}

@@ -5,6 +5,7 @@ import { useConvexAuth } from "convex/react";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { RoomEntryStatus } from "@/components/room-entry-status";
 import { SignIn } from "@/components/sign-in";
 
 export default function RoomLayout({
@@ -16,11 +17,7 @@ export default function RoomLayout({
   const signedIn = (isAuthenticated || Boolean(userToken)) && user?.success;
 
   if (isLoading || ((isAuthenticated || userToken) && user === undefined)) {
-    return (
-      <div className="flex min-h-48 items-center justify-center text-muted-foreground">
-        Loading your profile…
-      </div>
-    );
+    return <RoomEntryStatus message="Loading your profile…" />;
   }
   if (!signedIn) {
     return (

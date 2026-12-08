@@ -15,7 +15,6 @@ import {
 } from "@workspace/ui/components/alert-dialog";
 import { Button } from "@workspace/ui/components/button";
 import {
-  Card,
   CardContent,
   CardDescription,
   CardHeader,
@@ -27,7 +26,6 @@ import { useParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { DrawBudgetControl } from "@/components/draw-budget-control";
 import { DrawScheduleControl } from "@/components/draw-schedule-control";
 
 export function DrawControl({
@@ -35,15 +33,11 @@ export function DrawControl({
   pendingParticipants,
   drawSchedule,
   drawScheduleError,
-  minBudget,
-  maxBudget,
 }: Readonly<{
   status: "lobby" | "drawn";
   pendingParticipants: number;
   drawSchedule?: { scheduledAt: number; timeZone: string };
   drawScheduleError?: string;
-  minBudget?: number;
-  maxBudget?: number;
 }>) {
   const params = useParams();
   const roomCode = params?.roomCode ?? "";
@@ -96,15 +90,15 @@ export function DrawControl({
   };
 
   return (
-    <Card className="border-primary/40 bg-primary/5">
-      <CardHeader>
+    <section className="min-w-0 flex flex-col gap-3 p-4">
+      <CardHeader className="gap-2 px-0">
         <CardTitle
           ref={drawHeading}
           tabIndex={-1}
           className="flex items-center gap-2 text-primary"
         >
           <Gift className="size-5" />
-          Host corner
+          Host controls
         </CardTitle>
         <CardDescription>
           {status === "drawn"
@@ -112,11 +106,11 @@ export function DrawControl({
               ? `${pendingParticipants} new ${
                   pendingParticipants === 1 ? "participant" : "participants"
                 } joined since the draw 🎲 redraw to match them in!`
-              : "Snow is settled ⛄️ Redraw unlocks when someone new joins; Reset reshuffles instead."
-            : "Everyone here? Time to shuffle the names! Everyone gets a secret recipient (never themselves 🤝)"}
+              : "Redraw unlocks when someone new joins. Reset clears the draw."
+            : "Ready? Give everyone a secret recipient."}
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-wrap gap-2">
+      <CardContent className="flex flex-wrap gap-2 px-0">
         <Button
           onClick={(event) => {
             if (status === "lobby") {
@@ -129,7 +123,7 @@ export function DrawControl({
           disabled={
             isSubmitting || (status === "drawn" && pendingParticipants === 0)
           }
-          className="cursor-pointer"
+          className="w-full cursor-pointer"
         >
           <Sparkles className="size-4" />
           {status === "drawn" ? "Redraw" : "Run the draw"}
@@ -200,7 +194,6 @@ export function DrawControl({
           isDrawing={isSubmitting}
         />
       )}
-      <DrawBudgetControl minBudget={minBudget} maxBudget={maxBudget} />
-    </Card>
+    </section>
   );
 }

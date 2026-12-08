@@ -2,17 +2,15 @@
 
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
-import { Button } from "@workspace/ui/components/button";
 import { useMutation, useQuery } from "convex/react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { DrawControl } from "@/components/draw-control";
 import { MyMatchCard } from "@/components/my-match-card";
 import { PairingReveal } from "@/components/pairing-reveal";
 import { Participants } from "@/components/participants";
-import { RecipientWishlist } from "@/components/recipient-wishlist";
+import { RoomControls } from "@/components/room-controls";
+import { RoomEntryStatus } from "@/components/room-entry-status";
 import { RoomHeader } from "@/components/room-header";
 import { SantaChat } from "@/components/santa-chat";
 import { WishlistEditor } from "@/components/wishlist-editor";
@@ -45,37 +43,6 @@ export default function RoomPage() {
       userToken={userToken}
       userId={user.id}
     />
-  );
-}
-
-function RoomEntryStatus({
-  message,
-  exitHref,
-  onRetry,
-}: {
-  message: string;
-  exitHref?: "/" | "/rooms";
-  onRetry?: () => void;
-}) {
-  return (
-    <div className="flex min-h-[calc(100vh-10rem)] flex-col items-center justify-center gap-4 p-4 text-center">
-      <p role="status">{message}</p>
-      <div className="flex gap-2">
-        {onRetry && <Button onClick={onRetry}>Retry</Button>}
-        {exitHref === "/" && (
-          <Button variant="outline" onClick={() => window.location.assign("/")}>
-            Back to home
-          </Button>
-        )}
-        {exitHref === "/rooms" && (
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link href="/rooms">Back to rooms</Link>}
-          />
-        )}
-      </div>
-    </div>
   );
 }
 
@@ -163,54 +130,56 @@ function RoomSession({
 
   return (
     <div className="flex min-h-[calc(100vh-10rem)] w-full flex-col gap-4 p-2 md:p-8">
-      <RoomHeader>
-        {isDrawn && assignmentId && myRecipientUsername && (
-          <SantaChat
-            key={assignmentId}
+      <div className="grid flex-1 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-4">
+          <RoomHeader>
+            {isDrawn && assignmentId && myRecipientUsername && (
+              <SantaChat
+                key={assignmentId}
+                roomCode={roomCode}
+                userToken={userToken}
+                assignmentId={assignmentId}
+                recipientName={myRecipientUsername}
+              />
+            )}
+          </RoomHeader>
+          {schedule && (
+            <p className="text-sm text-muted-foreground" role="status">
+              Draw scheduled for{" "}
+              <time dateTime={new Date(schedule.scheduledAt).toISOString()}>
+                {new Intl.DateTimeFormat(undefined, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                  timeZone: schedule.timeZone,
+                }).format(schedule.scheduledAt)}{" "}
+                ({schedule.timeZone.replaceAll("_", " ")})
+              </time>
+            </p>
+          )}
+
+          <RoomControls
+            isHost={isHost}
             roomCode={roomCode}
             userToken={userToken}
-            assignmentId={assignmentId}
-            recipientName={myRecipientUsername}
+            exchangeDate={gameState.room?.exchangeDate}
+            status={gameState.status}
+            pendingParticipants={gameState.pending_participants}
+            minBudget={gameState.min_budget}
+            maxBudget={gameState.max_budget}
+            drawSchedule={schedule}
+            drawScheduleError={gameState.drawScheduleError}
           />
-        )}
-      </RoomHeader>
-      {schedule && (
-        <p className="text-sm text-muted-foreground" role="status">
-          Draw scheduled for{" "}
-          <time dateTime={new Date(schedule.scheduledAt).toISOString()}>
-            {new Intl.DateTimeFormat(undefined, {
-              dateStyle: "medium",
-              timeStyle: "short",
-              timeZone: schedule.timeZone,
-            }).format(schedule.scheduledAt)}{" "}
-            ({schedule.timeZone.replaceAll("_", " ")})
-          </time>
-        </p>
-      )}
-
-      <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
-          {isHost ? (
-            <DrawControl
-              status={gameState?.status ?? "lobby"}
-              pendingParticipants={gameState?.pending_participants ?? 0}
-              minBudget={gameState?.min_budget}
-              maxBudget={gameState?.max_budget}
-              drawSchedule={schedule}
-              drawScheduleError={gameState.drawScheduleError}
+          <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2">
+            <MyMatchCard
+              key={assignmentId ?? "lobby"}
+              status={isDrawn ? "drawn" : "lobby"}
+              myRecipientUsername={myRecipientUsername}
             />
-          ) : null}
-          <MyMatchCard
-            status={isDrawn ? "drawn" : "lobby"}
-            myRecipientUsername={myRecipientUsername}
-          />
-          {isDrawn && myRecipientUsername ? (
-            <RecipientWishlist myRecipientUsername={myRecipientUsername} />
-          ) : null}
-          <WishlistEditor />
+            <WishlistEditor />
+          </div>
         </div>
 
-        <div className="space-y-4">
+        <aside className="min-w-0 space-y-4 xl:sticky xl:top-4">
           <Participants roomCode={roomCode} userToken={userToken} />
           {gameState.reveal && (
             <PairingReveal
@@ -220,7 +189,7 @@ function RoomSession({
               participants={gameState.participants}
             />
           )}
-        </div>
+        </aside>
       </div>
     </div>
   );

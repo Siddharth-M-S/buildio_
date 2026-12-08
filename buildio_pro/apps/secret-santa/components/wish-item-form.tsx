@@ -123,6 +123,7 @@ export function WishItemForm({
 
   return (
     <Dialog
+      animated
       open={open}
       onOpenChange={(nextOpen) => {
         if (isSaving) return;

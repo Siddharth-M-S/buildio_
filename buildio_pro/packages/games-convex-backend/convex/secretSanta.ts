@@ -151,6 +151,7 @@ export const getGameState = query({
         room_code: v.string(),
         ownerId: v.id("santa_guests"),
         hostId: v.id("santa_guests"),
+        exchangeDate: v.optional(v.string()),
         created_at: v.number(),
       }),
     ),
@@ -305,6 +306,7 @@ export const getGameState = query({
         room_code: room.room_code,
         ownerId: room.ownerId,
         hostId,
+        exchangeDate: room.exchangeDate,
         created_at: room.created_at,
       },
       status,
@@ -956,5 +958,32 @@ export const getWishlistOfRecipient = query({
     }
 
     return listWishlistItems(ctx, room._id, assignment.recipient_user_id);
+  },
+});
+
+// A date-only value keeps the exchange day consistent across time zones.
+export const setExchangeDate = mutation({
+  args: {
+    roomCode: v.string(),
+    userToken: v.string(),
+    exchangeDate: v.union(v.string(), v.null()),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { room } = await requireHost(ctx, args);
+    if (args.exchangeDate !== null) {
+      const date = new Date(`${args.exchangeDate}T00:00:00.000Z`);
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(args.exchangeDate) ||
+        !Number.isFinite(date.getTime()) ||
+        date.toISOString().slice(0, 10) !== args.exchangeDate
+      ) {
+        throw new Error("Choose a valid exchange date");
+      }
+    }
+    await ctx.db.patch(room._id, {
+      exchangeDate: args.exchangeDate ?? undefined,
+    });
+    return null;
   },
 });

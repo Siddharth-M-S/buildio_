@@ -39,6 +39,7 @@ export function ParticipantWishlistDialog({
 
   return (
     <Dialog
+      animated
       open={participant !== null}
       onOpenChange={(open) => !open && onClose()}
     >

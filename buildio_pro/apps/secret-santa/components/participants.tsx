@@ -5,12 +5,8 @@ import { getErrorMessage } from "@workspace/game-ui/lib/convex-errors";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card";
+import { AutoHeight } from "@workspace/ui/components/animate-ui/primitives/effects/auto-height";
+import { Card, CardContent, CardTitle } from "@workspace/ui/components/card";
 import { useMutation, useQuery } from "convex/react";
 import { Users } from "lucide-react";
 import { useState } from "react";
@@ -105,58 +101,69 @@ export function Participants({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-primary">
-          <Users className="size-5" />
+    <Card className="gap-0 py-0">
+      <div className="flex items-center gap-2 rounded-t-xl border-b bg-muted px-4 py-2">
+        <CardTitle className="flex w-full items-center gap-2 text-sm text-primary">
+          <Users className="size-4 shrink-0" />
           Around the tree
-          <span className="text-muted-foreground text-sm font-normal">
-            ({participants.length})
+          <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">
+            {participants.length}
           </span>
         </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-1.5">
-        {participants.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nobody yet — share the room code! 👋
-          </p>
-        ) : (
-          participants.map((participant) => {
-            const isHost = participant.user_id === hostId;
-            const canManage = isViewerHost && !isHost;
-            return (
-              <ParticipantCard
-                key={participant.user_id}
-                name={participant.username}
-                emojiId={participant.user_id}
-                emoji={participant.emoji}
-                online={onlineUsers?.has(participant.user_id)}
-                isHost={isHost}
-                actionsDisabled={transferring}
-                onViewWishlist={
-                  user?.success === true && participant.user_id !== user.id
-                    ? () => setWishlistParticipant(participant)
-                    : undefined
-                }
-                onTransferHost={
-                  canManage
-                    ? () =>
-                        handleTransfer(
-                          participant.user_id,
-                          participant.username,
-                        )
-                    : undefined
-                }
-                onKick={
-                  canManage && !participant.is_owner
-                    ? () =>
-                        handleKick(participant.user_id, participant.username)
-                    : undefined
-                }
-              />
-            );
-          })
-        )}
+      </div>
+      <CardContent className="px-4 py-0">
+        <AutoHeight
+          className="w-full"
+          deps={[participants.length]}
+          initial={false}
+        >
+          {participants.length === 0 ? (
+            <p className="py-2 text-sm text-muted-foreground">
+              Nobody yet — share the room code! 👋
+            </p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {participants.map((participant) => {
+                const isHost = participant.user_id === hostId;
+                const canManage = isViewerHost && !isHost;
+                return (
+                  <ParticipantCard
+                    key={participant.user_id}
+                    name={participant.username}
+                    emojiId={participant.user_id}
+                    emoji={participant.emoji}
+                    online={onlineUsers?.has(participant.user_id)}
+                    isHost={isHost}
+                    actionsDisabled={transferring}
+                    onViewWishlist={
+                      user?.success === true && participant.user_id !== user.id
+                        ? () => setWishlistParticipant(participant)
+                        : undefined
+                    }
+                    onTransferHost={
+                      canManage
+                        ? () =>
+                            handleTransfer(
+                              participant.user_id,
+                              participant.username,
+                            )
+                        : undefined
+                    }
+                    onKick={
+                      canManage && !participant.is_owner
+                        ? () =>
+                            handleKick(
+                              participant.user_id,
+                              participant.username,
+                            )
+                        : undefined
+                    }
+                  />
+                );
+              })}
+            </ul>
+          )}
+        </AutoHeight>
       </CardContent>
       <ParticipantWishlistDialog
         roomCode={roomCode}

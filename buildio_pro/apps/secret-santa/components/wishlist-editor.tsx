@@ -4,6 +4,7 @@ import { getErrorMessage } from "@workspace/game-ui/lib/convex-errors";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
+import { AutoHeight } from "@workspace/ui/components/animate-ui/primitives/effects/auto-height";
 import {
   Card,
   CardContent,
@@ -63,36 +64,38 @@ export function WishlistEditor() {
           }
         />
 
-        {items && items.length > 0 ? (
-          <ul className="space-y-2">
-            {items.map((item) => (
-              <WishItemRow
-                key={item._id}
-                item={item}
-                linkLabel="Link"
-                editAction={
-                  <WishItemForm
-                    item={item}
-                    onSave={(itemText, itemLink) =>
-                      updateWishItem({
-                        roomCode,
-                        userToken,
-                        itemId: item._id,
-                        itemText,
-                        itemLink,
-                      })
-                    }
-                  />
-                }
-                onRemove={handleRemove}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Nothing here yet — drop your first wish! 🌟
-          </p>
-        )}
+        <AutoHeight deps={[items?.length]}>
+          {items && items.length > 0 ? (
+            <ul className="space-y-2">
+              {items.map((item) => (
+                <WishItemRow
+                  key={item._id}
+                  item={item}
+                  linkLabel="Link"
+                  editAction={
+                    <WishItemForm
+                      item={item}
+                      onSave={(itemText, itemLink) =>
+                        updateWishItem({
+                          roomCode,
+                          userToken,
+                          itemId: item._id,
+                          itemText,
+                          itemLink,
+                        })
+                      }
+                    />
+                  }
+                  onRemove={handleRemove}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Nothing here yet — drop your first wish! 🌟
+            </p>
+          )}
+        </AutoHeight>
       </CardContent>
     </Card>
   );

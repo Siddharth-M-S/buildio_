@@ -27,14 +27,26 @@ export function ParticipantCard({
   onKick?: () => void;
 }>) {
   return (
-    <div className="flex w-full flex-row items-center justify-between gap-2 overflow-hidden rounded-xl border border-primary/25 bg-white px-2 py-1.5 shadow dark:bg-secondary">
+    <li className="flex w-full flex-row items-center justify-between gap-2 overflow-hidden py-2">
       <div className="flex min-w-0 flex-row items-center gap-2">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-lg">
+        <div
+          className={cn(
+            "flex size-7 shrink-0 items-center justify-center rounded-full border-2 bg-accent text-base",
+            online === true
+              ? "border-green-600 dark:border-green-400"
+              : online === false
+                ? "border-muted-foreground/40"
+                : "border-border",
+          )}
+          title={
+            online === undefined ? "Joined" : online ? "Online" : "Offline"
+          }
+        >
           {emoji ?? getEmojiForUserId(emojiId)}
         </div>
-        <div className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 items-center gap-1">
           <div className="flex min-w-0 items-center gap-1">
-            <p className="truncate overflow-hidden text-[0.75rem] text-ellipsis capitalize text-primary font-semibold">
+            <p className="truncate text-xs font-semibold capitalize text-primary">
               {name}
             </p>
             {isHost && (
@@ -47,41 +59,35 @@ export function ParticipantCard({
               </>
             )}
           </div>
-          <p
-            className={cn(
-              "text-xs",
-              online
-                ? "font-semibold text-green-700 dark:text-green-400"
-                : "text-muted-foreground",
-            )}
-          >
+          <span className="sr-only">
             {online === undefined ? "Joined" : online ? "Online" : "Offline"}
-          </p>
+          </span>
         </div>
       </div>
       {(onViewWishlist || onTransferHost || onKick) && (
         <div className="flex shrink-0 items-center gap-1">
           {onViewWishlist && (
             <Button
-              size="xs"
+              size="icon-xs"
               variant="outline"
               onClick={onViewWishlist}
               aria-haspopup="dialog"
               aria-label={`View ${name}'s wishlist`}
+              title="View wishlist"
             >
-              <Eye />
-              View wishlist
+              <Eye className="size-3.5" />
             </Button>
           )}
           {onTransferHost && (
             <Button
-              size="xs"
+              size="icon-xs"
               variant="outline"
               onClick={onTransferHost}
               disabled={actionsDisabled}
               aria-label={`Make ${name} host`}
+              title={`Make ${name} host`}
             >
-              Make host
+              <Crown className="size-3.5" />
             </Button>
           )}
           {onKick && (
@@ -98,6 +104,6 @@ export function ParticipantCard({
           )}
         </div>
       )}
-    </div>
+    </li>
   );
 }

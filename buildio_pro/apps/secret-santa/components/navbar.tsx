@@ -24,11 +24,11 @@ export function Navbar() {
 
   return (
     <SharedNavbar
-      className="flex w-full flex-wrap items-center justify-between gap-y-2 px-2 py-1 max-sm:[&>div]:flex-wrap max-sm:[&>div]:gap-1"
+      className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 px-2 py-1 [&>div]:min-h-11 [&>div]:w-full [&>div]:min-w-0 md:[&>div]:w-auto"
       right={
         <>
           {userToken && user?.success ? (
-            <div className="max-sm:[&>button]:mr-0">
+            <div className="min-w-0 [&>button]:mr-0">
               <UserCard
                 appearance={snowfallPreference}
                 avatarVariant="primary"
@@ -37,10 +37,12 @@ export function Navbar() {
           ) : (
             <AppearanceDialog>{snowfallPreference}</AppearanceDialog>
           )}
-          <MusicControl />
-          <SnowfallShortcut {...snowfallOptions} />
-          <ModeToggle />
-          <SignOut />
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2.5">
+            <MusicControl />
+            <SnowfallShortcut {...snowfallOptions} />
+            <ModeToggle />
+            <SignOut />
+          </div>
         </>
       }
       brand={

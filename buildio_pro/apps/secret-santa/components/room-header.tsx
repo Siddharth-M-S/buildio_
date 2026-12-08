@@ -26,18 +26,6 @@ export function RoomHeader({ children }: { children?: ReactNode }) {
     userToken ? { roomCode: roomCode as string, userToken } : "skip",
   );
 
-  const minBudget = gameState?.min_budget;
-  const maxBudget = gameState?.max_budget;
-
-  const budgetLabel =
-    minBudget && maxBudget
-      ? `Gift budget: ${minBudget}–${maxBudget}`
-      : maxBudget
-        ? `Up to ${maxBudget}`
-        : minBudget
-          ? `From ${minBudget}`
-          : null;
-
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-2">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -53,14 +41,6 @@ export function RoomHeader({ children }: { children?: ReactNode }) {
           />
           <span className="wrap-anywhere">{gameState?.room?.room_name}</span>
         </div>
-        {budgetLabel ? (
-          <Badge
-            variant="secondary"
-            className="p-1.5 text-secondary-foreground"
-          >
-            🎁 {budgetLabel}
-          </Badge>
-        ) : null}
         {gameState?.status === "drawn" && (
           <Badge
             variant="secondary"

@@ -1,9 +1,15 @@
 import billezyIcon from "./app-icons/billezy.png";
 import bookIcon from "./app-icons/book.png";
+import cortexIcon from "./app-icons/cortex-ai.png";
 import e2ePmsIcon from "./app-icons/e2e-pms.png";
+import eggsyIcon from "./app-icons/eggsy.png";
+import expenseTrackerIcon from "./app-icons/expense-tracker.png";
+import housieIcon from "./app-icons/housie-game.png";
 import mealCardFinderIcon from "./app-icons/meal-card-finder.png";
 import pokerPlannerIcon from "./app-icons/poker-planner.png";
 import portfolioIcon from "./app-icons/portfolio.png";
+import scribbleIcon from "./app-icons/scribble.png";
+import secretSantaIcon from "./app-icons/secret-santa.png";
 import webIcon from "./app-icons/web.png";
 
 export type BuildioApp = {
@@ -33,12 +39,14 @@ export const BUILDIO_APPS: BuildioApp[] = [
   {
     // Temporary URL, custom domain pending.
     slug: "housie-game",
+    icon: housieIcon,
     name: "Housie",
     url: "https://housie-picker.netlify.app",
     description: "Tambola number caller for game night",
   },
   {
     slug: "secret-santa",
+    icon: secretSantaIcon,
     name: "Secret Santa",
     url: "https://secret-santa.buildio.pro",
     description: "Gift exchange rooms with wishlists",
@@ -73,6 +81,7 @@ export const BUILDIO_APPS: BuildioApp[] = [
   },
   {
     slug: "scribble",
+    icon: scribbleIcon,
     name: "Scribble",
     url: "https://scribble.buildio.pro",
     description: "Draw and guess together in realtime",
@@ -88,6 +97,7 @@ export const BUILDIO_APPS: BuildioApp[] = [
   {
     slug: "cortex-ai",
     name: "Cortex",
+    icon: cortexIcon,
     url: "https://github.com/varunteja007006/buildio/tree/main/buildio_pro/apps/cortex-ai",
     note: "source",
     description: "AI chat with your documents",
@@ -95,6 +105,7 @@ export const BUILDIO_APPS: BuildioApp[] = [
   {
     slug: "expense-tracker",
     name: "Expense Tracker",
+    icon: expenseTrackerIcon,
     url: "https://github.com/varunteja007006/buildio/tree/main/buildio_pro/apps/expense-tracker",
     note: "source",
     description: "Expenses, budgets and insights",
@@ -102,6 +113,7 @@ export const BUILDIO_APPS: BuildioApp[] = [
   {
     slug: "eggsy",
     name: "Eggsy",
+    icon: eggsyIcon,
     url: "https://github.com/varunteja007006/buildio/tree/main/buildio_pro/apps/eggsy",
     note: "source",
     description: "Android kitchen companion app",

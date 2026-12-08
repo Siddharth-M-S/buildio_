@@ -1,17 +1,15 @@
 "use client";
 
-import { getErrorMessage } from "@workspace/game-ui/lib/convex-errors";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
-import { Button } from "@workspace/ui/components/button";
-import { CardContent } from "@workspace/ui/components/card";
-import { Input } from "@workspace/ui/components/input";
+import { Slider } from "@workspace/ui/components/slider";
 import { useMutation } from "convex/react";
 import { PiggyBank } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useCallback, useEffect, useState } from "react";
 
+import { AutosaveStatus } from "@/components/autosave-status";
+import { useAutosave } from "@/hooks/use-autosave";
 import { MAX_BUDGET_VALUE } from "@/lib/utils";
 
 export function DrawBudgetControl({
@@ -22,79 +20,85 @@ export function DrawBudgetControl({
   const roomCode = params?.roomCode ?? "";
   const { userToken } = useUserStore();
   const setBudget = useMutation(api.secretSanta.setBudget);
-  const [minInput, setMinInput] = useState(
-    minBudget === undefined ? "" : String(minBudget),
+  const persist = useCallback(
+    async ([minBudget, maxBudget]: [number, number]) => {
+      if (
+        ![minBudget, maxBudget].every(
+          (value) =>
+            Number.isFinite(value) && value >= 0 && value <= MAX_BUDGET_VALUE,
+        ) ||
+        minBudget > maxBudget
+      ) {
+        throw new Error("Choose a valid gift budget range");
+      }
+      await setBudget({
+        roomCode: roomCode as string,
+        userToken,
+        minBudget,
+        maxBudget,
+      });
+    },
+    [roomCode, setBudget, userToken],
   );
-  const [maxInput, setMaxInput] = useState(
-    maxBudget === undefined ? "" : String(maxBudget),
+  const autosave = useAutosave<[number, number]>(
+    [minBudget ?? 0, maxBudget ?? 0],
+    persist,
+    "Failed to save the budget",
+  );
+  const [minValue, maxValue] = autosave.draft;
+  const [sliderMax, setSliderMax] = useState(() =>
+    Math.min(
+      MAX_BUDGET_VALUE,
+      Math.max(
+        10_000,
+        Math.ceil(Math.max(minBudget ?? 0, maxBudget ?? 0) / 10_000) * 10_000,
+      ),
+    ),
   );
 
   useEffect(() => {
-    setMinInput(minBudget === undefined ? "" : String(minBudget));
-  }, [minBudget]);
-  useEffect(() => {
-    setMaxInput(maxBudget === undefined ? "" : String(maxBudget));
-  }, [maxBudget]);
-
-  const handleSaveBudget = async () => {
-    // Empty inputs count as 0 so clearing still works; the server validates too.
-    const minBudget = Number(minInput) || 0;
-    const maxBudget = Number(maxInput) || 0;
-    for (const value of [minBudget, maxBudget]) {
-      if (value < 0 || !Number.isFinite(value)) {
-        toast.error("Budget values can't be negative");
-        return;
-      }
-      if (value > MAX_BUDGET_VALUE) {
-        toast.error("Budget values are capped at 100,000,000");
-        return;
-      }
-    }
-    if (minBudget > maxBudget) {
-      toast.error("Minimum budget can't be higher than the maximum");
-      return;
-    }
-    try {
-      await setBudget({ roomCode: roomCode as string, userToken, minBudget, maxBudget });
-      toast.success("Gift budget saved 🎁");
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Failed to save the budget"));
-      console.error(error);
-    }
-  };
+    setSliderMax((current) =>
+      Math.min(
+        MAX_BUDGET_VALUE,
+        Math.max(current, minBudget ?? 0, maxBudget ?? 0),
+      ),
+    );
+  }, [minBudget, maxBudget]);
 
   return (
-    <CardContent className="flex flex-wrap items-end gap-2 border-t border-primary/10 pt-4">
-      <div className="w-28 space-y-1">
-        <Input
-          type="number"
-          min={0}
-          inputMode="numeric"
-          placeholder="Min"
-          aria-label="Minimum gift budget"
-          value={minInput}
-          onChange={(event) => setMinInput(event.target.value)}
-        />
-      </div>
-      <div className="w-28 space-y-1">
-        <Input
-          type="number"
-          min={0}
-          inputMode="numeric"
-          placeholder="Max"
-          aria-label="Maximum gift budget"
-          value={maxInput}
-          onChange={(event) => setMaxInput(event.target.value)}
-        />
-      </div>
-      <Button
-        variant="outline"
-        onClick={handleSaveBudget}
-        className="cursor-pointer"
+    <section className="min-w-0 flex flex-col gap-3 p-4">
+      <h2
+        id="gift-budget-heading"
+        className="flex items-center gap-2 text-sm font-semibold text-primary"
       >
-        <PiggyBank className="size-4" />
-        Save budget
-      </Button>
-    </CardContent>
+        <PiggyBank className="size-4" /> Gift budget
+      </h2>
+      <div className="flex flex-wrap gap-x-4 text-sm">
+        <span>Minimum: {minValue.toLocaleString()}</span>
+        <span>Maximum: {maxValue.toLocaleString()}</span>
+      </div>
+      <div className="space-y-2">
+        <Slider
+          aria-labelledby="gift-budget-heading"
+          min={0}
+          max={sliderMax}
+          step={100}
+          value={autosave.draft}
+          onValueChange={(values) =>
+            autosave.update(values as [number, number])
+          }
+        />
+        <div
+          className="flex justify-between text-xs text-muted-foreground"
+          aria-hidden="true"
+        >
+          <span>0</span>
+          <span>{sliderMax.toLocaleString()}</span>
+        </div>
+      </div>
+      <div className="mt-auto border-t border-primary/10 pt-3">
+        <AutosaveStatus {...autosave} onRetry={() => void autosave.save()} />
+      </div>
+    </section>
   );
 }

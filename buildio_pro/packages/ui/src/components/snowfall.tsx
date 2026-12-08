@@ -10,10 +10,7 @@ import {
 } from "react";
 
 import { Button } from "@workspace/ui/components/button";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@workspace/ui/components/native-select";
+import { Switch } from "@workspace/ui/components/switch";
 import {
   isSnowfallSeason,
   millisecondsUntilLocalMidnight,
@@ -111,6 +108,14 @@ function useSeason(startDay: SnowfallStartDay) {
   );
 }
 
+function useReducedMotion() {
+  return useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(reducedMotionQuery).matches,
+    () => false,
+  );
+}
+
 const layers = [
   { count: 10, size: 4, speed: 26, drift: 18, glyph: "•" },
   { count: 8, size: 7, speed: 18, drift: 28, glyph: "•" },
@@ -185,28 +190,38 @@ export function SnowfallBackground({
 
 export function SnowfallPreference({ storageKey, startDay }: SnowfallProps) {
   const preference = usePreference(storageKey);
-  const selectId = useId();
+  const inSeason = useSeason(startDay);
+  const reducedMotion = useReducedMotion();
+  const switchId = useId();
+  const active =
+    !reducedMotion &&
+    (preference === "on" || (preference === "seasonal" && inSeason));
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-      <label htmlFor={selectId}>Snowfall</label>
-      <NativeSelect
-        id={selectId}
-        size="sm"
-        value={preference}
-        onChange={(event) =>
-          writePreference(
-            storageKey,
-            parsePreference(event.currentTarget.value),
-          )
+    <div className="flex items-center justify-between gap-4 text-sm">
+      <div className="space-y-1">
+        <label htmlFor={switchId} className="flex items-center gap-2">
+          <Snowflake aria-hidden="true" className="size-4" />
+          Snowfall
+        </label>
+        {reducedMotion && (
+          <p
+            id={`${switchId}-description`}
+            className="text-xs text-muted-foreground"
+          >
+            Off while reduced motion is enabled.
+          </p>
+        )}
+      </div>
+      <Switch
+        id={switchId}
+        checked={active}
+        disabled={reducedMotion}
+        aria-describedby={reducedMotion ? `${switchId}-description` : undefined}
+        onCheckedChange={(checked) =>
+          writePreference(storageKey, checked ? "on" : "off")
         }
-      >
-        <NativeSelectOption value="seasonal">
-          Seasonal (Dec {startDay}–31)
-        </NativeSelectOption>
-        <NativeSelectOption value="on">On</NativeSelectOption>
-        <NativeSelectOption value="off">Off</NativeSelectOption>
-      </NativeSelect>
+      />
     </div>
   );
 }
@@ -214,11 +229,7 @@ export function SnowfallPreference({ storageKey, startDay }: SnowfallProps) {
 export function SnowfallShortcut({ storageKey, startDay }: SnowfallProps) {
   const preference = usePreference(storageKey);
   const inSeason = useSeason(startDay);
-  const reducedMotion = useSyncExternalStore(
-    subscribeToReducedMotion,
-    () => window.matchMedia(reducedMotionQuery).matches,
-    () => false,
-  );
+  const reducedMotion = useReducedMotion();
 
   if (!inSeason) return null;
 

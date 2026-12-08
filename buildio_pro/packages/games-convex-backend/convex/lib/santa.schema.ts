@@ -23,6 +23,7 @@ export const santaTables = {
     ownerId: v.id("santa_guests"),
     santaHostId: v.optional(v.id("santa_guests")),
     santaRevealVersion: v.optional(v.number()),
+    exchangeDate: v.optional(v.string()),
   })
     .index("by_room_code", ["room_code"])
     .index("by_owner_and_created_at", ["ownerId", "created_at"]),
