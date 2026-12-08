@@ -18,27 +18,6 @@ export default function Page() {
         <CreateGroupForm />
 
         <RecentGroups />
-
-        <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3 text-center">
-          <div className="rounded-lg border p-3">
-            <p className="font-medium">Free &amp; easy</p>
-            <p className="text-muted-foreground text-sm">
-              No sign-up. No download.
-            </p>
-          </div>
-          <div className="rounded-lg border p-3">
-            <p className="font-medium">Partial expenses</p>
-            <p className="text-muted-foreground text-sm">
-              Not everyone joined every expense? No problem.
-            </p>
-          </div>
-          <div className="rounded-lg border p-3">
-            <p className="font-medium">Share the result</p>
-            <p className="text-muted-foreground text-sm">
-              Send the link. Everyone sees the settlement live.
-            </p>
-          </div>
-        </div>
       </div>
     </main>
   );
