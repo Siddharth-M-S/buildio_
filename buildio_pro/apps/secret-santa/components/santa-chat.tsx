@@ -98,7 +98,10 @@ export function SantaChat({
       <SheetTrigger
         ref={trigger}
         render={
-          <Button className="relative self-end rounded-full shadow-lg lg:fixed lg:right-[max(1rem,env(safe-area-inset-right))] lg:bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:z-40" />
+          <Button
+            size="sm"
+            className="relative h-9 lg:fixed lg:right-[max(1rem,env(safe-area-inset-right))] lg:bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:z-40 lg:rounded-full lg:shadow-lg"
+          />
         }
       >
         <MessageCircleIcon aria-hidden="true" />

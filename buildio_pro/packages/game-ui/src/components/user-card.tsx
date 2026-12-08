@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from "@workspace/ui/components/dialog";
 import { ThemePreference } from "@workspace/ui/components/theme-toggle";
+import { cn } from "@workspace/ui/lib/utils";
 import { useRef, useState, type ReactNode } from "react";
 
 import { useUserStore } from "../lib/store/user.store";
@@ -29,12 +30,14 @@ export function UserCard({
   roomNoun = "room",
   showRole = false,
   appearance,
+  avatarVariant = "default",
 }: Readonly<{
   /** Where the profile emoji shows up, e.g. "poker room". */
   roomNoun?: string;
   /** Show the shared occupational role picker. */
   showRole?: boolean;
   appearance?: ReactNode;
+  avatarVariant?: "default" | "primary";
 }>) {
   const { userToken, user } = useUserStore();
   const { enabled: clickEffectsAvailable } = useClickEffect();
@@ -46,16 +49,28 @@ export function UserCard({
 
   const sections = clickEffectsAvailable ? SECTIONS : SECTIONS.slice(0, 2);
   const activeSection = sections.includes(section) ? section : "Profile";
+  const primaryAvatar = avatarVariant === "primary";
 
   return (
     <Dialog onOpenChange={(open) => open && setSection("Profile")}>
       <DialogTrigger
         ref={triggerRef}
-        className="mr-5 flex min-w-0 cursor-pointer flex-row items-center gap-2 rounded-full border border-border px-2.5 py-1 transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-popup-open:bg-accent"
+        className={cn(
+          "mr-5 flex min-w-0 cursor-pointer flex-row items-center gap-2 rounded-full border border-border transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-popup-open:bg-accent",
+          primaryAvatar ? "pe-2.5" : "px-2.5 py-1",
+        )}
         aria-label="Profile settings"
       >
-        <Avatar className="text-primary">
-          <AvatarFallback className={user.emoji ? "text-xl" : undefined}>
+        <Avatar
+          className="text-primary"
+          size={primaryAvatar ? "lg" : "default"}
+        >
+          <AvatarFallback
+            className={cn(
+              primaryAvatar && "bg-primary font-bold text-primary-foreground",
+              user.emoji && "text-xl",
+            )}
+          >
             {user.emoji ?? user.username.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>

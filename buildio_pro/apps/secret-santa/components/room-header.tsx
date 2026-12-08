@@ -8,14 +8,14 @@ import { Badge } from "@workspace/ui/components/badge";
 import { useQuery } from "convex/react";
 import { Copy } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 
 import {
   SnowflakeIcon,
   type SnowflakeIconHandle,
 } from "@/components/snowflake-icon";
 
-export function RoomHeader() {
+export function RoomHeader({ children }: { children?: ReactNode }) {
   const params = useParams();
   const roomCode = params?.roomCode ?? "";
   const { userToken } = useUserStore();
@@ -70,17 +70,19 @@ export function RoomHeader() {
           </Badge>
         )}
       </div>
-      <div className="flex flex-row items-center justify-end gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <CopyBtn
           text={roomCode as string}
-          size={"sm"}
+          size="sm"
           variant="outline"
+          className="h-9 cursor-pointer"
           tooltipText="Copy room code to share"
         >
           <Copy />
-          Copy room code
+          Copy code
         </CopyBtn>
-        <ShareBtn size={"icon-sm"} variant="outline" />
+        <ShareBtn size="icon" variant="outline" aria-label="Copy share link" />
+        {children}
       </div>
     </div>
   );

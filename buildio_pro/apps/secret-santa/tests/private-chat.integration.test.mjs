@@ -174,8 +174,8 @@ test(
     await outbox.waitFor(([row]) => row?.reaction === "👍");
     await react(santaChat, message.id, "👍");
     assert.deepEqual(await unread(recipientChat, "mySanta"), unreadOne);
-    await react(santaChat, message.id, "🎁");
-    await outbox.waitFor(([row]) => row?.reaction === "🎁");
+    await react(santaChat, message.id, "🎄");
+    await outbox.waitFor(([row]) => row?.reaction === "🎄");
     await react(santaChat, message.id, null);
     await outbox.waitFor(
       ([row]) => row?.id === message.id && row.reaction === undefined,

@@ -2,7 +2,6 @@
 
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
-import { santaChatReactions } from "@workspace/games-convex-backend/convex/lib/santaChatReaction";
 import {
   Bubble,
   BubbleContent,
@@ -26,21 +25,20 @@ import { useMutation, usePaginatedQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useEffect, useState } from "react";
 
+import {
+  type ChatReaction,
+  reactionLabels,
+  SantaReactionPicker,
+} from "./santa-reaction-picker";
+
 export type ChatProps = {
   roomCode: string;
   userToken: string;
   assignmentId: Id<"santa_room_assignments">;
 };
-type ChatReaction = (typeof santaChatReactions)[number];
 export type ChatView = "mySanta" | "myMatch";
 
 const PAGE_SIZE = 20;
-const reactionLabels: Record<ChatReaction, string> = {
-  "👍": "Thumbs up",
-  "❤️": "Heart",
-  "👀": "Eyes",
-  "🎁": "Gift",
-};
 
 export function chatError(error: unknown, fallback: string) {
   return error instanceof ConvexError && typeof error.data === "string"
@@ -177,40 +175,23 @@ export function ChatHistory({
                             </BubbleReactions>
                           )}
                         </Bubble>
-                        <MessageFooter>
+                        <MessageFooter className="gap-2">
                           <time dateTime={date.toISOString()}>
                             {date.toLocaleString(undefined, {
                               dateStyle: "medium",
                               timeStyle: "short",
                             })}
                           </time>
+                          {!outgoing && (
+                            <SantaReactionPicker
+                              currentReaction={message.reaction}
+                              pending={reacting}
+                              onSelect={(reaction) =>
+                                void react(message.id, reaction)
+                              }
+                            />
+                          )}
                         </MessageFooter>
-                        {!outgoing && (
-                          <div className="flex flex-wrap gap-1">
-                            {santaChatReactions.map((reaction) => {
-                              const selected = message.reaction === reaction;
-                              return (
-                                <Button
-                                  key={reaction}
-                                  type="button"
-                                  variant={selected ? "outline" : "ghost"}
-                                  size="icon-sm"
-                                  aria-label={`React with ${reactionLabels[reaction]}`}
-                                  aria-pressed={selected}
-                                  aria-disabled={reacting}
-                                  onClick={() =>
-                                    void react(
-                                      message.id,
-                                      selected ? null : reaction,
-                                    )
-                                  }
-                                >
-                                  <span aria-hidden="true">{reaction}</span>
-                                </Button>
-                              );
-                            })}
-                          </div>
-                        )}
                       </MessageContent>
                     </Message>
                   </MessageScrollerItem>

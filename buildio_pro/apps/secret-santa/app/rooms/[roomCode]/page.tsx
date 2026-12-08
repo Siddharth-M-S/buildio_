@@ -162,17 +162,18 @@ function RoomSession({
   const schedule = gameState.drawSchedule;
 
   return (
-    <div className="flex w-full flex-col gap-4 space-y-4 p-2 md:p-8 min-h-[calc(100vh-10rem)]">
-      <RoomHeader />
-      {isDrawn && assignmentId && myRecipientUsername && (
-        <SantaChat
-          key={assignmentId}
-          roomCode={roomCode}
-          userToken={userToken}
-          assignmentId={assignmentId}
-          recipientName={myRecipientUsername}
-        />
-      )}
+    <div className="flex min-h-[calc(100vh-10rem)] w-full flex-col gap-4 p-2 md:p-8">
+      <RoomHeader>
+        {isDrawn && assignmentId && myRecipientUsername && (
+          <SantaChat
+            key={assignmentId}
+            roomCode={roomCode}
+            userToken={userToken}
+            assignmentId={assignmentId}
+            recipientName={myRecipientUsername}
+          />
+        )}
+      </RoomHeader>
       {schedule && (
         <p className="text-sm text-muted-foreground" role="status">
           Draw scheduled for{" "}

@@ -29,7 +29,10 @@ export function Navbar() {
         <>
           {userToken && user?.success ? (
             <div className="max-sm:[&>button]:mr-0">
-              <UserCard appearance={snowfallPreference} />
+              <UserCard
+                appearance={snowfallPreference}
+                avatarVariant="primary"
+              />
             </div>
           ) : (
             <AppearanceDialog>{snowfallPreference}</AppearanceDialog>
