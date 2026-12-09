@@ -74,6 +74,7 @@ export const santaTables = {
     .index("by_created_at", ["created_at"]),
 
   santa_room_messages: defineTable({
+    from_santa: v.optional(v.boolean()),
     assignment_id: v.id("santa_room_assignments"),
     message: v.string(),
     created_at: v.number(),

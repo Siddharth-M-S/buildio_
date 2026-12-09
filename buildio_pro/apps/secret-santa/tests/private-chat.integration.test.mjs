@@ -63,8 +63,12 @@ test(
     const join = (user) =>
       client.mutation(api.rooms.joinRoom, { ...args(user), app: "santa" });
     const draw = (user) => client.mutation(api.secretSanta.runDraw, args(user));
-    const send = (credentials, message) =>
-      client.mutation(api.santaChat.sendMessage, { ...credentials, message });
+    const send = (credentials, message, view) =>
+      client.mutation(api.santaChat.sendMessage, {
+        ...credentials,
+        message,
+        view,
+      });
     const react = (credentials, messageId, reaction) =>
       client.mutation(api.santaChat.setReaction, {
         ...credentials,
@@ -153,9 +157,15 @@ test(
       (page) => page[0]?.text === "A small hint",
     );
     assert.deepEqual(await outbox.waitFor((page) => page.length === 1), [
-      message,
+      { ...message, outgoing: true },
     ]);
-    assert.deepEqual(Object.keys(message).sort(), ["createdAt", "id", "text"]);
+    assert.deepEqual(Object.keys(message).sort(), [
+      "createdAt",
+      "id",
+      "outgoing",
+      "text",
+    ]);
+    assert.equal(message.outgoing, false);
     const unreadOne = { count: 1, latest: 1 };
     assert.equal((await unread(recipientChat, "mySanta")).count, 0);
     assert.equal((await unread(forged, "myMatch")).count, 0);
@@ -209,7 +219,7 @@ test(
       ...listArgs(recipientChat, "mySanta", 1),
       paginationOpts: { numItems: 1, cursor: newest.continueCursor },
     });
-    assert.deepEqual(older.page, [message]);
+    assert.deepEqual(older.page, [{ ...message, outgoing: true }]);
     for (const text of ["Third", "Fourth", "Fifth"])
       await send(recipientChat, text);
     await assert.rejects(send(recipientChat, "Too fast"), /moment/);
@@ -242,6 +252,25 @@ test(
     const lateChat = await fresh(late);
     await send(lateChat, "New draw");
     assert.equal((await list(lateChat, "mySanta")).page[0].text, "New draw");
+    const freshSnapshots = new Map(
+      await Promise.all(players.map(async (user) => [user, await state(user)])),
+    );
+    const lateSanta = players.find(
+      (user) => freshSnapshots.get(user).my_recipient.user_id === late.userId,
+    );
+    assert.ok(lateSanta);
+    const lateSantaChat = await fresh(lateSanta);
+    await send(lateSantaChat, "A reply from your Santa", "myMatch");
+    const [reply] = (await list(lateChat, "mySanta")).page;
+    assert.equal(reply.text, "A reply from your Santa");
+    assert.equal(reply.outgoing, false);
+    assert.deepEqual((await list(lateSantaChat, "myMatch")).page[0], {
+      ...reply,
+      outgoing: true,
+    });
+    assert.deepEqual(await unread(lateChat, "mySanta"), unreadOne);
+    assert.deepEqual((await list(lateChat, "myMatch")).page, []);
+    await assert.rejects(send(outsider, "Old reply", "myMatch"), /unavailable/);
     await client.mutation(api.secretSanta.resetDraw, args(guest));
     assert.deepEqual((await list(lateChat, "mySanta")).page, []);
     await assert.rejects(send(lateChat, "After reset"), /unavailable/);

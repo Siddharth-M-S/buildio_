@@ -29,8 +29,8 @@ import {
 } from "./santa-chat-history";
 
 const chatTabs = [
-  { value: "mySanta", label: "Message my Santa" },
-  { value: "myMatch", label: "My match" },
+  { value: "mySanta", label: "My Secret Santa" },
+  { value: "myMatch", label: "My Recipient" },
 ] as const;
 
 function UnreadBadge({
@@ -57,7 +57,8 @@ export function SantaChat({
 }: ChatProps & { recipientName: string }) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<ChatView>("mySanta");
-  const [draft, setDraft] = useState("");
+  const [drafts, setDrafts] = useState({ mySanta: "", myMatch: "" });
+  const draft = drafts[view];
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const trigger = useRef<HTMLButtonElement>(null);
@@ -75,8 +76,8 @@ export function SantaChat({
     setSending(true);
     setError("");
     try {
-      await sendMessage({ ...props, message: draft });
-      setDraft("");
+      await sendMessage({ ...props, message: draft, view });
+      setDrafts((current) => ({ ...current, [view]: "" }));
     } catch (error) {
       setError(chatError(error, "Could not send your message. Try again."));
     } finally {
@@ -120,7 +121,11 @@ export function SantaChat({
           <Tabs
             value={view}
             onValueChange={(nextView) => {
-              if (nextView === "mySanta" || nextView === "myMatch") {
+              if (
+                !sending &&
+                (nextView === "mySanta" || nextView === "myMatch")
+              ) {
+                setError("");
                 composing.current = false;
                 setView(nextView);
               }
@@ -135,6 +140,7 @@ export function SantaChat({
                 <TabsTrigger
                   key={value}
                   value={value}
+                  disabled={sending}
                   className="group/chat-tab h-auto min-h-10 whitespace-normal data-active:bg-primary data-active:font-semibold data-active:text-primary-foreground dark:data-active:bg-primary dark:data-active:text-primary-foreground"
                 >
                   <CheckIcon
@@ -155,15 +161,10 @@ export function SantaChat({
               className="flex min-h-0 flex-col"
             >
               <p className="px-4 pb-3 text-sm wrap-anywhere">
-                {view === "mySanta" ? "Messaging " : "Messages from "}
+                Messaging
                 <strong>
                   {view === "mySanta" ? "your Secret Santa" : recipientName}
                 </strong>
-                {view === "myMatch" && (
-                  <span className="mt-1 block text-muted-foreground">
-                    You can reply with emoji reactions.
-                  </span>
-                )}
               </p>
               <ChatHistory
                 {...props}
@@ -172,58 +173,60 @@ export function SantaChat({
                   activeUnread?.count ? activeUnread.latest : undefined
                 }
               />
-              {view === "mySanta" && (
-                <form
-                  className="shrink-0 space-y-2 border-t p-4"
-                  onSubmit={send}
-                >
-                  <Textarea
-                    aria-label="Message to your Secret Santa"
-                    aria-describedby={shortcutHintId}
-                    enterKeyHint="send"
-                    placeholder="Write a message…"
-                    value={draft}
-                    maxLength={SANTA_CHAT_MESSAGE_LIMIT}
-                    readOnly={sending}
-                    onChange={(event) => setDraft(event.target.value)}
-                    onCompositionStart={() => {
-                      composing.current = true;
-                    }}
-                    onCompositionEnd={() => {
-                      composing.current = false;
-                    }}
-                    onKeyDown={(event) => {
-                      if (
-                        event.key !== "Enter" ||
-                        event.shiftKey ||
-                        composing.current ||
-                        event.nativeEvent.isComposing
-                      )
-                        return;
-                      event.preventDefault();
-                      if (!event.repeat)
-                        event.currentTarget.form?.requestSubmit();
-                    }}
-                    className="max-h-[25dvh] resize-none"
-                  />
-                  {error && (
-                    <p role="alert" className="text-sm text-destructive">
-                      {error}
-                    </p>
-                  )}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p
-                      id={shortcutHintId}
-                      className="text-xs text-muted-foreground"
-                    >
-                      Enter to send · Shift+Enter for a new line
-                    </p>
-                    <Button disabled={sending || !draft.trim()} type="submit">
-                      {sending ? "Sending…" : "Send"}
-                    </Button>
-                  </div>
-                </form>
-              )}
+              <form className="shrink-0 space-y-2 border-t p-4" onSubmit={send}>
+                <Textarea
+                  aria-label={
+                    view === "mySanta"
+                      ? "Message to your Secret Santa"
+                      : "Message to your recipient"
+                  }
+                  aria-describedby={shortcutHintId}
+                  enterKeyHint="send"
+                  placeholder="Write a message…"
+                  value={draft}
+                  maxLength={SANTA_CHAT_MESSAGE_LIMIT}
+                  readOnly={sending}
+                  onChange={(event) => {
+                    const text = event.target.value;
+                    setDrafts((current) => ({ ...current, [view]: text }));
+                  }}
+                  onCompositionStart={() => {
+                    composing.current = true;
+                  }}
+                  onCompositionEnd={() => {
+                    composing.current = false;
+                  }}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key !== "Enter" ||
+                      event.shiftKey ||
+                      composing.current ||
+                      event.nativeEvent.isComposing
+                    )
+                      return;
+                    event.preventDefault();
+                    if (!event.repeat)
+                      event.currentTarget.form?.requestSubmit();
+                  }}
+                  className="max-h-[25dvh] resize-none"
+                />
+                {error && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {error}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p
+                    id={shortcutHintId}
+                    className="text-xs text-muted-foreground"
+                  >
+                    Enter to send · Shift+Enter for a new line
+                  </p>
+                  <Button disabled={sending || !draft.trim()} type="submit">
+                    {sending ? "Sending…" : "Send"}
+                  </Button>
+                </div>
+              </form>
             </TabsContent>
           </Tabs>
         )}

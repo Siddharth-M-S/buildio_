@@ -143,6 +143,7 @@ export const listMessages = query({
       text: v.string(),
       createdAt: v.number(),
       reaction: v.optional(santaChatReaction),
+      outgoing: v.boolean(),
     }),
   ),
   handler: async (ctx, args) => {
@@ -176,19 +177,21 @@ export const listMessages = query({
         text: message.message,
         createdAt: message.created_at,
         reaction: message.reaction,
+        outgoing: (message.from_santa ?? false) === (args.view === "myMatch"),
       })),
     };
   },
 });
 
 export const sendMessage = mutation({
-  args: { ...chatArgs, message: v.string() },
+  args: { ...chatArgs, message: v.string(), view: v.optional(chatView) },
   returns: v.null(),
   handler: async (ctx, args) => {
+    const fromSanta = args.view === "myMatch";
     const thread = await getThread(
       ctx,
       await getChatAccess(ctx, args),
-      "mySanta",
+      fromSanta ? "myMatch" : "mySanta",
     );
     if (!thread) throw new ConvexError("This Santa chat is unavailable");
 
@@ -209,17 +212,21 @@ export const sendMessage = mutation({
       )
       .take(SEND_BURST);
     if (recent.length >= SEND_BURST) {
-      throw new ConvexError("Give your Santa a moment before sending again");
+      throw new ConvexError(
+        "Give the conversation a moment before sending again",
+      );
     }
 
     await ctx.db.insert("santa_room_messages", {
       assignment_id: thread._id,
       message,
       created_at: now,
+      from_santa: fromSanta,
     });
-    const { latest, seen } = thread.chat_messages ?? noActivity;
+    const field = activityField[fromSanta ? "mySanta" : "myMatch"];
+    const { latest, seen } = thread[field] ?? noActivity;
     await ctx.db.patch(thread._id, {
-      chat_messages: { latest: latest + 1, seen },
+      [field]: { latest: latest + 1, seen },
     });
     return null;
   },
@@ -241,7 +248,7 @@ export const setReaction = mutation({
     if (!thread) throw new ConvexError("This Santa chat is unavailable");
 
     const message = await ctx.db.get(args.messageId);
-    if (message?.assignment_id !== thread._id) {
+    if (message?.assignment_id !== thread._id || message.from_santa) {
       throw new ConvexError("This message is unavailable");
     }
 

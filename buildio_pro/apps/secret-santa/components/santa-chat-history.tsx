@@ -63,7 +63,6 @@ export function ChatHistory({
   const [reacting, setReacting] = useState(false);
   const [error, setError] = useState("");
   const loaded = status !== "LoadingFirstPage";
-  const outgoing = view === "mySanta";
 
   useEffect(() => {
     if (!loaded || unreadThrough === undefined) return;
@@ -154,6 +153,7 @@ export function ChatHistory({
               )}
               {[...results].reverse().map((message) => {
                 const date = new Date(message.createdAt);
+                const outgoing = message.outgoing;
                 const shownReaction = outgoing ? message.reaction : undefined;
                 return (
                   <MessageScrollerItem key={message.id} messageId={message.id}>
@@ -182,7 +182,7 @@ export function ChatHistory({
                               timeStyle: "short",
                             })}
                           </time>
-                          {!outgoing && (
+                          {view === "myMatch" && !outgoing && (
                             <SantaReactionPicker
                               currentReaction={message.reaction}
                               pending={reacting}
