@@ -208,7 +208,7 @@ function RoomSession({
             />
           </div>
           {isDrawn && myRecipientUsername ? (
-            <RecipientWishlist myRecipientUsername={myRecipientUsername} />
+            <RecipientWishlist />
           ) : null}
           {isDrawn && myRecipientUsername && gameState.drawn_at !== undefined && (
             <AssignmentChat
@@ -216,7 +216,6 @@ function RoomSession({
               roomCode={roomCode}
               userToken={userToken}
               drawnAt={gameState.drawn_at}
-              recipientName={myRecipientUsername}
             />
           )}
           <WishlistEditor />

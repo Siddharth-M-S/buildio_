@@ -20,14 +20,12 @@ type AssignmentChatProps = Readonly<{
   roomCode: string;
   userToken: string;
   drawnAt: number;
-  recipientName: string;
 }>;
 
 export function AssignmentChat({
   roomCode,
   userToken,
   drawnAt,
-  recipientName,
 }: AssignmentChatProps) {
   const [role, setRole] = useState<ChatRole>("santa");
   const [lastRead, setLastRead] = useState<Partial<Record<ChatRole, string>>>({});
@@ -56,7 +54,7 @@ export function AssignmentChat({
   };
   const hasUnread = (tab: ChatRole) =>
     tab !== role && Boolean(latestIncoming[tab] && latestIncoming[tab] !== lastRead[tab]);
-  const conversationName = role === "santa" ? recipientName : "your Secret Santa";
+  const conversationName = role === "santa" ? "your match" : "your Secret Santa";
 
   useEffect(() => {
     const panel = messagesRef.current;

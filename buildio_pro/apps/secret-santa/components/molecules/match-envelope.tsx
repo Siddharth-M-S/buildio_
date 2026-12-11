@@ -1,4 +1,5 @@
 import { Button } from "@workspace/ui/components/button";
+import { Eye, EyeOff } from "lucide-react";
 
 import { EnvelopeIllustration } from "@/components/atoms/festive-art";
 
@@ -23,7 +24,7 @@ export function MatchEnvelope({
     <Button
       type="button"
       variant="ghost"
-      className="santa-envelope-trigger"
+      className="santa-envelope-trigger flex-col"
       aria-label={
         disabled
           ? "Your match is not ready yet"
@@ -66,6 +67,12 @@ export function MatchEnvelope({
           <span>✦</span>
         </span>
       </span>
+      {!disabled && (
+        <span className="relative z-10 inline-flex items-center gap-2 pb-2 text-sm font-semibold text-primary">
+          {open ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+          {open ? "Hide match" : "Reveal match"}
+        </span>
+      )}
     </Button>
   );
 }
