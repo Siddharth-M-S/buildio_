@@ -44,11 +44,9 @@ export default function RootLayout({
     process.env.GOOGLE_CLIENT_ID && process.env.SANTA_APP_ORIGIN,
   );
 
+  // Netlify keeps SMTP secrets in the server function environment.
   const emailEnabled = Boolean(
-    process.env.SANTA_APP_ORIGIN &&
-      process.env.SANTA_GMAIL_USER?.trim() &&
-      process.env.SANTA_GMAIL_APP_PASSWORD?.replace(/\s/g, "") &&
-      (process.env.SANTA_EMAIL_BRIDGE_SECRET?.length ?? 0) >= 32,
+    process.env.SANTA_APP_ORIGIN && process.env.SANTA_GMAIL_USER?.trim(),
   );
 
   return (
