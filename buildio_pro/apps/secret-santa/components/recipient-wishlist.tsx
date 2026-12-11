@@ -35,9 +35,9 @@ export function RecipientWishlist({
   useLinkPreviews(roomCode as string, userToken, items);
 
   return (
-    <Card>
+    <Card className="santa-letter">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-primary">
+        <CardTitle className="santa-card-heading">
           <Eye className="size-5" />
           {myRecipientUsername
             ? `${myRecipientUsername}'s wishlist 🎁`

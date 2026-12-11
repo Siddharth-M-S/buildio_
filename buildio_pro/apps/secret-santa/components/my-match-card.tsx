@@ -1,6 +1,5 @@
 "use client";
 
-import { Badge } from "@workspace/ui/components/badge";
 import {
   Card,
   CardContent,
@@ -8,8 +7,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card";
-import { useChangeEmphasis } from "@workspace/ui/hooks/use-change-emphasis";
-import { Gift, Snowflake } from "lucide-react";
+import { useId, useState } from "react";
+
+import { LetterStamp } from "@/components/atoms/letter-stamp";
+import { MatchEnvelope } from "@/components/molecules/match-envelope";
 
 export function MyMatchCard({
   status,
@@ -18,18 +19,46 @@ export function MyMatchCard({
   status: "lobby" | "drawn";
   myRecipientUsername?: string;
 }>) {
-  const isDrawn = status === "drawn";
-  const recipient = isDrawn ? myRecipientUsername : undefined;
-  const recipientRef = useChangeEmphasis<HTMLSpanElement>(
-    recipient ? "assigned" : null,
+  return (
+    <MatchCard
+      key={`${status}:${myRecipientUsername ?? ""}`}
+      status={status}
+      myRecipientUsername={myRecipientUsername}
+    />
   );
+}
+
+function MatchCard({
+  status,
+  myRecipientUsername,
+}: Readonly<{
+  status: "lobby" | "drawn";
+  myRecipientUsername?: string;
+}>) {
+  const [isRecipientVisible, setIsRecipientVisible] = useState(false);
+  const [isCelebrating, setIsCelebrating] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
+  const recipientId = useId();
+  const recipient = status === "drawn" ? myRecipientUsername : undefined;
+
+  function toggleRecipient() {
+    if (isRecipientVisible) {
+      setIsCelebrating(false);
+    } else if (recipient && !hasOpened) {
+      setHasOpened(true);
+      setIsCelebrating(
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      );
+    }
+    setIsRecipientVisible((visible) => !visible);
+  }
 
   return (
-    <Card className="border-red-300/50 bg-gradient-to-br from-red-50 to-green-50 dark:border-primary/30 dark:from-red-950/40 dark:to-green-950/40">
+    <Card className="santa-letter">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-primary">
-          <Gift className="size-5" />
-          My match 🎁
+        <CardTitle className="santa-card-heading">
+          <LetterStamp />
+          Your Christmas secret
         </CardTitle>
         <CardDescription>
           Your match is private unless everyone agrees to share the draw with
@@ -37,33 +66,21 @@ export function MyMatchCard({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {recipient ? (
-          <div className="flex flex-col items-start gap-2">
-            <p className="text-sm text-muted-foreground">
-              You&apos;re the Secret Santa for
-            </p>
-            <div className="flex items-center gap-2">
-              <Badge
-                ref={recipientRef}
-                variant="default"
-                className="rounded-full px-4 py-1 text-lg font-bold capitalize"
-              >
-                🎁 {recipient}
-              </Badge>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Check their wishlist below before you shop!
-            </p>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Snowflake className="size-4" />
-            <p>
-              {isDrawn
-                ? "Waiting for your match… ❄️"
-                : "The draw hasn't happened yet — nudge the host! ✨"}
-            </p>
-          </div>
+        <MatchEnvelope
+          open={isRecipientVisible}
+          celebrating={isCelebrating}
+          recipientName={recipient}
+          disabled={!recipient}
+          recipientId={recipientId}
+          onToggle={toggleRecipient}
+          onAnimationEnd={() => setIsCelebrating(false)}
+        />
+        {!recipient && (
+          <p className="mt-2 text-center text-sm text-muted-foreground">
+            {status === "drawn"
+              ? "Your match is being prepared."
+              : "Your host hasn’t drawn names yet."}
+          </p>
         )}
       </CardContent>
     </Card>

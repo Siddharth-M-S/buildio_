@@ -10,6 +10,7 @@ import { Copy } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useRef } from "react";
 
+import { Greenery } from "@/components/atoms/festive-art";
 import {
   SnowflakeIcon,
   type SnowflakeIconHandle,
@@ -39,10 +40,11 @@ export function RoomHeader() {
           : null;
 
   return (
-    <div className="flex w-full items-center justify-between gap-1">
-      <div className="flex items-center gap-2">
+    <div className="relative isolate grid w-full items-start gap-3 overflow-hidden p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-5">
+      <Greenery className="pointer-events-none absolute -right-8 -top-7 -z-10 w-40 rotate-12 opacity-20" />
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <div
-          className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-bold text-primary"
+          className="flex min-w-0 items-center gap-2 font-[family-name:var(--santa-display)] text-2xl font-bold tracking-tight text-primary sm:text-3xl"
           onMouseEnter={() => snowflakeRef.current?.startAnimation()}
           onMouseLeave={() => snowflakeRef.current?.stopAnimation()}
         >
@@ -51,7 +53,7 @@ export function RoomHeader() {
             size={16}
             className="text-primary"
           />
-          {gameState?.room?.room_name}
+          <span className="min-w-0 wrap-anywhere">{gameState?.room?.room_name}</span>
         </div>
         {budgetLabel ? (
           <Badge
@@ -70,7 +72,7 @@ export function RoomHeader() {
           </Badge>
         )}
       </div>
-      <div className="flex flex-row items-center justify-end gap-2">
+      <div className="flex max-w-full flex-wrap items-center justify-end gap-2">
         <CopyBtn
           text={roomCode as string}
           size={"sm"}

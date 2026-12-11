@@ -48,9 +48,9 @@ export function WishlistEditor() {
   };
 
   return (
-    <Card>
+    <Card className="santa-letter">
       <CardHeader>
-        <CardTitle className="text-primary">My Wishlist 📝</CardTitle>
+        <CardTitle className="santa-card-heading">My Wishlist 📝</CardTitle>
         <CardDescription>
           Gift ideas for your Santa to sniff out. Anyone who joins this room can
           see your list.

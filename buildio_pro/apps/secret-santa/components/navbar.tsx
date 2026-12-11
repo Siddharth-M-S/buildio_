@@ -8,7 +8,7 @@ import Link from "next/link";
 export function Navbar() {
   return (
     <SharedNavbar
-      className="flex w-full items-center justify-between px-2 py-1"
+      className="santa-navbar flex w-full items-center justify-between px-2 py-1"
       brand={
         <Link href={"/"}>
           <div className="flex items-center gap-2.5">
@@ -21,7 +21,7 @@ export function Navbar() {
             >
               <span className="text-xl">🎄</span>
             </Effect>
-            <h1 className="text-primary text-xl font-bold">
+            <h1 className="font-[family-name:var(--santa-display)] text-primary text-xl font-bold">
               <SplittingText
                 text="Secret Santa"
                 type="words"

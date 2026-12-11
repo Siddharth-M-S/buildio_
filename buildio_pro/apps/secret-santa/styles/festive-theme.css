@@ -1,0 +1,126 @@
+/* App-local colors: shared themes and other Buildio apps stay independent. */
+:root {
+  --santa-cranberry: #a93632;
+  --santa-ivory: #f7f0df;
+  --santa-evergreen: #214e3b;
+  --santa-gold: #cba354;
+  --santa-display: var(--font-cozy), cursive;
+  --background: #faf6eb;
+  --foreground: #342d28;
+  --card: #fffcf5;
+  --card-foreground: #342d28;
+  --popover: #fffcf5;
+  --popover-foreground: #342d28;
+  --primary: #a93632;
+  --primary-foreground: #fff8e8;
+  --secondary: #eee5d3;
+  --secondary-foreground: #214e3b;
+  --muted: #f0eadc;
+  --muted-foreground: #706352;
+  --accent: #e7ecdf;
+  --accent-foreground: #214e3b;
+  --border: #dfd4bd;
+  --input: #d7c9ae;
+  --ring: #a93632;
+  --destructive: #a52b29;
+  --destructive-foreground: #fffcf5;
+  --radius: 0.875rem;
+}
+
+.dark {
+  --background: #201b1b;
+  --foreground: #f7f0df;
+  --card: #2b2323;
+  --card-foreground: #f7f0df;
+  --popover: #2b2323;
+  --popover-foreground: #f7f0df;
+  --primary: #f0a595;
+  --primary-foreground: #3e1b1c;
+  --secondary: #172d25;
+  --secondary-foreground: #f7f0df;
+  --muted: #362c29;
+  --muted-foreground: #c7bba7;
+  --accent: #263d30;
+  --accent-foreground: #dce8cb;
+  --border: #534238;
+  --input: #655044;
+  --ring: #e5b77a;
+  --destructive: #f2a096;
+  --destructive-foreground: #3e1b1c;
+}
+
+.dark .santa-navbar button {
+  border: 1px solid var(--ring);
+  background-color: #462224;
+  color: var(--santa-ivory);
+}
+
+.dark .santa-navbar button:is(:hover, [data-popup-open]) {
+  background-color: #633130;
+}
+
+.dark .santa-navbar button[aria-pressed="true"] {
+  background-color: var(--accent-foreground);
+  color: var(--santa-evergreen);
+}
+
+.dark .santa-navbar button[aria-pressed="true"]:hover {
+  background-color: #edf1df;
+}
+
+.dark .santa-navbar button:disabled {
+  border-style: dashed;
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+.dark .santa-navbar button:focus-visible {
+  outline: 2px solid var(--santa-ivory);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.santa-shell {
+  background-image: radial-gradient(#cba35420 0.8px, transparent 0.8px);
+  background-size: 20px 20px;
+}
+
+.santa-card-heading {
+  display: flex;
+  min-height: 1.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary);
+  font-family: var(--santa-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.santa-card-heading > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+@keyframes santa-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.santa-arrive {
+  animation: santa-arrive 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santa-arrive {
+    animation: none;
+  }
+}

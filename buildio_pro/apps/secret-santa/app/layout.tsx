@@ -10,6 +10,8 @@ import { EmailSignIn } from "@/components/email-sign-in";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { Navbar } from "@/components/navbar";
 import { Providers } from "@/components/providers";
+import { SnowfallBackground, SnowfallShortcut } from "@/components/snowfall";
+import { snowfallOptions } from "@/lib/snowfall";
 
 import "./globals.css";
 
@@ -48,21 +50,21 @@ export default function RootLayout({
       </head>
       <body className={`${nunito.variable} font-sans antialiased`}>
         <Providers>
-          <main className="min-h-screen bg-secondary">
+          <main className="santa-shell min-h-screen bg-secondary">
             <div className="p-2 md:p-4">
               <section className="sm:min-h-[calc(100svh-5rem)] min-h-[calc(100svh-3rem)] rounded-lg border border-border bg-background p-2 md:py-6 md:px-4">
+                <SnowfallBackground {...snowfallOptions} className="santa-snowfall" />
                 <Navbar />
-                {(googleEnabled || emailEnabled) && (
-                  <div className="flex flex-wrap justify-end gap-2 px-2 pb-2">
-                    {googleEnabled && <GoogleSignIn />}
-                    {emailEnabled && <EmailSignIn />}
-                  </div>
-                )}
+                <div className="flex flex-wrap justify-end gap-2 px-2 empty:hidden [&:not(:empty)]:pb-2">
+                  <SnowfallShortcut {...snowfallOptions} />
+                  {googleEnabled && <GoogleSignIn />}
+                  {emailEnabled && <EmailSignIn />}
+                </div>
                 <PageTransition effect="stack">{children}</PageTransition>
               </section>
             </div>
           </main>
-          <div className="pt-0 pb-4 px-2 md:pb-8 md:pt-0 md:px-4 bg-secondary">
+          <div className="pt-0 pb-4 px-2 md:pb-8 md:pt-0 md:px-4 santa-shell bg-secondary">
             <div className="bg-background py-5 rounded-lg border border-border">
               <MoreAppsFooter current="secret-santa" />
             </div>

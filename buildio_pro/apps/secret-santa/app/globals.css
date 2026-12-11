@@ -3,11 +3,12 @@
 /* Import the UI library styles */
 @import "../node_modules/@workspace/ui/src/styles/globals.css";
 
-/* Pick up class names used by the shared game-ui package sources */
-@source "../../../packages/game-ui/src";
-
 /* Import the theme styles */
 @import "../node_modules/@workspace/theme/shopify-red.css";
+@import "../styles/festive-theme.css";
+@import "../styles/match-reveal.css";
+
+@source "../../../packages/game-ui/src";
 
 @theme inline {
   --font-sans: var(--font-cozy), ui-sans-serif, system-ui, sans-serif;
@@ -32,67 +33,18 @@
   animation: rise-in 0.5s var(--ease-spring) both;
 }
 
-@keyframes float-y {
-  0%,
-  100% {
-    transform: translateY(0) rotate(var(--float-rotate, 0deg));
-  }
-  50% {
-    transform: translateY(-8px) rotate(var(--float-rotate, 0deg));
-  }
-}
-
-.animate-float {
-  animation: float-y 7s ease-in-out infinite;
-}
-
-/* Seamless full-bleed aurora: lavender, mint, and warm cream washes. */
-.hero-aurora {
-  background:
-    radial-gradient(
-      52% 46% at 18% 14%,
-      oklch(0.75 0.06 300 / 0.16) 0%,
-      oklch(0.75 0.06 300 / 0) 70%
-    ),
-    radial-gradient(
-      48% 42% at 82% 18%,
-      oklch(0.82 0.05 168 / 0.16) 0%,
-      oklch(0.82 0.05 168 / 0) 70%
-    ),
-    radial-gradient(
-      64% 52% at 50% 108%,
-      oklch(0.9 0.045 88 / 0.18) 0%,
-      oklch(0.9 0.045 88 / 0) 72%
-    ),
-    radial-gradient(
-      40% 36% at 50% 46%,
-      oklch(0.7 0.05 300 / 0.05) 0%,
-      oklch(0.7 0.05 300 / 0) 70%
-    );
-}
-
-.dark .hero-aurora {
-  background:
-    radial-gradient(
-      52% 46% at 18% 14%,
-      oklch(0.55 0.08 300 / 0.14) 0%,
-      oklch(0.55 0.08 300 / 0) 70%
-    ),
-    radial-gradient(
-      48% 42% at 82% 18%,
-      oklch(0.6 0.06 168 / 0.1) 0%,
-      oklch(0.6 0.06 168 / 0) 70%
-    ),
-    radial-gradient(
-      64% 52% at 50% 108%,
-      oklch(0.7 0.05 88 / 0.09) 0%,
-      oklch(0.7 0.05 88 / 0) 72%
-    );
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise,
-  .animate-float {
+  .animate-rise {
     animation: none;
   }
+}
+
+.santa-shell .santa-snowfall {
+  position: fixed;
+  z-index: 20;
+  color: rgb(44 105 145 / 68%);
+}
+
+.dark .santa-shell .santa-snowfall {
+  color: rgb(224 243 255 / 78%);
 }

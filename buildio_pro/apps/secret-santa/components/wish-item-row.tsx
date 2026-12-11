@@ -30,11 +30,11 @@ export function WishItemRow({
   onRemove?: (itemId: Id<"santa_wishlist_items">) => void;
 }>) {
   return (
-    <li className="flex items-center justify-between gap-2 rounded-xl border bg-accent px-3 py-2">
+    <li className="santa-arrive flex items-center justify-between gap-2 rounded-xl border border-primary/15 bg-background/70 px-3 py-2 sm:gap-3">
       <span className="flex min-w-0 items-center gap-2 text-sm text-primary">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-muted-foreground"
+          className="flex size-10 shrink-0 items-center justify-center rounded-md border border-primary/10 bg-primary/5 text-primary"
         >
           {item.item_image ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -48,7 +48,7 @@ export function WishItemRow({
             <Gift className="size-5" />
           )}
         </span>
-        <span className="truncate">{item.item_text}</span>
+        <span className="min-w-0 whitespace-normal wrap-anywhere font-medium">{item.item_text}</span>
       </span>
       <span className="flex shrink-0 items-center gap-1">
         {item.item_link && (
