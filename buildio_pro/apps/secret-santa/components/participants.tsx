@@ -95,17 +95,17 @@ export function Participants() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-primary">
+    <Card className="gap-0 py-0">
+      <CardHeader className="rounded-t-xl border-b bg-accent/60 px-4 py-3">
+        <CardTitle className="santa-card-heading">
           <Users className="size-5" />
           Around the tree
-          <span className="text-muted-foreground text-sm font-normal">
+          <span className="ml-auto rounded-full bg-background px-2.5 py-0.5 font-sans text-xs font-semibold text-muted-foreground">
             ({participants.length})
           </span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-1.5">
+      <CardContent className="space-y-1.5 p-4">
         {participants.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Nobody yet — share the room code! 👋

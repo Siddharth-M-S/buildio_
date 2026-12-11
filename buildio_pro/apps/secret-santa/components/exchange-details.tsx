@@ -71,7 +71,7 @@ export function ExchangeDetails({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-primary">
+        <CardTitle className="santa-card-heading">
           <CalendarDays className="size-5" />
           Exchange details
         </CardTitle>

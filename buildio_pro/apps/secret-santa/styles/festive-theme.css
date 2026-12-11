@@ -4,7 +4,7 @@
   --santa-ivory: #f7f0df;
   --santa-evergreen: #214e3b;
   --santa-gold: #cba354;
-  --santa-display: var(--font-cozy), cursive;
+  --santa-display: var(--font-santa-display), var(--font-cozy), cursive;
   --background: #faf6eb;
   --foreground: #342d28;
   --card: #fffcf5;

@@ -82,7 +82,7 @@ export function WishItemForm({
           <Input
             id={`${id}-link`}
             type="url"
-            placeholder="Optional — eg: https://www.amazon.in/..."
+            placeholder="Optional URL"
             value={itemLink}
             onChange={(event) => setItemLink(event.target.value)}
             maxLength={500}
@@ -135,7 +135,7 @@ export function WishItemForm({
     >
       <DialogTrigger
         render={<Button type="button" variant="ghost" size="icon-sm" />}
-        className="shrink-0 cursor-pointer"
+        className="size-10 shrink-0 cursor-pointer"
         aria-label={`Edit ${item.item_text}`}
         title="Edit item"
       >

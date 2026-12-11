@@ -48,3 +48,8 @@
 .dark .santa-shell .santa-snowfall {
   color: rgb(224 243 255 / 78%);
 }
+
+.santa-shell .santa-snowfall span {
+  scale: 1.5;
+  opacity: 0.58;
+}

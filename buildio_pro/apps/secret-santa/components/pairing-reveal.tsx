@@ -61,7 +61,7 @@ export function PairingReveal({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-primary">
+        <CardTitle className="santa-card-heading">
           Share pairings with the host
         </CardTitle>
         <CardDescription>

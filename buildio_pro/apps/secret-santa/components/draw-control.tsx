@@ -95,7 +95,7 @@ export function DrawControl({
         <CardTitle
           ref={drawHeading}
           tabIndex={-1}
-          className="flex items-center gap-2 text-primary"
+          className="santa-card-heading"
         >
           <Gift className="size-5" />
           Host corner
