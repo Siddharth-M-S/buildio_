@@ -3,6 +3,7 @@ import { createHmac, randomInt, randomUUID } from "node:crypto";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import { ConvexHttpClient } from "convex/browser";
 import { NextResponse, type NextRequest } from "next/server";
+import { createTransport } from "nodemailer";
 import { z } from "zod";
 
 const emailBody = z.object({
@@ -25,8 +26,8 @@ function reply(body: object, status = 200) {
 export async function POST(request: NextRequest) {
   const origin = process.env.SANTA_APP_ORIGIN;
   const bridgeSecret = process.env.SANTA_EMAIL_BRIDGE_SECRET;
-  const resendKey = process.env.RESEND_API_KEY;
-  const from = process.env.SANTA_OTP_FROM_EMAIL;
+  const gmailUser = process.env.SANTA_GMAIL_USER?.trim();
+  const gmailPassword = process.env.SANTA_GMAIL_APP_PASSWORD?.replace(/\s/g, "");
   const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
   if (!origin || request.headers.get("origin") !== origin) {
     return reply({ error: "This request must come from Secret Santa." }, 403);
@@ -34,8 +35,8 @@ export async function POST(request: NextRequest) {
   if (
     !bridgeSecret ||
     bridgeSecret.length < 32 ||
-    !resendKey ||
-    !from ||
+    !gmailUser ||
+    !gmailPassword ||
     !convexUrl
   ) {
     return reply({ error: "Email sign-in is unavailable." }, 503);
@@ -91,26 +92,28 @@ export async function POST(request: NextRequest) {
         { error: "Too many codes requested. Try again later." },
         429,
       );
-    const sent = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendKey}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": `secret-santa-otp/${challengeId}`,
-      },
-      body: JSON.stringify({
-        from,
-        to: [email],
+    const smtp = createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: { user: gmailUser, pass: gmailPassword },
+      connectionTimeout: 5_000,
+      greetingTimeout: 5_000,
+      socketTimeout: 10_000,
+    });
+    try {
+      await smtp.sendMail({
+        from: { name: "Secret Santa", address: gmailUser },
+        to: email,
         subject: "Your Secret Santa sign-in code",
         text: `Your Secret Santa code is ${code}. It expires in 10 minutes. If you did not request it, you can ignore this email.`,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!sent.ok)
+      });
+    } catch {
       return reply(
         { error: "Could not send a code. Try again in a minute." },
         502,
       );
+    }
     return reply({ challengeId });
   } catch {
     return reply(

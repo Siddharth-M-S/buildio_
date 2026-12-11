@@ -46,8 +46,8 @@ export default function RootLayout({
 
   const emailEnabled = Boolean(
     process.env.SANTA_APP_ORIGIN &&
-      process.env.RESEND_API_KEY &&
-      process.env.SANTA_OTP_FROM_EMAIL &&
+      process.env.SANTA_GMAIL_USER?.trim() &&
+      process.env.SANTA_GMAIL_APP_PASSWORD?.replace(/\s/g, "") &&
       (process.env.SANTA_EMAIL_BRIDGE_SECRET?.length ?? 0) >= 32,
   );
 

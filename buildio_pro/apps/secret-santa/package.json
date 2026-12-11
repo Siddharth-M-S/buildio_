@@ -23,6 +23,7 @@
     "motion": "catalog:",
     "next": "catalog:",
     "next-themes": "catalog:",
+    "nodemailer": "10.6.4",
     "react": "catalog:react19",
     "react-dom": "catalog:react19",
     "sonner": "catalog:",
@@ -30,6 +31,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "catalog:react19",
     "@types/react-dom": "catalog:react19",
     "@workspace/eslint-config": "workspace:^",
