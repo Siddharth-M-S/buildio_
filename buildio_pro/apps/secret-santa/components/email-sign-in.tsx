@@ -1,6 +1,8 @@
 "use client";
 
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
+import { api } from "@workspace/games-convex-backend/convex/_generated/api";
+import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
   Dialog,
@@ -11,62 +13,99 @@ import {
   DialogTrigger,
 } from "@workspace/ui/components/dialog";
 import { Input } from "@workspace/ui/components/input";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useQuery } from "convex/react";
+import { CheckCircle2 } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 type Step = "email" | "code";
 
 export function EmailSignIn() {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, userToken, handleSetUserToken } = useUserStore();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [challengeId, setChallengeId] = useState("");
+  const [challenge, setChallenge] = useState<{
+    id: string;
+    email: string;
+    guestToken?: string;
+  }>();
+  const [signInInstead, setSignInInstead] = useState(false);
+  const [linkConflict, setLinkConflict] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const isGuest = user?.success === true;
+  const [cooldown, setCooldown] = useState(0);
+  const linked = useQuery(
+    api.santaEmail.isLinked,
+    user?.success && userToken ? { userToken } : "skip",
+  );
+  const isGuest = user?.success && linked === false;
+  const linking = isGuest && !signInInstead;
+
+  useEffect(() => {
+    if (!cooldown) return;
+    const timer = window.setTimeout(
+      () => setCooldown((value) => value - 1),
+      1000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
 
   const reset = () => {
     setStep("email");
     setEmail("");
     setCode("");
-    setChallengeId("");
+    setChallenge(undefined);
+    setSignInInstead(false);
+    setLinkConflict(false);
     setError("");
   };
 
-  const post = async (body: Record<string, string>) => {
+  const post = async (body: Record<string, string | undefined>) => {
     const response = await fetch("/api/email", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...body,
-        ...(isGuest && userToken ? { guestToken: userToken } : {}),
-      }),
+      body: JSON.stringify(body),
     });
     const result = (await response.json()) as {
       error?: string;
       challengeId?: string;
       token?: string;
+      signInInstead?: boolean;
     };
-    if (!response.ok)
+    if (!response.ok) {
+      setLinkConflict(result.signInInstead === true);
+      const retryAfter = Number(response.headers.get("Retry-After"));
+      if (retryAfter > 0) setCooldown(retryAfter);
       throw new Error(
         result.error || "Something went wrong. Please try again.",
       );
+    }
     return result;
   };
 
-  const requestCode = async (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const requestCode = async () => {
+    if (pending || cooldown > 0) return;
     setPending(true);
     setError("");
     try {
-      const result = await post({ email: email.trim() });
+      const previous = step === "code" ? challenge : undefined;
+      const address = previous?.email ?? email.trim();
+      const guestToken = previous
+        ? previous.guestToken
+        : linking
+          ? (userToken ?? undefined)
+          : undefined;
+      const result = await post({ email: address, guestToken });
       if (!result.challengeId)
         throw new Error("Could not start email sign-in. Please try again.");
-      setChallengeId(result.challengeId);
+      setChallenge({ id: result.challengeId, email: address, guestToken });
+      setCode("");
       setStep("code");
+      setCooldown(30);
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not send the code.",
@@ -78,12 +117,14 @@ export function EmailSignIn() {
 
   const verifyCode = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!challenge || pending) return;
     setPending(true);
     setError("");
     try {
       const result = await post({
-        email: email.trim(),
-        challengeId,
+        email: challenge.email,
+        challengeId: challenge.id,
+        guestToken: challenge.guestToken,
         code: code.trim(),
       });
       if (!result.token)
@@ -91,7 +132,7 @@ export function EmailSignIn() {
       handleSetUserToken?.(result.token);
       reset();
       setOpen(false);
-      router.push("/rooms");
+      router.push(pathname.startsWith("/rooms/") ? pathname : "/rooms");
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not verify the code.",
@@ -100,6 +141,18 @@ export function EmailSignIn() {
       setPending(false);
     }
   };
+
+  if (user?.success && linked) {
+    return (
+      <Badge
+        variant="outline"
+        className="gap-1 border-green-600/25 bg-green-500/10 text-green-800 dark:text-green-300"
+      >
+        <CheckCircle2 aria-hidden="true" />
+        Email connected
+      </Badge>
+    );
+  }
 
   return (
     <Dialog
@@ -111,7 +164,10 @@ export function EmailSignIn() {
       }}
     >
       <DialogTrigger
-        disabled={Boolean(userToken && user === undefined)}
+        disabled={
+          Boolean(userToken && user === undefined) ||
+          Boolean(user?.success && linked === undefined)
+        }
         render={<Button variant="outline" size="sm" />}
       >
         {isGuest ? "Link email" : "Continue with email"}
@@ -120,21 +176,44 @@ export function EmailSignIn() {
         <DialogHeader>
           <DialogTitle>
             {step === "email"
-              ? isGuest
+              ? linking
                 ? "Link your email"
                 : "Sign in with email"
               : "Check your email"}
           </DialogTitle>
           <DialogDescription>
             {step === "email"
-              ? isGuest
+              ? linking
                 ? "Enter your email to link it to this guest profile and keep your rooms."
                 : "We’ll email you a one-time code to sign in."
               : `Enter the code we sent to ${email.trim()}.`}
           </DialogDescription>
         </DialogHeader>
+        {((isGuest && step === "email" && !signInInstead) || linkConflict) && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            onClick={() => {
+              setSignInInstead(true);
+              setStep("email");
+              setChallenge(undefined);
+              setLinkConflict(false);
+              setCode("");
+              setError("");
+            }}
+          >
+            Sign in to an existing account
+          </Button>
+        )}
         {step === "email" ? (
-          <form className="space-y-4" onSubmit={requestCode}>
+          <form
+            className="space-y-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void requestCode();
+            }}
+          >
             <Input
               aria-label="Email address"
               maxLength={254}
@@ -150,8 +229,16 @@ export function EmailSignIn() {
                 {error}
               </p>
             )}
-            <Button className="w-full" type="submit" disabled={pending}>
-              {pending ? "Sending code…" : "Send code"}
+            <Button
+              className="w-full"
+              type="submit"
+              disabled={pending || cooldown > 0}
+            >
+              {pending
+                ? "Sending code…"
+                : cooldown > 0
+                  ? `Try again in ${cooldown}s`
+                  : "Send code"}
             </Button>
           </form>
         ) : (
@@ -173,7 +260,11 @@ export function EmailSignIn() {
               </p>
             )}
             <Button className="w-full" type="submit" disabled={pending}>
-              {pending ? "Verifying…" : isGuest ? "Link email" : "Verify code"}
+              {pending
+                ? "Verifying…"
+                : challenge?.guestToken
+                  ? "Link email"
+                  : "Verify code"}
             </Button>
             <Button
               type="button"
@@ -187,6 +278,15 @@ export function EmailSignIn() {
               }}
             >
               Use a different email
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full"
+              disabled={pending || cooldown > 0}
+              onClick={() => void requestCode()}
+            >
+              {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend code"}
             </Button>
           </form>
         )}

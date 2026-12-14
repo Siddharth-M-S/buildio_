@@ -4,6 +4,7 @@ import { internal } from "./_generated/api";
 import {
   internalMutation,
   mutation,
+  query,
   type MutationCtx,
 } from "./_generated/server";
 import { getUserFromToken } from "./utils";
@@ -43,6 +44,22 @@ async function resolveGuest(ctx: MutationCtx, guestToken?: string) {
   if (!guest.success) throw new ConvexError("Your guest session has expired.");
   return guest.id;
 }
+
+export const isLinked = query({
+  args: { userToken: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { userToken }) => {
+    const user = await getUserFromToken(ctx, userToken);
+    if (!user.success) return false;
+
+    return Boolean(
+      await ctx.db
+        .query("santa_email_accounts")
+        .withIndex("by_user", (q) => q.eq("userId", user.id))
+        .unique(),
+    );
+  },
+});
 
 export const requestCode = mutation({
   args: fields,
@@ -114,12 +131,14 @@ export const verifyCode = mutation({
       .withIndex("by_email", (q) => q.eq("email", args.email))
       .unique();
     if (userId) {
-      if (account && account.userId !== userId) return null;
+      if (account && account.userId !== userId)
+        throw new ConvexError("EMAIL_ALREADY_LINKED");
       const existing = await ctx.db
         .query("santa_email_accounts")
         .withIndex("by_user", (q) => q.eq("userId", userId))
         .unique();
-      if (existing && existing.email !== args.email) return null;
+      if (existing && existing.email !== args.email)
+        throw new ConvexError("PROFILE_ALREADY_LINKED");
       if (!account)
         await ctx.db.insert("santa_email_accounts", {
           email: args.email,

@@ -24,6 +24,10 @@ test(
     });
     const request = (args) => client.mutation(api.santaEmail.requestCode, args);
     const verify = (args) => client.mutation(api.santaEmail.verifyCode, args);
+    const isLinked = (userToken) =>
+      client.query(api.santaEmail.isLinked, { userToken });
+    assert.equal(await isLinked("invalid"), false);
+    assert.equal(await isLinked(guest.token), false);
     const challenge = () => ({
       bridgeSecret,
       challengeId: randomUUID(),
@@ -42,7 +46,12 @@ test(
     assert.equal(await verify({ ...first, guestToken: undefined }), null);
     assert.equal(await verify({ ...first, digest: "bad" }), null);
     assert.equal(await verify(first), guest.token);
+    assert.equal(await isLinked(guest.token), true);
     assert.equal(await verify(first), null);
+
+    const existingProfile = challenge();
+    assert.equal(await request(existingProfile), true);
+    await assert.rejects(verify(existingProfile), /PROFILE_ALREADY_LINKED/);
 
     const exhausted = challenge();
     assert.equal(await request(exhausted), true);

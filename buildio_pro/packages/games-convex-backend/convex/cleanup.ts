@@ -237,6 +237,8 @@ export const deleteOldSantaData = internalMutation({
       const retainedSince = Math.max(
         "status" in row ? (row.drawn_at ?? row.created_at) : row.created_at,
         exchangeAt,
+        // Chat records room activity at most once an hour.
+        game?.last_chat_at === undefined ? 0 : game.last_chat_at + 60 * 60 * 1000,
       );
       if (retainedSince < cutoff) await ctx.db.delete(row._id);
     }

@@ -1,5 +1,10 @@
+import {
+  paginationOptsValidator,
+  paginationResultValidator,
+} from "convex/server";
 import { ConvexError, v } from "convex/values";
 
+import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { requireRoomMember } from "./secretSanta";
 
@@ -9,7 +14,26 @@ const chatArgs = {
   drawnAt: v.number(),
   role: v.union(v.literal("santa"), v.literal("recipient")),
 };
-const messageLimit = 100;
+const legacyMessageLimit = 100;
+const maxPageSize = 30;
+const burstLimit = 20;
+const burstWindowMs = 10_000;
+const activityIntervalMs = 60 * 60 * 1000;
+const message = v.object({
+  id: v.id("santa_chat"),
+  text: v.string(),
+  mine: v.boolean(),
+  createdAt: v.number(),
+});
+
+function messageForViewer(row: Doc<"santa_chat">, role: "santa" | "recipient") {
+  return {
+    id: row._id,
+    text: row.text,
+    mine: row.senderRole === role,
+    createdAt: row.created_at,
+  };
+}
 
 async function getConversation(
   ctx: QueryCtx,
@@ -57,34 +81,51 @@ async function getConversation(
       q.eq("roomId", room._id).eq("userId", otherId),
     )
     .unique();
-  return other ? assignment : null;
+  return other ? { assignment, game } : null;
 }
 
 export const list = query({
   args: chatArgs,
-  returns: v.array(
-    v.object({
-      id: v.id("santa_chat"),
-      text: v.string(),
-      mine: v.boolean(),
-      createdAt: v.number(),
-    }),
-  ),
+  returns: v.array(message),
   handler: async (ctx, args) => {
-    const assignment = await getConversation(ctx, args).catch(() => null);
-    if (!assignment) return [];
+    const conversation = await getConversation(ctx, args).catch(() => null);
+    if (!conversation) return [];
 
     const rows = await ctx.db
       .query("santa_chat")
-      .withIndex("by_assignment", (q) => q.eq("assignmentId", assignment._id))
+      .withIndex("by_assignment", (q) =>
+        q.eq("assignmentId", conversation.assignment._id),
+      )
       .order("desc")
-      .take(messageLimit);
-    return rows.reverse().map((row) => ({
-      id: row._id,
-      text: row.text,
-      mine: row.senderRole === args.role,
-      createdAt: row.created_at,
-    }));
+      .take(legacyMessageLimit);
+    return rows.reverse().map((row) => messageForViewer(row, args.role));
+  },
+});
+
+export const history = query({
+  args: { ...chatArgs, paginationOpts: paginationOptsValidator },
+  returns: paginationResultValidator(message),
+  handler: async (ctx, args) => {
+    const conversation = await getConversation(ctx, args).catch(() => null);
+    if (!conversation) return { page: [], isDone: true, continueCursor: "" };
+
+    const result = await ctx.db
+      .query("santa_chat")
+      .withIndex("by_assignment", (q) =>
+        q.eq("assignmentId", conversation.assignment._id),
+      )
+      .order("desc")
+      .paginate({
+        ...args.paginationOpts,
+        numItems: Math.min(
+          maxPageSize,
+          Math.max(1, args.paginationOpts.numItems),
+        ),
+      });
+    return {
+      ...result,
+      page: result.page.map((row) => messageForViewer(row, args.role)),
+    };
   },
 });
 
@@ -95,21 +136,36 @@ export const send = mutation({
     const text = args.text.trim();
     if (!text || text.length > 1000)
       throw new ConvexError("Enter a message up to 1,000 characters.");
-    const assignment = await getConversation(ctx, args);
-    if (!assignment)
+    const conversation = await getConversation(ctx, args);
+    if (!conversation)
       throw new ConvexError("This conversation is no longer available.");
 
-    const oldest = await ctx.db
+    const { assignment, game } = conversation;
+    const now = Date.now();
+    const recent = await ctx.db
       .query("santa_chat")
-      .withIndex("by_assignment", (q) => q.eq("assignmentId", assignment._id))
-      .take(messageLimit);
-    if (oldest.length === messageLimit) await ctx.db.delete(oldest[0]!._id);
+      .withIndex("by_assignment", (q) =>
+        q
+          .eq("assignmentId", assignment._id)
+          .gte("_creationTime", now - burstWindowMs),
+      )
+      .filter((q) => q.eq(q.field("senderRole"), args.role))
+      .take(burstLimit);
+    if (recent.length === burstLimit) {
+      throw new ConvexError(
+        "Messages are being sent too quickly. Wait a few seconds and try again.",
+      );
+    }
+
     await ctx.db.insert("santa_chat", {
       assignmentId: assignment._id,
       senderRole: args.role,
       text,
-      created_at: Date.now(),
+      created_at: now,
     });
+    if ((game.last_chat_at ?? 0) + activityIntervalMs <= now) {
+      await ctx.db.patch(game._id, { last_chat_at: now });
+    }
     return null;
   },
 });

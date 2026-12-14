@@ -189,6 +189,7 @@ export default defineSchema({
     status: v.union(v.literal("lobby"), v.literal("drawn")),
     drawn_at: v.optional(v.number()),
     draw_reset_at: v.optional(v.number()),
+    last_chat_at: v.optional(v.number()),
     exchange_date: v.optional(v.string()),
     min_budget: v.optional(v.number()), // suggested minimum gift spend
     max_budget: v.optional(v.number()), // suggested maximum gift spend
@@ -234,6 +235,7 @@ export default defineSchema({
     digest: v.string(),
     userId: v.optional(v.id("users")),
     createdAt: v.number(),
+    deliveryFailedAt: v.optional(v.number()),
     attempts: v.number(),
     used: v.boolean(),
   }).index("by_challenge", ["challengeId"])

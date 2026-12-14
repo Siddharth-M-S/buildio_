@@ -2,6 +2,7 @@ import { createHmac, randomInt, randomUUID } from "node:crypto";
 
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import { ConvexHttpClient } from "convex/browser";
+import { ConvexError } from "convex/values";
 import { NextResponse, type NextRequest } from "next/server";
 import { createTransport } from "nodemailer";
 import { z } from "zod";
@@ -27,7 +28,10 @@ export async function POST(request: NextRequest) {
   const origin = process.env.SANTA_APP_ORIGIN;
   const bridgeSecret = process.env.SANTA_EMAIL_BRIDGE_SECRET;
   const gmailUser = process.env.SANTA_GMAIL_USER?.trim();
-  const gmailPassword = process.env.SANTA_GMAIL_APP_PASSWORD?.replace(/\s/g, "");
+  const gmailPassword = process.env.SANTA_GMAIL_APP_PASSWORD?.replace(
+    /\s/g,
+    "",
+  );
   const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
   if (!origin || request.headers.get("origin") !== origin) {
     return reply({ error: "This request must come from Secret Santa." }, 403);
@@ -80,7 +84,7 @@ export async function POST(request: NextRequest) {
         : reply(
             {
               error:
-                "This code is invalid, expired, or can’t be used with this profile.",
+                "This code is incorrect or expired. Try the latest code or request a new one.",
             },
             400,
           );
@@ -115,7 +119,27 @@ export async function POST(request: NextRequest) {
       );
     }
     return reply({ challengeId });
-  } catch {
+  } catch (cause) {
+    if (cause instanceof ConvexError) {
+      if (cause.data === "EMAIL_ALREADY_LINKED")
+        return reply(
+          {
+            error:
+              "This email belongs to another Secret Santa profile. Choose Sign in to an existing account to open that profile.",
+            signInInstead: true,
+          },
+          409,
+        );
+      if (cause.data === "PROFILE_ALREADY_LINKED")
+        return reply(
+          {
+            error:
+              "This profile already has an email. Choose Sign in to an existing account to switch profiles.",
+            signInInstead: true,
+          },
+          409,
+        );
+    }
     return reply(
       { error: "Email sign-in could not be completed. Try again." },
       502,
