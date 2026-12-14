@@ -1,4 +1,5 @@
-import { UserRegistration } from "@workspace/game-ui/components/user-registration";
+import { Button } from "@workspace/ui/components/button";
+import Link from "next/link";
 
 import {
   EnvelopeIllustration,
@@ -42,15 +43,15 @@ export default function Home() {
               Bring your favourite people together for a gift exchange with a
               little more wonder and a little less organising.
             </p>
-            <UserRegistration
-              animated
-              delayMs={200}
-              className="mt-6 w-full max-w-lg rounded-2xl border border-border bg-card p-4 text-left text-card-foreground shadow-lg sm:p-6"
+            <Button
+              className="mt-6"
+              variant="secondary"
+              nativeButton={false}
+              render={<Link href="/rooms">Open Secret Santa rooms</Link>}
             />
           </div>
           <div className="pointer-events-none relative mx-auto mt-2 w-full max-w-[19rem] lg:mt-0 lg:max-w-none">
             <TreeIllustration className="mx-auto h-56 w-full sm:h-72 lg:h-[29rem]" />
-
           </div>
         </div>
         <div
